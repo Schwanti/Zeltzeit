@@ -1,7 +1,7 @@
 # Konzept – Verdienst-Tracker für Festbedienungen
 
 > Arbeitstitel, Produktname noch offen (siehe Abschnitt 11).
-> Status: Entwurf v0.1 · Stand: 27.11.2026
+> Status: Entwurf v0.2 · Stand: 27.11.2026
 
 ## 1. Vision
 
@@ -84,9 +84,11 @@ LÄUFT ──„Fest beenden“──┬── Nachzahlung erwartet? ja ──�
 | Provision | Besteckgeld |
 | Trinkgeld erhalten | Strafe |
 | Nachzahlung | Unterkunft |
-| Bonus | Steuer |
+| Bonus | Steuer (einbehalten, siehe unten) |
 | Sonstiges | Fahrtkosten |
 | | Sonstiges |
+
+**Einbehalt, Steuer und Nachzahlung:** Der Veranstalter behält einen Teil der Provision ein. Davon zahlt er die Steuer, der Rest wird als Nachzahlung ausgezahlt (Einbehalt = Steuer + Nachzahlung). Ob die einbehaltene Steuer das Netto mindert, hängt davon ab, ob die Tagesbeträge vor oder nach dem Einbehalt erfasst werden (offener Punkt K-01 in ANFORDERUNGEN.md).
 
 Vorbereitung auf später: `Schicht` bekommt optionale Felder `umsatzCent` und `provisionssatz`, die im MVP nicht in der Oberfläche auftauchen.
 
@@ -106,21 +108,9 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 10. **Jahreszuordnung:** Ein Fest gehört zum Jahr seiner ersten Schicht.
 11. **Jahres-/Gesamtsumme** = Summe der Netto-Werte der Feste. Es gibt keine zweite Rechenart.
 
-## 6. Kern-Anwendungsfälle (MVP)
+## 6. Anforderungen
 
-| # | Als Bedienung möchte ich … | Akzeptanzkriterium |
-|---|---|---|
-| UC1 | ein Fest anlegen | Name, Ort, Art, Vergütungsmodell; in unter 30 s möglich |
-| UC2 | nach der Schicht den Tagesverdienst eintragen | Höchstens 3 Taps vom Start bis „Speichern“ für den Standardfall (heute, letztes Fest, Betrag) |
-| UC3 | Trinkgeld, Abzüge und Nachzahlungen erfassen | Kategorie wählbar, auch nachträglich |
-| UC4 | einen Betrag für mehrere Tage erfassen | Schichten auswählen, Verteilung sichtbar |
-| UC5 | einen Betrag als geschätzt/theoretisch markieren | Kennzeichnung in Listen und Summen sichtbar |
-| UC6 | eine Fest-Übersicht sehen | Brutto, Abzüge, Netto, Arbeitstage, Ø/Tag, ggf. Ø/Stunde, Soll/Ist |
-| UC7 | eine Jahresübersicht sehen | Alle Feste mit Netto und Ø/Tag, sortierbar; Jahressumme; Vergleich mit Vorjahr |
-| UC8 | meine Daten sichern und wiederherstellen | JSON-Export/-Import ohne Datenverlust (Roundtrip-Test) |
-| UC9 | Daten für Excel exportieren | CSV mit einer Zeile pro Buchung |
-| UC10 | offline arbeiten | Alle Funktionen ohne Netz nutzbar |
-| UC11 | ein Fest beenden und offene Nachzahlungen sehen | Beim Beenden optionale Frage nach Nachzahlung; Liste „Nachzahlung offen“ in der Fest-Übersicht |
+Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorität und Abnahmekriterien stehen in [ANFORDERUNGEN.md](ANFORDERUNGEN.md).
 
 ## 6a. Bedienkonzept
 
@@ -144,15 +134,9 @@ App öffnen → „Heute“: Volksfest Musterstadt · Tag 5
 
 **Neues Fest:** Name und Art sind Pflicht. Ort, Vergütungsmodell und Stundensatz sind optional, Standard ist Provision. Danach geht es direkt in „Eintragen“.
 
-## 7. Nicht-funktionale Anforderungen
+## 7. Gestaltung
 
-- **Mobile first**, einhändig bedienbar, große Touch-Ziele, auch mit müden Augen um 1 Uhr nachts gut lesbar (Dark Mode).
-- **Offline-first:** Daten liegen lokal (IndexedDB). Es werden keine Daten an Dritte gesendet.
-- **Datensicherheit lokal:** Beim ersten Start wird `navigator.storage.persist()` angefragt, damit der Browser (v. a. iOS Safari) die Daten nicht löscht. Dazu kommt eine regelmäßige Backup-Erinnerung, wenn der letzte Export länger als 30 Tage her ist.
-- **Schema-Versionierung** der lokalen Datenbank mit Migrationen ab Version 1.
-- **Sprache:** Deutsch. Texte zentral abgelegt, damit eine spätere Übersetzung möglich ist.
-- **Formatierung:** de-DE (1.234,56 €, TT.MM.JJJJ).
-- **Qualität:** Die Rechenlogik hat 100 % Testabdeckung, CI muss vor jedem Merge grün sein.
+Schlicht und sachlich, ohne typischen „AI-Look“: Zahlen im Vordergrund, Listen statt Kacheln, Graustufen plus eine Akzentfarbe, Systemschrift, keine Verläufe, Emojis oder Marketing-Texte. Die verbindlichen Regeln stehen in ANFORDERUNGEN.md, Abschnitt 3.2.
 
 ## 8. Technische Architektur
 
@@ -194,21 +178,24 @@ Das Modul `domain/` ist das Herzstück und kennt keine Oberfläche. So bleibt di
 
 ## 10. Offene Fragen
 
-1. Wie wird eine vom Veranstalter einbehaltene Steuer fachlich behandelt (Ausgabe vs. Minderung der Einnahme)?
-2. Produktname (siehe 11).
+Offene Punkte werden zentral in ANFORDERUNGEN.md, Abschnitt 5, geführt.
 
 Fragen zu einzelnen echten Festen werden nicht im Repository geführt (siehe Anhang A).
 
 ## 11. Namensvorschläge
 
+Vor der endgültigen Wahl wird der Name auf Markenkonflikte und App-Namen geprüft.
+
 | Name | Gedanke |
 |---|---|
-| **Zeltgeld** | Kurz, sofort verständlich, gut als App-Icon-Name |
-| **Bedienbörse** | Anspielung auf den Bedienungsgeldbeutel, Insider-Charme |
-| **Schichtbuch** | Seriös, klingt nach professionellem Werkzeug |
-| **Festkasse** | Neutral, passt auch zu Hochzeiten und Firmenfeiern |
-| **Maßwerk** | Wortspiel aus Maßkrug und „Werkzeug/Werk“ |
-| **Kerwakasse** | Fränkisch, regional, sympathisch |
+| **Maßzahl** | Maß (Maßkrug) + Kennzahl; kurz, seriös, mit Augenzwinkern |
+| **Deckel** | Die Strichliste auf dem Bierdeckel; sehr kurz, einprägsam |
+| **Geldkatze** | Alter Name für den Geldgürtel bzw. die Geldtasche der Bedienung |
+| **Zeltbilanz** | Sachlich, sagt genau, was die App tut |
+| **Schichtsold** | Klingt nach Handwerk und Verdienst |
+| **Strichliste** | Bodenständig, bekannt aus jeder Wirtschaft |
+
+Frühere Vorschläge: Zeltgeld, Bedienbörse, Schichtbuch, Festkasse, Maßwerk, Kerwakasse.
 
 ---
 
