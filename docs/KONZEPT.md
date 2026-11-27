@@ -43,6 +43,7 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 Fest
  ├─ id, name, ort, veranstalter?, art, notiz?
  ├─ status: LÄUFT | NACHZAHLUNG_OFFEN | ABGESCHLOSSEN
+ ├─ tagesbeträge: AUSZAHLUNG (nach Einbehalt, Standard) | ANSPRUCH (vor Einbehalt)
  ├─ vergütung: { modell: PROVISION | STUNDENLOHN | PAUSCHALE | GEMISCHT, stundensatzCent? }
  ├─ Schicht[]
  │    ├─ id, datum, von?, bis?, rolle?, status, notiz?
@@ -84,11 +85,24 @@ LÄUFT ──„Fest beenden“──┬── Nachzahlung erwartet? ja ──�
 | Provision | Besteckgeld |
 | Trinkgeld erhalten | Strafe |
 | Nachzahlung | Unterkunft |
-| Bonus | Steuer (einbehalten, siehe unten) |
+| Bonus | |
 | Sonstiges | Fahrtkosten |
 | | Sonstiges |
 
-**Einbehalt, Steuer und Nachzahlung:** Der Veranstalter behält einen Teil der Provision ein. Davon zahlt er die Steuer, der Rest wird als Nachzahlung ausgezahlt (Einbehalt = Steuer + Nachzahlung). Ob die einbehaltene Steuer das Netto mindert, hängt davon ab, ob die Tagesbeträge vor oder nach dem Einbehalt erfasst werden (offener Punkt K-01 in ANFORDERUNGEN.md).
+**Einbehalt, Steuer und Nachzahlung:** Der Veranstalter behält einen Teil der Provision ein. Davon zahlt er die Steuer, der Rest wird als Nachzahlung ausgezahlt:
+
+```
+Einbehalt = einbehaltene Steuer + Nachzahlung
+```
+
+Je nach Fest sind die erfassten Tagesbeträge etwas anderes. Deshalb hat jedes Fest die Einstellung **„Tagesbeträge sind …“**:
+
+| Einstellung | Bedeutung | Typisch, wenn … |
+|---|---|---|
+| **AUSZAHLUNG** (Standard) | Was du am Abend tatsächlich bekommen hast; der Einbehalt ist schon abgezogen | du abends nur dein Geld zählst |
+| **ANSPRUCH** | Deine volle Provision laut Abrechnung; der Einbehalt geht davon noch ab | der Wirt dir den Gesamtbetrag nennt und einen Teil zurückhält |
+
+„Einbehaltene Steuer“ ist deshalb **keine normale Ausgabe**, sondern ein eigener Posten auf Fest-Ebene, den die Rechenregeln je nach Einstellung behandeln (Abschnitt 5, Regel 12).
 
 Vorbereitung auf später: `Schicht` bekommt optionale Felder `umsatzCent` und `provisionssatz`, die im MVP nicht in der Oberfläche auftauchen.
 
@@ -107,6 +121,18 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 9. **Soll/Ist:** Bei Stundenlohn ist Soll = Σ (Stunden × Stundensatz) über alle Schichten und Ist = Σ Lohn-Einnahmen. Die Differenz wird angezeigt, aber nicht gebucht.
 10. **Jahreszuordnung:** Ein Fest gehört zum Jahr seiner ersten Schicht.
 11. **Jahres-/Gesamtsumme** = Summe der Netto-Werte der Feste. Es gibt keine zweite Rechenart.
+12. **Einbehalt.** Notation: T = Summe der Tagesbeträge (Provision/Lohn), S = einbehaltene Steuer, N = Nachzahlung, X = übrige Einnahmen minus übrige Ausgaben.
+
+    | | AUSZAHLUNG | ANSPRUCH |
+    |---|---|---|
+    | **Brutto** (Verdienst vor Einbehalt) | T + S + N + übrige Einnahmen | T + übrige Einnahmen |
+    | **Netto** (tatsächlich erhalten) | T + N + X | T − S + X |
+    | **Einbehalt** | S + N | S + N |
+    | **Davon an den Abenden ausgezahlt** | T | T − S − N |
+
+    - Bei AUSZAHLUNG ist die Steuer nie bei dir angekommen. Sie erhöht das Brutto, mindert aber nicht das Netto.
+    - Bei ANSPRUCH ist die Nachzahlung schon in T enthalten. Sie wird nicht noch einmal addiert, sondern nur als Teil des Einbehalts ausgewiesen.
+    - Ist keine Steuer erfasst, gilt S = 0. Die Einstellung bleibt trotzdem relevant, sobald es eine Nachzahlung gibt.
 
 ## 6. Anforderungen
 
@@ -208,8 +234,11 @@ Im Repository stehen ausschließlich **erfundene Beispielfälle**. Sie decken di
 | # | Fall (fiktiv) | Erwartetes Netto | Geprüfte Regel |
 |---|---|---:|---|
 | T1 | Fr 300 €, Sa 400 €, So 200,50 € (geschätzt), Nachzahlung 150,25 € | 1.050,75 € | Nachzahlung zählt zum Fest; geschätzt zählt mit Markierung |
-| T2 | wie T1, zusätzlich Steuer −100 €, Trinkgeld Küche −20 € | 930,75 € | Ausgaben auf Fest-Ebene mindern Netto, Jahressumme nutzt Netto |
+| T2 | wie T1, zusätzlich Unterkunft −100 €, Trinkgeld Küche −20 € | 930,75 € | Ausgaben auf Fest-Ebene mindern Netto, Jahressumme nutzt Netto |
 | T3 | Sammelbuchung Sa+So 500,01 € | Sa 250,01 € / So 250,00 € | Gleichmäßige Verteilung, Rest-Cent auf erste Schicht |
 | T4 | 3 Schichten à 4,75 h bei 15 €/h, ausgezahlt 220 € | 220,00 €, Soll 213,75 €, Differenz +6,25 € | Soll/Ist, Rundung auf Cent |
 | T5 | Fr 250 € THEORETISCH, Sa 300 € | 300,00 €, 1 Arbeitstag | Theoretisch zählt nicht |
 | T6 | Fest A 1.000 € + Fest B 2.000,01 € netto | 3.000,01 € | Jahressumme = Σ Netto der Feste, keine Rundung zwischendurch |
+| T7 | AUSZAHLUNG: Tage 900 €, Steuer 150 €, Nachzahlung 50 € | 950,00 € (Brutto 1.100 €) | Steuer mindert Netto nicht |
+| T8 | ANSPRUCH: Tage 900 €, Steuer 150 €, Nachzahlung 50 € | 750,00 € (Brutto 900 €, abends ausgezahlt 700 €) | Nachzahlung nicht doppelt gezählt |
+| T9 | ANSPRUCH ohne Steuer: Tage 900 €, Nachzahlung 50 € | 900,00 € | Nachzahlung ist Teil des Anspruchs |

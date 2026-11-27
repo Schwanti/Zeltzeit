@@ -70,7 +70,7 @@
 |---|---|:-:|---|
 | FA-BUC-01 | Schnelleingabe: ein Betrag pro Tag, Kategorie automatisch aus dem Vergütungsmodell | M | Vom Start bis Speichern ≤ 3 Taps plus Zifferneingabe |
 | FA-BUC-02 | Zusätzliche Posten zu einer Schicht mit wählbarer Kategorie (Trinkgeld erhalten/abgegeben, Besteckgeld, Strafe …) | M | Kategorien gemäß Konzept, Abschnitt 4 |
-| FA-BUC-03 | Buchungen auf Fest-Ebene (Nachzahlung, Bonus, Unterkunft, Steuer …) | M | Erscheinen getrennt von den Tagen |
+| FA-BUC-03 | Buchungen auf Fest-Ebene (Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer …) | M | Erscheinen getrennt von den Tagen |
 | FA-BUC-04 | Sammelbuchung über mehrere Schichten mit gleichmäßiger oder manueller Verteilung | M | Verteilung sichtbar; manuelle Anteile müssen den Gesamtbetrag exakt ergeben |
 | FA-BUC-05 | Status BESTÄTIGT / GESCHÄTZT / THEORETISCH | M | Darstellung gemäß NFA-DES-08; Rechenwirkung gemäß Konzept, Abschnitt 5 |
 | FA-BUC-06 | Optionale Notiz pro Buchung | M | Notiz in der Detailansicht sichtbar |
@@ -83,12 +83,15 @@
 
 ### 2.4 Abrechnung: Einbehalt, Steuer, Nachzahlung (ABR)
 
-Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. Davon wird die Steuer bezahlt, der Rest wird als Nachzahlung ausgezahlt.
+Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. Davon wird die Steuer bezahlt, der Rest wird als Nachzahlung ausgezahlt. Ob die Tagesbeträge vor oder nach dem Einbehalt erfasst werden, **unterscheidet sich je nach Fest** (Konzept, Abschnitte 4 und 5, Regel 12).
 
 | ID | Anforderung | Prio | Abnahmekriterium |
 |---|---|:-:|---|
 | FA-ABR-01 | Nachzahlung auf Fest-Ebene erfassen | M | Kategorie „Nachzahlung“, zählt als Einnahme |
-| FA-ABR-02 | Einbehaltene Steuer auf Fest-Ebene erfassen | M | Kategorie „Steuer (einbehalten)“; Rechenwirkung siehe offener Punkt K-01 |
+| FA-ABR-02 | Einbehaltene Steuer auf Fest-Ebene erfassen | M | Eigener Posten, keine normale Ausgabe; Rechenwirkung nach Regel 12 (Testfälle T7–T9) |
+| FA-ABR-06 | Pro Fest einstellen, ob die Tagesbeträge AUSZAHLUNG (Standard) oder ANSPRUCH sind; jederzeit änderbar | M | Einstellung im Fest-Formular mit kurzer Erklärung; Kennzahlen rechnen sofort neu |
+| FA-ABR-07 | Fest-Detail zeigt bei vorhandenem Einbehalt die Aufschlüsselung Einbehalt → Steuer + Nachzahlung | M | Anzeige wie in Regel 12 |
+| FA-ABR-08 | Hinweis, wenn eine einbehaltene Steuer erfasst ist und die Einstellung noch nie bewusst gewählt wurde | S | Einmalige Rückfrage „Sind deine Tagesbeträge vor oder nach dem Einbehalt?“ |
 | FA-ABR-03 | Optional den Gesamt-Einbehalt erfassen; die App prüft Einbehalt = Steuer + Nachzahlung | S | Abweichung wird als Hinweis angezeigt |
 | FA-ABR-04 | Übersicht aller Feste mit Status NACHZAHLUNG_OFFEN | M | Filter in der Fest-Liste, Anzahl auf „Heute“ |
 | FA-ABR-05 | Soll/Ist-Vergleich bei Stundenlohn | S | Soll, Ist und Differenz im Fest-Detail |
@@ -247,5 +250,5 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 
 | ID | Frage | Betrifft |
 |---|---|---|
-| K-01 | Sind die erfassten Tagesbeträge **vor** oder **nach** dem Einbehalt? Davon hängt ab, ob die einbehaltene Steuer das Netto mindert (Fall „vor“) oder nur informativ ausgewiesen wird (Fall „nach“: das Geld wurde nie ausgezahlt). | FA-ABR-02, Konzept, Abschnitt 5 |
+| ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: unterscheidet sich je Fest, daher Einstellung pro Fest (FA-ABR-06). | — |
 | K-02 | Produktname | — |
