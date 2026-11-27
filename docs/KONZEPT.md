@@ -42,6 +42,7 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 ```
 Fest
  ├─ id, name, ort, veranstalter?, art, notiz?
+ ├─ status: LÄUFT | NACHZAHLUNG_OFFEN | ABGESCHLOSSEN
  ├─ vergütung: { modell: PROVISION | STUNDENLOHN | PAUSCHALE | GEMISCHT, stundensatzCent? }
  ├─ Schicht[]
  │    ├─ id, datum, von?, bis?, rolle?, status, notiz?
@@ -60,7 +61,20 @@ Fest
 
 **Rolle:** Bedienung, Abräumer, Schänke, Sonstiges; Schichtzeit frei (früh, Mittelschicht, ganzer Tag …).
 
-**Schicht-Status:** GEARBEITET, AUSGEFALLEN, GEPLANT.
+**Schicht-Status:** GEARBEITET, AUSGEFALLEN (z. B. Open Air abgesagt, Betrag nur theoretisch). Schichten werden **nur nachträglich** erfasst, eine Vorausplanung gibt es im MVP nicht.
+
+**Fest-Status (Lebenszyklus):**
+
+```
+LÄUFT ──„Fest beenden“──┬── Nachzahlung erwartet? ja ──► NACHZAHLUNG_OFFEN ──Nachzahlung eingetragen / „abschließen“──► ABGESCHLOSSEN
+                        └── nein ─────────────────────────────────────────────────────────────────────────────────────► ABGESCHLOSSEN
+```
+
+- Ein Fest entsteht mit der ersten Eintragung und hat dann den Status LÄUFT.
+- „Nachzahlung offen“ ist **optional**: Beim Beenden fragt die App, ob noch eine Nachzahlung kommt. Viele Feste haben keine, dann geht es direkt auf ABGESCHLOSSEN.
+- Wird eine Nachzahlung eingetragen, schlägt die App vor, das Fest abzuschließen.
+- Ist der letzte Eintrag eines laufenden Festes mehr als 3 Tage her, schlägt die App „Fest beenden“ vor.
+- Der Status ist reine Organisation und hat keinen Einfluss auf die Rechenregeln.
 
 **Kategorien:**
 
@@ -85,8 +99,8 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 3. **Abzüge (Fest)** = Summe aller Ausgaben.
 4. **Netto (Fest)** = Brutto − Abzüge.
 5. **Arbeitstage** = Anzahl Schichten mit Status GEARBEITET.
-6. **Ø pro Tag** wird als Ø Netto/Tag (Standard) und Ø Brutto/Tag ausgewiesen. Nachzahlungen und Abzüge auf Fest-Ebene fließen ein, weil sie zum Fest gehören.
-7. **Ø pro Stunde** = Netto / Summe der Arbeitsstunden. Wird nur angezeigt, wenn für alle gearbeiteten Schichten Uhrzeiten vorliegen.
+6. **Ø pro Tag** wird als Ø Brutto/Tag (**Standardanzeige**) und Ø Netto/Tag (im Detail) ausgewiesen. Nachzahlungen und Abzüge auf Fest-Ebene fließen ein, weil sie zum Fest gehören.
+7. **Ø pro Stunde** = Brutto (Standard) bzw. Netto / Summe der Arbeitsstunden. Wird nur angezeigt, wenn für alle gearbeiteten Schichten Uhrzeiten vorliegen.
 8. **Sammelbuchung:** Zählt für Fest-Summen einmal voll. Für Tageswerte wird sie verteilt: gleichmäßig (Rest-Cent auf die erste Schicht) oder manuell mit Anteilen, die exakt den Gesamtbetrag ergeben müssen.
 9. **Soll/Ist:** Bei Stundenlohn ist Soll = Σ (Stunden × Stundensatz) über alle Schichten und Ist = Σ Lohn-Einnahmen. Die Differenz wird angezeigt, aber nicht gebucht.
 10. **Jahreszuordnung:** Ein Fest gehört zum Jahr seiner ersten Schicht.
@@ -106,6 +120,29 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 | UC8 | meine Daten sichern und wiederherstellen | JSON-Export/-Import ohne Datenverlust (Roundtrip-Test) |
 | UC9 | Daten für Excel exportieren | CSV mit einer Zeile pro Buchung |
 | UC10 | offline arbeiten | Alle Funktionen ohne Netz nutzbar |
+| UC11 | ein Fest beenden und offene Nachzahlungen sehen | Beim Beenden optionale Frage nach Nachzahlung; Liste „Nachzahlung offen“ in der Fest-Übersicht |
+
+## 6a. Bedienkonzept
+
+**Grundsatz:** Pro Arbeitstag wird standardmäßig **eine Zahl** erfasst, nämlich der Tagesverdienst. Trinkgeld erhalten oder abgegeben, Abzüge usw. sind optionale Zusatzeinträge.
+
+| # | Bildschirm | Inhalt |
+|---|---|---|
+| 1 | **Heute** (Start) | Laufendes Fest mit Zwischenstand (Brutto bisher, Tag X, Ø/Tag) und großer Button „Schicht eintragen“. Ohne laufendes Fest: „Neues Fest“. |
+| 2 | **Feste** | Liste pro Jahr: Name, Zeitraum, Brutto, Netto, Ø/Tag, Status-Badge; Filter „Nachzahlung offen“ |
+| 3 | **Fest-Detail** | Kennzahlen, Tage mit Beträgen, Posten auf Fest-Ebene, Aktionen (Eintragen, Fest beenden, Bearbeiten) |
+| 4 | **Eintragen** (Eingabefenster von unten) | Große Zahlentastatur, Tag (Standard: heute), Kategorie (Standard aus dem Vergütungsmodell), Schalter „geschätzt“, Link „+ weiterer Posten“ |
+| 5 | **Auswertung** | Jahressumme, Vorjahresvergleich, Ranking der Feste nach Ø/Tag bzw. Ø/Stunde |
+| 6 | **Einstellungen** | Backup/Wiederherstellen, CSV-Export, Standardwerte (z. B. Stundensatz) |
+
+**Hauptablauf nach der Schicht (3 Taps):**
+
+```
+App öffnen → „Heute“: Volksfest Musterstadt · Tag 5
+→ „Schicht eintragen“ → 590 → Speichern
+```
+
+**Neues Fest:** Name und Art sind Pflicht. Ort, Vergütungsmodell und Stundensatz sind optional, Standard ist Provision. Danach geht es direkt in „Eintragen“.
 
 ## 7. Nicht-funktionale Anforderungen
 
@@ -158,8 +195,7 @@ Das Modul `domain/` ist das Herzstück und kennt keine Oberfläche. So bleibt di
 ## 10. Offene Fragen
 
 1. Wie wird eine vom Veranstalter einbehaltene Steuer fachlich behandelt (Ausgabe vs. Minderung der Einnahme)?
-2. Soll die Standardanzeige für Ø/Tag netto oder brutto sein?
-3. Produktname (siehe 11).
+2. Produktname (siehe 11).
 
 Fragen zu einzelnen echten Festen werden nicht im Repository geführt (siehe Anhang A).
 
