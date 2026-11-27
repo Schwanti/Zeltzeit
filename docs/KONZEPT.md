@@ -1,7 +1,7 @@
-# Konzept – Verdienst-Tracker für Festbedienungen
+# Zelttage – Konzept
 
-> Arbeitstitel, Produktname noch offen (siehe Abschnitt 11).
-> Status: Entwurf v0.2 · Stand: 27.11.2026
+> Verdienst-Tracker für Festbedienungen. Name vorläufig (siehe Abschnitt 11).
+> Status: Entwurf v0.3 · Stand: 27.11.2026
 
 ## 1. Vision
 
@@ -184,20 +184,17 @@ Offene Punkte werden zentral in ANFORDERUNGEN.md, Abschnitt 5, geführt.
 
 Fragen zu einzelnen echten Festen werden nicht im Repository geführt (siehe Anhang A).
 
-## 11. Namensvorschläge
+## 11. Name
 
-Vor der endgültigen Wahl wird der Name auf Markenkonflikte und App-Namen geprüft.
+**Vorläufig: Zelttage.** „Deine Tage im Zelt“: kurz (8 Zeichen), passt vollständig unter das App-Icon und sagt, was drinsteht.
 
-| Name | Gedanke |
+| Verwendung | Schreibweise |
 |---|---|
-| **Maßzahl** | Maß (Maßkrug) + Kennzahl; kurz, seriös, mit Augenzwinkern |
-| **Deckel** | Die Strichliste auf dem Bierdeckel; sehr kurz, einprägsam |
-| **Geldkatze** | Alter Name für den Geldgürtel bzw. die Geldtasche der Bedienung |
-| **Zeltbilanz** | Sachlich, sagt genau, was die App tut |
-| **Schichtsold** | Klingt nach Handwerk und Verdienst |
-| **Strichliste** | Bodenständig, bekannt aus jeder Wirtschaft |
+| App-Name (Kopfzeile, Browser, Manifest `name`) | Zelttage |
+| Name unter dem Icon (Manifest `short_name`) | Zelttage |
+| Technisch (Repository, Paketname, Domain) | `zelttage` |
 
-Frühere Vorschläge: Zeltgeld, Bedienbörse, Schichtbuch, Festkasse, Maßwerk, Kerwakasse.
+Vor der endgültigen Festlegung werden Markenregister (DPMA/EUIPO), App-Stores und Domains geprüft. Engere Alternativen: Zeltzeit, Zelttagebuch, Festchronik, Stimmt so.
 
 ---
 
