@@ -83,16 +83,13 @@
 
 ### 2.4 Abrechnung: Einbehalt, Steuer, Nachzahlung (ABR)
 
-Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. Davon wird die Steuer bezahlt, der Rest wird als Nachzahlung ausgezahlt. Ob die Tagesbeträge vor oder nach dem Einbehalt erfasst werden, **unterscheidet sich je nach Fest** (Konzept, Abschnitte 4 und 5, Regel 12).
+Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. Davon wird die Steuer bezahlt, der Rest wird als Nachzahlung ausgezahlt. Vom Einbehalt bekommt die Bedienung nichts mit; erfasst wird nur, was tatsächlich ausgezahlt wurde.
 
 | ID | Anforderung | Prio | Abnahmekriterium |
 |---|---|:-:|---|
 | FA-ABR-01 | Nachzahlung auf Fest-Ebene erfassen | M | Kategorie „Nachzahlung“, zählt als Einnahme |
-| FA-ABR-02 | Einbehaltene Steuer auf Fest-Ebene erfassen | M | Eigener Posten, keine normale Ausgabe; Rechenwirkung nach Regel 12 (Testfälle T7–T9) |
-| FA-ABR-06 | Pro Fest einstellen, ob die Tagesbeträge AUSZAHLUNG (Standard) oder ANSPRUCH sind; jederzeit änderbar | M | Einstellung im Fest-Formular mit kurzer Erklärung; Kennzahlen rechnen sofort neu |
-| FA-ABR-07 | Fest-Detail zeigt bei vorhandenem Einbehalt die Aufschlüsselung Einbehalt → Steuer + Nachzahlung | M | Anzeige wie in Regel 12 |
-| FA-ABR-08 | Hinweis, wenn eine einbehaltene Steuer erfasst ist und die Einstellung noch nie bewusst gewählt wurde | S | Einmalige Rückfrage „Sind deine Tagesbeträge vor oder nach dem Einbehalt?“ |
-| FA-ABR-03 | Optional den Gesamt-Einbehalt erfassen; die App prüft Einbehalt = Steuer + Nachzahlung | S | Abweichung wird als Hinweis angezeigt |
+| FA-ABR-02 | Einbehaltene Steuer optional als Info-Posten auf Fest-Ebene erfassen | S | Wird angezeigt, ändert aber weder Brutto noch Netto (Testfall T7) |
+| ~~FA-ABR-03~~ | *gestrichen:* Den Einbehalt bekommt die Bedienung nicht mit, er wird nicht erfasst. | – | – |
 | FA-ABR-04 | Übersicht aller Feste mit Status NACHZAHLUNG_OFFEN | M | Filter in der Fest-Liste, Anzahl auf „Heute“ |
 | FA-ABR-05 | Soll/Ist-Vergleich bei Stundenlohn | S | Soll, Ist und Differenz im Fest-Detail |
 
@@ -250,5 +247,5 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 
 | ID | Frage | Betrifft |
 |---|---|---|
-| ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: unterscheidet sich je Fest, daher Einstellung pro Fest (FA-ABR-06). | — |
+| ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: Es wird immer nur der ausgezahlte Betrag erfasst; Steuer ist ein Info-Posten. | — |
 | K-02 | Produktname | — |
