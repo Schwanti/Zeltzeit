@@ -1,4 +1,4 @@
-# Zelttage – Anforderungskatalog
+# Zeltzeit – Anforderungskatalog
 
 > Ergänzt [KONZEPT.md](KONZEPT.md). Begriffe, Datenmodell und Rechenregeln sind dort definiert.
 > Status: Entwurf v0.1 · Stand: 27.11.2026
@@ -248,4 +248,4 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 | ID | Frage | Betrifft |
 |---|---|---|
 | ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: Es wird immer nur der ausgezahlte Betrag erfasst; Steuer ist ein Info-Posten. | — |
-| K-02 | Produktname: vorläufig **Zelttage**; Markenprüfung vor Release 1.0 | Konzept, Abschnitt 11 |
+| K-02 | Produktname: vorläufig **Zeltzeit**; Markenprüfung vor Release 1.0 | Konzept, Abschnitt 11 |

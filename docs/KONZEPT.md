@@ -1,4 +1,4 @@
-# Zelttage – Konzept
+# Zeltzeit – Konzept
 
 > Verdienst-Tracker für Festbedienungen. Name vorläufig (siehe Abschnitt 11).
 > Status: Entwurf v0.3 · Stand: 27.11.2026
@@ -186,15 +186,15 @@ Fragen zu einzelnen echten Festen werden nicht im Repository geführt (siehe Anh
 
 ## 11. Name
 
-**Vorläufig: Zelttage.** „Deine Tage im Zelt“: kurz (8 Zeichen), passt vollständig unter das App-Icon und sagt, was drinsteht.
+**Vorläufig: Zeltzeit.** Kurz (8 Zeichen), passt vollständig unter das App-Icon und bleibt durch den doppelten Anlaut gut im Kopf.
 
 | Verwendung | Schreibweise |
 |---|---|
-| App-Name (Kopfzeile, Browser, Manifest `name`) | Zelttage |
-| Name unter dem Icon (Manifest `short_name`) | Zelttage |
-| Technisch (Repository, Paketname, Domain) | `zelttage` |
+| App-Name (Kopfzeile, Browser, Manifest `name`) | Zeltzeit |
+| Name unter dem Icon (Manifest `short_name`) | Zeltzeit |
+| Technisch (Repository, Paketname, Domain) | `zeltzeit` |
 
-Vor der endgültigen Festlegung werden Markenregister (DPMA/EUIPO), App-Stores und Domains geprüft. Engere Alternativen: Zeltzeit, Zelttagebuch, Festchronik, Stimmt so.
+Vor der endgültigen Festlegung werden Markenregister (DPMA/EUIPO), App-Stores und Domains geprüft. Engere Alternativen: Zelttage, Zelttagebuch, Festchronik, Stimmt so.
 
 ---
 
