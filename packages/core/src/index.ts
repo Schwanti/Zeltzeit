@@ -102,6 +102,7 @@ export {
   idSchema,
   isoDateSchema,
   localTimeSchema,
+  ownerIdSchema,
   shiftSchema,
   timestampSchema,
 } from './domain/schemas.ts';
@@ -109,6 +110,11 @@ export {
 export { UUID_V7_RANDOM_BYTES, uuidV7 } from './domain/uuid.ts';
 
 export {
+  AuthError,
+  type AuthErrorCode,
+  type AuthPort,
+  type AuthState,
+  type AuthUser,
   ConflictError,
   type Clock,
   type DeviceSettingsStore,

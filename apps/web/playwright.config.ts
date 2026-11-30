@@ -35,5 +35,7 @@ export default defineConfig({
     url: `http://localhost:${String(PORT)}`,
     reuseExistingServer: !isCI,
     timeout: 120_000,
+    // Lokaler Modus ohne Konto und ohne Netzwerk (ADR 0011); Anmeldung testen eigene Szenarien.
+    env: { VITE_AUTH_MODE: 'local' },
   },
 });

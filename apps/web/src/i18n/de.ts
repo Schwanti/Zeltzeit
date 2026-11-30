@@ -251,6 +251,57 @@ export const de = {
   'reports.empty': 'Noch keine Daten.',
   'reports.emptyHint': 'Hier siehst du Jahressummen und den Vergleich deiner Feste.',
 
+  'auth.title': 'Zeltzeit',
+  'auth.intro': 'Melde dich an, damit deine Feste auf allen Geräten gleich sind.',
+  'auth.google': 'Mit Google anmelden',
+  'auth.or': 'oder mit E-Mail',
+  'auth.email': 'E-Mail',
+  'auth.password': 'Passwort',
+  'auth.passwordNew': 'Neues Passwort',
+  'auth.passwordHint': 'Mindestens 10 Zeichen.',
+  'auth.signIn': 'Anmelden',
+  'auth.forgot': 'Passwort vergessen?',
+  'auth.toSignUp': 'Neues Konto anlegen',
+  'auth.toSignIn': 'Zurück zur Anmeldung',
+  'auth.signUpTitle': 'Neues Konto',
+  'auth.signUp': 'Konto anlegen',
+  'auth.resetTitle': 'Passwort vergessen',
+  'auth.resetHint': 'Du bekommst einen Link, mit dem du ein neues Passwort setzt.',
+  'auth.resetSend': 'Link schicken',
+  'auth.resetSent':
+    'Wenn es ein Konto mit dieser Adresse gibt, ist ein Link unterwegs. Schau auch im Spam-Ordner nach.',
+  'auth.confirmSent':
+    'Fast geschafft: Bestätige deine E-Mail-Adresse über den Link, den wir dir geschickt haben. Danach kannst du dich anmelden.',
+  'auth.newPasswordTitle': 'Neues Passwort setzen',
+  'auth.newPasswordSave': 'Passwort speichern',
+  'auth.loading': 'Anmeldung wird geprüft …',
+  'auth.required': 'Gib E-Mail und Passwort ein.',
+  'auth.emailRequired': 'Gib deine E-Mail-Adresse ein.',
+  'auth.error.invalid_credentials': 'E-Mail oder Passwort stimmt nicht.',
+  'auth.error.email_not_confirmed':
+    'Bestätige zuerst deine E-Mail-Adresse über den Link in der E-Mail.',
+  'auth.error.weak_password': 'Das Passwort ist zu schwach. Nimm mindestens 10 Zeichen.',
+  'auth.error.user_exists':
+    'Für diese Adresse gibt es schon ein Konto. Melde dich an oder setze das Passwort zurück.',
+  'auth.error.signup_disabled': 'Neue Konten sind gerade nicht möglich.',
+  'auth.error.rate_limited': 'Zu viele Versuche. Warte ein paar Minuten.',
+  'auth.error.network': 'Keine Verbindung. Für die Anmeldung braucht die App Internet.',
+  'auth.error.unknown': 'Das hat nicht geklappt. Versuche es noch einmal.',
+
+  'adoption.title': 'Daten dieses Geräts übernehmen?',
+  'adoption.question':
+    'Auf diesem Gerät sind {fests} mit {entries} gespeichert, die noch zu keinem Konto gehören. Sollen sie in dein Konto?',
+  'adoption.accept': 'In mein Konto übernehmen',
+  'adoption.decline': 'Nicht übernehmen',
+  'adoption.declineHint':
+    'Nicht übernommene Daten bleiben auf diesem Gerät, erscheinen aber nicht in deinem Konto.',
+  'adoption.done': 'Daten übernommen',
+
+  'settings.accountTitle': 'Konto',
+  'settings.signedInAs': 'Angemeldet als {email}',
+  'settings.localOnly': 'Lokaler Modus ohne Konto (nur für Entwicklung und Tests).',
+  'settings.signOut': 'Abmelden',
+
   'settings.title': 'Einstellungen',
   'settings.importTitle': 'Daten importieren',
   'settings.importHint':

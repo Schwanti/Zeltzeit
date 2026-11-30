@@ -84,6 +84,59 @@ export interface StoragePersistence {
   request(): Promise<StorageStatus>;
 }
 
+// ---------------------------------------------------------------------------
+// Konto (ADR 0011)
+// ---------------------------------------------------------------------------
+
+export interface AuthUser {
+  /** Nutzer-ID des Kontos; wird zur `ownerId` aller Datensätze. */
+  readonly id: Id;
+  readonly email: string | null;
+}
+
+export interface AuthState {
+  readonly user: AuthUser | null;
+  /** Der Nutzer kam über einen Link „Passwort vergessen“ und soll ein neues setzen. */
+  readonly passwordRecovery: boolean;
+}
+
+export type AuthErrorCode =
+  | 'invalid_credentials'
+  | 'email_not_confirmed'
+  | 'weak_password'
+  | 'user_exists'
+  | 'signup_disabled'
+  | 'rate_limited'
+  | 'network'
+  | 'unknown';
+
+export class AuthError extends Error {
+  constructor(readonly code: AuthErrorCode) {
+    super(`Anmeldung fehlgeschlagen: ${code}`);
+    this.name = 'AuthError';
+  }
+}
+
+/**
+ * Anmeldung und Konto (FA-KON-01 bis -09). Umsetzung mit Supabase Auth; für Tests und
+ * den lokalen Modus ohne Server gibt es einfache Umsetzungen. Fehler als `AuthError`.
+ */
+export interface AuthPort {
+  /** Aktueller Zustand; wartet, bis eine gespeicherte Sitzung geladen ist. */
+  state(): Promise<AuthState>;
+  onChange(listener: (state: AuthState) => void): Unsubscribe;
+  /** Leitet zur Google-Anmeldung weiter; zurück kommt die App mit Sitzung. */
+  signInWithGoogle(): Promise<void>;
+  signInWithPassword(email: string, password: string): Promise<void>;
+  /** `confirm_email`: Bestätigungslink verschickt; `signed_in`: direkt angemeldet. */
+  signUp(email: string, password: string): Promise<'confirm_email' | 'signed_in'>;
+  requestPasswordReset(email: string): Promise<void>;
+  updatePassword(password: string): Promise<void>;
+  signOut(): Promise<void>;
+  /** Ob neue Konten gerade erlaubt sind (FA-KON-05). */
+  signupAllowed(): Promise<boolean>;
+}
+
 /** Führt mehrere Schreibvorgänge atomar aus: alles oder nichts (NFA-ZUV-02). */
 export interface TransactionRunner {
   run<T>(work: () => Promise<T>): Promise<T>;

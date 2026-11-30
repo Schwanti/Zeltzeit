@@ -18,6 +18,11 @@ export interface DeviceSettings {
   readonly lastBackupAt: Timestamp | null;
   /** Zeitpunkt, zu dem die Backup-Erinnerung weggeklickt wurde. */
   readonly backupReminderDismissedAt: Timestamp | null;
+  /**
+   * Entscheidung über Daten aus der Zeit vor den Konten (FA-KON-06):
+   * übernommen, bewusst auf dem Gerät gelassen, oder noch nicht gefragt.
+   */
+  readonly localDataAdoption: 'adopted' | 'declined' | null;
 }
 
 export const DEFAULT_SETTINGS: DeviceSettings = {
@@ -25,6 +30,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   theme: 'system',
   lastBackupAt: null,
   backupReminderDismissedAt: null,
+  localDataAdoption: null,
 };
 
 const timestamp = z.custom<Timestamp>(isTimestamp).nullable();
@@ -44,6 +50,7 @@ export function parseSettings(raw: unknown): DeviceSettings {
     theme: field(z.enum(THEMES), 'theme', DEFAULT_SETTINGS.theme),
     lastBackupAt: field(timestamp, 'lastBackupAt', null),
     backupReminderDismissedAt: field(timestamp, 'backupReminderDismissedAt', null),
+    localDataAdoption: field(z.enum(['adopted', 'declined']).nullable(), 'localDataAdoption', null),
   };
 }
 
