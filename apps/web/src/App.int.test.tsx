@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest';
 import { App } from './App.tsx';
 
 describe('App', () => {
-  it('zeigt den App-Namen als Hauptüberschrift', () => {
+  it('startet mit Hash-Routing auf „Heute“ (ADR 0004)', () => {
     render(<App />);
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Zeltzeit' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Heute' })).toBeInTheDocument();
   });
 });

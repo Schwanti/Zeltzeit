@@ -1,14 +1,8 @@
-import { APP_NAME } from '@zeltzeit/core';
+import { RouterProvider, createHashRouter } from 'react-router';
+import { routes } from './app/routes.tsx';
 
-/**
- * Platzhalter bis zum Grundlayout (Backlog M0-10).
- * Texte wandern mit M0-14 in den Sprachkatalog.
- */
+const router = createHashRouter(routes);
+
 export function App() {
-  return (
-    <main>
-      <h1>{APP_NAME}</h1>
-      <p>Grundgerüst. Noch keine Funktionen.</p>
-    </main>
-  );
+  return <RouterProvider router={router} />;
 }
