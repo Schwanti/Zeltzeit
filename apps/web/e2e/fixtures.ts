@@ -1,0 +1,39 @@
+import { test as base, expect } from '@playwright/test';
+
+/**
+ * Gemeinsame Test-Grundlage für alle E2E-Tests.
+ *
+ * Prüft automatisch nach jedem Test:
+ * - keine Fehler in der Browser-Konsole und keine unbehandelten Ausnahmen
+ * - keine Netzwerkanfragen an fremde Domains (E2E-18, NFA-SIC-01/02)
+ */
+export const test = base.extend<{ guards: undefined }>({
+  guards: [
+    async ({ page, baseURL }, use) => {
+      const appOrigin = new URL(baseURL ?? 'http://localhost').origin;
+      const consoleErrors: string[] = [];
+      const foreignRequests: string[] = [];
+
+      page.on('console', (message) => {
+        if (message.type() === 'error') consoleErrors.push(message.text());
+      });
+      page.on('pageerror', (error) => {
+        consoleErrors.push(error.message);
+      });
+      page.on('request', (request) => {
+        const url = new URL(request.url());
+        const isLocal =
+          url.origin === appOrigin || url.protocol === 'data:' || url.protocol === 'blob:';
+        if (!isLocal) foreignRequests.push(request.url());
+      });
+
+      await use(undefined);
+
+      expect(consoleErrors, 'Fehler in der Browser-Konsole').toEqual([]);
+      expect(foreignRequests, 'Anfragen an fremde Domains').toEqual([]);
+    },
+    { auto: true },
+  ],
+});
+
+export { expect };

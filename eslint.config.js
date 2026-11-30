@@ -37,12 +37,23 @@ export default defineConfig(
     languageOptions: { globals: globals.node },
   },
   {
-    // Vite-Konfiguration hat eine eigene tsconfig mit Node-Typen.
-    files: ['apps/web/vite.config.ts'],
+    // Werkzeug-Konfigurationen und E2E-Tests haben eigene tsconfigs mit Node-Typen.
+    files: ['apps/web/vite.config.ts', 'apps/web/playwright.config.ts', 'apps/web/e2e/**/*.ts'],
     languageOptions: {
+      globals: globals.node,
       parserOptions: {
         projectService: false,
         project: ['apps/web/tsconfig.node.json'],
+      },
+    },
+  },
+  {
+    files: ['vitest.config.ts'],
+    languageOptions: {
+      globals: globals.node,
+      parserOptions: {
+        projectService: false,
+        project: ['tsconfig.node.json'],
       },
     },
   },
