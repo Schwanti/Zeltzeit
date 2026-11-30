@@ -5,6 +5,7 @@
 import { Navigate, type RouteObject } from 'react-router';
 import { AuswertungPage } from '../features/auswertung/AuswertungPage.tsx';
 import { EinstellungenPage } from '../features/einstellungen/EinstellungenPage.tsx';
+import { EditFestPage, NewFestPage } from '../features/feste/FestFormPage.tsx';
 import { FestePage } from '../features/feste/FestePage.tsx';
 import { HeutePage } from '../features/heute/HeutePage.tsx';
 import type { MessageKey } from '../i18n/index.ts';
@@ -21,6 +22,12 @@ export const routes: RouteObject[] = [
     children: [
       { index: true, element: <HeutePage />, handle: { titleKey: 'today.title' } },
       { path: 'feste', element: <FestePage />, handle: { titleKey: 'fests.title' } },
+      { path: 'feste/neu', element: <NewFestPage />, handle: { titleKey: 'festForm.newTitle' } },
+      {
+        path: 'feste/:festId/bearbeiten',
+        element: <EditFestPage />,
+        handle: { titleKey: 'festForm.editTitle' },
+      },
       { path: 'auswertung', element: <AuswertungPage />, handle: { titleKey: 'reports.title' } },
       {
         path: 'einstellungen',

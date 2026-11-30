@@ -19,3 +19,14 @@ export function interpolate(template: string, params: MessageParams = {}): strin
 export function t(key: MessageKey, params?: MessageParams): string {
   return interpolate(de[key], params);
 }
+
+/** Schlüssel-Basis, zu der es `.one` und `.other` gibt, z. B. `figures.workdays`. */
+type PluralBase = {
+  [K in MessageKey]: K extends `${infer B}.one` ? B : never;
+}[MessageKey];
+
+/** Einzahl oder Mehrzahl: Schlüssel `<basis>.one` bzw. `<basis>.other` mit `{count}`. */
+export function plural(base: PluralBase, count: number): string {
+  const key = `${base}.${count === 1 ? 'one' : 'other'}` as MessageKey;
+  return t(key, { count });
+}
