@@ -9,102 +9,102 @@ Ein Paket ist fertig, wenn die Definition of Done aus TESTKONZEPT.md, Abschnitt 
 
 Ergebnis: lauffähiges Projektgerüst mit CI, fertig getestete Rechenlogik, leere App auf GitHub Pages.
 
-| Nr. | Paket | Anforderungen |
-|---|---|---|
-| M0-01 | Projekt-Setup: Vite, React, TypeScript strict, ESLint, Prettier, `.nvmrc`, npm-Skripte, README-Befehle | NFA-WAR-01, ADR 0006 |
-| M0-02 | CI mit GitHub Actions: Lint, Typecheck, Tests, Build | NFA-WAR-05 |
-| M0-03 | Test-Infrastruktur: Vitest-Projekte Unit/Integration mit Abdeckungsgrenzen, Playwright mit 3 Projekten und einem Smoke-Test, feste Zeitzone und Sprache | NFA-WAR-03, NFA-WAR-04 |
-| M0-04 | Importgrenzen per ESLint (core ↛ apps, features/ui ↛ adapters); `packages/core/src/domain/README.md` mit Code-Namen der Fachbegriffe | NFA-WAR-02, NFA-ERW-01 |
-| M0-05 | Geld: Typ `Cent`, `parseAmount`, `formatAmount`, Eigenschaftstests | NFA-ZUV-01, FA-BUC-09, ADR 0002 |
-| M0-06 | Domänentypen mit Basisfeldern (UUIDv7, `ownerId`, Zeitstempel, `deletedAt`, `rev`), Kategorien als Schlüssel, versionierte Zod-Schemas | Konzept Abschnitt 4, NFA-ERW-02, NFA-ERW-03, NFA-ERW-08, NFA-ERW-09 |
-| M0-07 | Rechenregeln 1–13 mit Abnahmetests T1–T7 und Eigenschaftstests | FA-AUS-01, FA-AUS-05, FA-ABR-02, FA-BUC-04 |
-| M0-08 | Zeit: Schichtstunden (Mitternacht, Zeitumstellung), Arbeitstag-Grenze 06:00 | FA-SCH-04, FA-SCH-05, ADR 0005 |
-| M0-09 | Fest-Status-Automat mit erlaubten Übergängen | FA-FEST-04, FA-FEST-08 |
-| M0-10 | Design-Tokens (Hell/Dunkel), Grundlayout mit unterer Navigation, Basis-Bausteine Button und Liste | NFA-DES-01–11, ADR 0003 |
-| M0-11 | Deployment nach GitHub Pages aus `main`, Hash-Routing | NFA-BET-01, NFA-BET-02, ADR 0004 |
-| M0-13 | Ports (Repositories mit Abo-Funktion, Clock, IdGenerator, CurrentUser, Logger), In-Memory-Adapter, Contract-Test-Satz, erste Use Cases | NFA-ERW-04, NFA-ERW-05, NFA-ERW-06, NFA-ERW-11, NFA-ERW-13 |
-| M0-14 | Sprachkatalog `de` und Lint-Regel gegen Textliterale in der Oberfläche | NFA-ERW-10 |
-| M0-12 | Branch-Schutz für `main` mit Pflicht-CI (Einstellung in GitHub, durch Repo-Inhaber) | NFA-WAR-06, ADR 0008 |
+| Nr.   | Paket                                                                                                                                                   | Anforderungen                                                       |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| M0-01 | Projekt-Setup: Vite, React, TypeScript strict, ESLint, Prettier, `.nvmrc`, npm-Skripte, README-Befehle                                                  | NFA-WAR-01, ADR 0006                                                |
+| M0-02 | CI mit GitHub Actions: Lint, Typecheck, Tests, Build                                                                                                    | NFA-WAR-05                                                          |
+| M0-03 | Test-Infrastruktur: Vitest-Projekte Unit/Integration mit Abdeckungsgrenzen, Playwright mit 3 Projekten und einem Smoke-Test, feste Zeitzone und Sprache | NFA-WAR-03, NFA-WAR-04                                              |
+| M0-04 | Importgrenzen per ESLint (core ↛ apps, features/ui ↛ adapters); `packages/core/src/domain/README.md` mit Code-Namen der Fachbegriffe                    | NFA-WAR-02, NFA-ERW-01                                              |
+| M0-05 | Geld: Typ `Cent`, `parseAmount`, `formatAmount`, Eigenschaftstests                                                                                      | NFA-ZUV-01, FA-BUC-09, ADR 0002                                     |
+| M0-06 | Domänentypen mit Basisfeldern (UUIDv7, `ownerId`, Zeitstempel, `deletedAt`, `rev`), Kategorien als Schlüssel, versionierte Zod-Schemas                  | Konzept Abschnitt 4, NFA-ERW-02, NFA-ERW-03, NFA-ERW-08, NFA-ERW-09 |
+| M0-07 | Rechenregeln 1–13 mit Abnahmetests T1–T7 und Eigenschaftstests                                                                                          | FA-AUS-01, FA-AUS-05, FA-ABR-02, FA-BUC-04                          |
+| M0-08 | Zeit: Schichtstunden (Mitternacht, Zeitumstellung), Arbeitstag-Grenze 06:00                                                                             | FA-SCH-04, FA-SCH-05, ADR 0005                                      |
+| M0-09 | Fest-Status-Automat mit erlaubten Übergängen                                                                                                            | FA-FEST-04, FA-FEST-08                                              |
+| M0-10 | Design-Tokens (Hell/Dunkel), Grundlayout mit unterer Navigation, Basis-Bausteine Button und Liste                                                       | NFA-DES-01–11, ADR 0003                                             |
+| M0-11 | Deployment nach GitHub Pages aus `main`, Hash-Routing                                                                                                   | NFA-BET-01, NFA-BET-02, ADR 0004                                    |
+| M0-13 | Ports (Repositories mit Abo-Funktion, Clock, IdGenerator, CurrentUser, Logger), In-Memory-Adapter, Contract-Test-Satz, erste Use Cases                  | NFA-ERW-04, NFA-ERW-05, NFA-ERW-06, NFA-ERW-11, NFA-ERW-13          |
+| M0-14 | Sprachkatalog `de` und Lint-Regel gegen Textliterale in der Oberfläche                                                                                  | NFA-ERW-10                                                          |
+| M0-12 | Branch-Schutz für `main` mit Pflicht-CI (Einstellung in GitHub, durch Repo-Inhaber)                                                                     | NFA-WAR-06, ADR 0008                                                |
 
 **Pull Requests:**
 
-| PR | Pakete | Stand |
-|---|---|---|
-| Projekt-Setup | M0-01 | gemergt |
-| CI | M0-02 | gemergt |
-| Test-Infrastruktur | M0-03 | gemergt |
-| Importgrenzen und Geld | M0-04, M0-05 | gemergt |
-| Domäne | M0-06, M0-07, M0-08, M0-09 | gemergt |
-| Ports und Use Cases | M0-13 | gemergt |
-| Oberflächen-Fundament | M0-10, M0-14, M0-11 | gemergt |
-| – | M0-12 (Einstellung durch den Repo-Inhaber) | |
+| PR                     | Pakete                                     | Stand   |
+| ---------------------- | ------------------------------------------ | ------- |
+| Projekt-Setup          | M0-01                                      | gemergt |
+| CI                     | M0-02                                      | gemergt |
+| Test-Infrastruktur     | M0-03                                      | gemergt |
+| Importgrenzen und Geld | M0-04, M0-05                               | gemergt |
+| Domäne                 | M0-06, M0-07, M0-08, M0-09                 | gemergt |
+| Ports und Use Cases    | M0-13                                      | gemergt |
+| Oberflächen-Fundament  | M0-10, M0-14, M0-11                        | gemergt |
+| –                      | M0-12 (Einstellung durch den Repo-Inhaber) |         |
 
 ## M1 – Erfassen
 
 Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und löschen.
 
-| Nr. | Paket | Anforderungen |
-|---|---|---|
-| M1-01 | Dexie-Adapter für alle Repository-Ports (Schema v1 mit Indizes, Transaktionen, Migrations-Grundgerüst), besteht alle Contract-Tests | FA-SCH-01, FA-SCH-02, NFA-ZUV-02, NFA-ZUV-04, NFA-ZUV-05, NFA-ERW-14 |
-| M1-02 | Neues Fest anlegen und bearbeiten | FA-FEST-01, FA-FEST-02, FA-FEST-10 |
-| M1-03 | Bildschirm „Heute“ inklusive leerem Zustand und mehreren laufenden Festen | FA-FEST-09, FA-APP-05 |
-| M1-04 | Eingabefenster „Schicht eintragen“: Zahlentastatur, Datum, Kategorie, geschätzt, Notiz | FA-BUC-01, FA-BUC-02, FA-BUC-05, FA-BUC-06, FA-BUC-09, FA-SCH-03, FA-SCH-05, NFA-BED-01–04 |
-| M1-05 | Fest-Posten: Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer (Info) | FA-BUC-03, FA-ABR-01, FA-ABR-02 |
-| M1-06 | Sammelbuchung über mehrere Tage (gleichmäßig: vorgezogen in „Eintragen“; manuelle Verteilung mit den Schicht-Details) | FA-BUC-04 |
-| M1-07 | Schicht: Uhrzeiten, Rolle, Status ausgefallen; bearbeiten und löschen | FA-SCH-04, FA-SCH-06, FA-SCH-07, FA-SCH-08 |
-| M1-08 | Buchung bearbeiten, löschen mit „Rückgängig“; Fest löschen mit Bestätigung | FA-BUC-07, FA-BUC-08, FA-FEST-03 |
-| M1-09 | Fest beenden, Nachzahlung offen, abschließen, wieder öffnen | FA-FEST-05, FA-FEST-08, FA-ABR-04 |
+| Nr.   | Paket                                                                                                                               | Anforderungen                                                                              |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| M1-01 | Dexie-Adapter für alle Repository-Ports (Schema v1 mit Indizes, Transaktionen, Migrations-Grundgerüst), besteht alle Contract-Tests | FA-SCH-01, FA-SCH-02, NFA-ZUV-02, NFA-ZUV-04, NFA-ZUV-05, NFA-ERW-14                       |
+| M1-02 | Neues Fest anlegen und bearbeiten                                                                                                   | FA-FEST-01, FA-FEST-02, FA-FEST-10                                                         |
+| M1-03 | Bildschirm „Heute“ inklusive leerem Zustand und mehreren laufenden Festen                                                           | FA-FEST-09, FA-APP-05                                                                      |
+| M1-04 | Eingabefenster „Schicht eintragen“: Zahlentastatur, Datum, Kategorie, geschätzt, Notiz                                              | FA-BUC-01, FA-BUC-02, FA-BUC-05, FA-BUC-06, FA-BUC-09, FA-SCH-03, FA-SCH-05, NFA-BED-01–04 |
+| M1-05 | Fest-Posten: Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer (Info)                                                             | FA-BUC-03, FA-ABR-01, FA-ABR-02                                                            |
+| M1-06 | Sammelbuchung über mehrere Tage (gleichmäßig: vorgezogen in „Eintragen“; manuelle Verteilung mit den Schicht-Details)               | FA-BUC-04                                                                                  |
+| M1-07 | Schicht: Uhrzeiten, Rolle, Status ausgefallen; bearbeiten und löschen                                                               | FA-SCH-04, FA-SCH-06, FA-SCH-07, FA-SCH-08                                                 |
+| M1-08 | Buchung bearbeiten, löschen mit „Rückgängig“; Fest löschen mit Bestätigung                                                          | FA-BUC-07, FA-BUC-08, FA-FEST-03                                                           |
+| M1-09 | Fest beenden, Nachzahlung offen, abschließen, wieder öffnen                                                                         | FA-FEST-05, FA-FEST-08, FA-ABR-04                                                          |
 
-**Pull Requests:** Datenbank (M1-01) · Fest anlegen und Heute (M1-02, M1-03) · Eintragen (M1-04, M1-05, M1-06 gleichmäßig) · Schicht-Details und manuelle Verteilung (M1-06 manuell, M1-07; erledigt mit der Dashboard-Planung) · Bearbeiten, Löschen, Fest-Status (M1-08, M1-09)
+**Pull Requests:** Datenbank (M1-01) · Fest anlegen und Heute (M1-02, M1-03) · Eintragen (M1-04, M1-05, M1-06 gleichmäßig) · Schicht-Details und manuelle Verteilung (M1-06 manuell, M1-07; im PR mit Auswertung und Dashboard) · Bearbeiten, Löschen, Fest-Status (M1-08, M1-09)
 
 ## M2 – Auswerten
 
-| Nr. | Paket | Anforderungen |
-|---|---|---|
-| M2-01 | Fest-Detail mit allen Kennzahlen, Tagen und Fest-Posten (vorgezogen in „Bearbeiten, Löschen, Fest-Status“) | FA-AUS-01, FA-AUS-05, FA-FEST-11 |
-| M2-02 | Fest-Liste pro Jahr mit Jahressumme und Filter „Nachzahlung offen“ | FA-AUS-03, FA-ABR-04 |
-| M2-03 | Auswertung: Gesamtübersicht über alle Jahre | FA-AUS-04 |
-| M2-04 | Rechenregeln 14–16 im Core: zeitliche Zuordnung, Vorjahresvergleich bis heute, Wochentags-Schnitt, bester Tag, bestes Fest, Abzüge nach Kategorie | FA-DSH-02 bis -10 |
-| M2-05 | Startseite mit Dashboard „Dein Jahr“ (Blöcke ohne Diagramme) | FA-DSH-01 bis -04, -06, -07, -10 bis -12 |
-| M2-06 | Monatsverlauf, Wochentage, Abzüge nach Kategorie (Diagramme) | FA-DSH-05, -08, -09, NFA-DSH-01 |
+| Nr.   | Paket                                                                                                                                             | Anforderungen                            |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| M2-01 | Fest-Detail mit allen Kennzahlen, Tagen und Fest-Posten (vorgezogen in „Bearbeiten, Löschen, Fest-Status“)                                        | FA-AUS-01, FA-AUS-05, FA-FEST-11         |
+| M2-02 | Fest-Liste pro Jahr mit Jahressumme und Filter „Nachzahlung offen“                                                                                | FA-AUS-03, FA-ABR-04                     |
+| M2-03 | Auswertung: Gesamtübersicht über alle Jahre                                                                                                       | FA-AUS-04                                |
+| M2-04 | Rechenregeln 14–16 im Core: zeitliche Zuordnung, Vorjahresvergleich bis heute, Wochentags-Schnitt, bester Tag, bestes Fest, Abzüge nach Kategorie | FA-DSH-02 bis -10                        |
+| M2-05 | Startseite mit Dashboard „Dein Jahr“ (Blöcke ohne Diagramme)                                                                                      | FA-DSH-01 bis -04, -06, -07, -10 bis -12 |
+| M2-06 | Monatsverlauf, Wochentage, Abzüge nach Kategorie (Diagramme)                                                                                      | FA-DSH-05, -08, -09, NFA-DSH-01          |
 
-**Pull Requests:** Auswertung (M2-01, M2-02, M2-03) · Dashboard-Kennzahlen und Startseite (M2-04, M2-05) · Dashboard-Diagramme (M2-06, kann nach Release 1.0 kommen)
+**Pull Requests:** Schicht-Details, Auswertung und Dashboard (M1-06 manuell, M1-07, M2-02 bis M2-05; in einem PR zusammen mit der Dashboard-Planung) · Dashboard-Diagramme (M2-06: Monatsverlauf als Diagramm; Wochentage und Abzüge stehen schon als Listen auf der Startseite; kann nach Release 1.0 kommen)
 
 ## M3 – Absichern
 
-| Nr. | Paket | Anforderungen |
-|---|---|---|
+| Nr.   | Paket                                                                                                                                 | Anforderungen                               |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | M3-01 | Backup exportieren und wiederherstellen (validiert, atomar, mit Migration) – vorgezogen, damit Bestandsdaten importiert werden können | FA-DAT-01, FA-DAT-02, FA-DAT-03, NFA-SIC-04 |
-| M3-02 | CSV-Export | FA-DAT-04 |
-| M3-03 | Persistenter Speicher und Backup-Erinnerung | NFA-ZUV-03, FA-DAT-06 |
-| M3-04 | Einstellungen: Standardwerte, Darstellung, Version, letztes Backup, alle Daten löschen | FA-APP-03, FA-APP-04, FA-DAT-07 |
-| M3-05 | Fehlerseite mit „Backup exportieren“ | NFA-ZUV-06 |
+| M3-02 | CSV-Export                                                                                                                            | FA-DAT-04                                   |
+| M3-03 | Persistenter Speicher und Backup-Erinnerung                                                                                           | NFA-ZUV-03, FA-DAT-06                       |
+| M3-04 | Einstellungen: Standardwerte, Darstellung, Version, letztes Backup, alle Daten löschen                                                | FA-APP-03, FA-APP-04, FA-DAT-07             |
+| M3-05 | Fehlerseite mit „Backup exportieren“                                                                                                  | NFA-ZUV-06                                  |
 
 **Pull Requests:** Backup und Export (M3-01, M3-02) · Einstellungen und Absicherung (M3-03, M3-04, M3-05)
 
 ## M4 – Bestandsdaten (nur lokal)
 
-| Nr. | Paket | Anforderungen |
-|---|---|---|
+| Nr.   | Paket                                                                                             | Anforderungen       |
+| ----- | ------------------------------------------------------------------------------------------------- | ------------------- |
 | M4-01 | Eigene Feste 2025/2026 in `private/` aufbereiten (offene Fragen vorher im Chat klären) – erledigt | FA-DAT-08, ADR 0007 |
-| M4-03 | Import im einfachen Format mit Dokumentation und KI-Anleitung | FA-DAT-09 |
-| M4-02 | `npm run test:private` mit erwarteten Summen; Import auf dem eigenen Handy | Testkonzept 8.3 |
+| M4-03 | Import im einfachen Format mit Dokumentation und KI-Anleitung                                     | FA-DAT-09           |
+| M4-02 | `npm run test:private` mit erwarteten Summen; Import auf dem eigenen Handy                        | Testkonzept 8.3     |
 
 **Pull Requests:** nur das Skript `test:private` (M4-02); die Daten selbst bleiben lokal.
 
 ## M5 – PWA und Release 1.0
 
-| Nr. | Paket | Anforderungen |
-|---|---|---|
-| M5-01 | Manifest, Icons, Installierbarkeit | FA-APP-01 |
-| M5-02 | Offline-Betrieb und Update-Hinweis | NFA-KOM-04, FA-APP-02 |
-| M5-03 | Content Security Policy, Prüfung auf Fremdanfragen, Abhängigkeits-Audit | NFA-SIC-01, NFA-SIC-02, NFA-SIC-03, NFA-SIC-06 |
-| M5-04 | Barrierefreiheit und schmale Bildschirme | NFA-BAR-01–04, NFA-KOM-01–03 |
-| M5-05 | Performance-Budget und Lasttest; prüfen: `zod/mini` statt `zod` (Stand M1-01: 164 KB gzip, Zod ist nach React der größte Anteil) | NFA-PER-01–04 |
-| M5-06 | Feedback zum Prototyp bzw. zur MVP-Version einarbeiten | — |
-| M5-07 | Manuelle Release-Checkliste auf iPhone und Android | Testkonzept 7 |
-| M5-08 | Endgültiger Name (Markenprüfung), Repo-Name/Domain festlegen, Impressum klären | K-02, K-03, ADR 0004 |
-| M5-09 | Version 1.0.0, CHANGELOG, Git-Tag | NFA-WAR-08 |
+| Nr.   | Paket                                                                                                                            | Anforderungen                                  |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- |
+| M5-01 | Manifest, Icons, Installierbarkeit                                                                                               | FA-APP-01                                      |
+| M5-02 | Offline-Betrieb und Update-Hinweis                                                                                               | NFA-KOM-04, FA-APP-02                          |
+| M5-03 | Content Security Policy, Prüfung auf Fremdanfragen, Abhängigkeits-Audit                                                          | NFA-SIC-01, NFA-SIC-02, NFA-SIC-03, NFA-SIC-06 |
+| M5-04 | Barrierefreiheit und schmale Bildschirme                                                                                         | NFA-BAR-01–04, NFA-KOM-01–03                   |
+| M5-05 | Performance-Budget und Lasttest; prüfen: `zod/mini` statt `zod` (Stand M1-01: 164 KB gzip, Zod ist nach React der größte Anteil) | NFA-PER-01–04                                  |
+| M5-06 | Feedback zum Prototyp bzw. zur MVP-Version einarbeiten                                                                           | —                                              |
+| M5-07 | Manuelle Release-Checkliste auf iPhone und Android                                                                               | Testkonzept 7                                  |
+| M5-08 | Endgültiger Name (Markenprüfung), Repo-Name/Domain festlegen, Impressum klären                                                   | K-02, K-03, ADR 0004                           |
+| M5-09 | Version 1.0.0, CHANGELOG, Git-Tag                                                                                                | NFA-WAR-08                                     |
 
 **Pull Requests:** PWA (M5-01, M5-02) · Härtung (M5-03, M5-04, M5-05) · Release (M5-06 bis M5-09)
 

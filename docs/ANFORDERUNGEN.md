@@ -5,15 +5,15 @@
 
 ## 0. Konventionen
 
-**IDs:** `FA-<Bereich>-<Nr>` für funktionale und `NFA-<Bereich>-<Nr>` für nicht-funktionale Anforderungen. IDs werden nie neu vergeben, entfallene Anforderungen werden als *gestrichen* markiert.
+**IDs:** `FA-<Bereich>-<Nr>` für funktionale und `NFA-<Bereich>-<Nr>` für nicht-funktionale Anforderungen. IDs werden nie neu vergeben, entfallene Anforderungen werden als _gestrichen_ markiert.
 
 **Priorität (MoSCoW):**
 
-| Kürzel | Bedeutung | Zieltermin |
-|---|---|---|
+| Kürzel       | Bedeutung                                       | Zieltermin  |
+| ------------ | ----------------------------------------------- | ----------- |
 | **M** – Muss | Ohne sie ist Release 1.0 nicht sinnvoll nutzbar | Release 1.0 |
-| **S** – Soll | Wichtig, darf aber nach 1.0 kommen | 1.x |
-| **K** – Kann | Nice to have | später |
+| **S** – Soll | Wichtig, darf aber nach 1.0 kommen              | 1.x         |
+| **K** – Kann | Nice to have                                    | später      |
 
 **Abnahme:** Jede Muss-Anforderung hat ein prüfbares Kriterium. Wo möglich wird es als automatisierter Test umgesetzt: Unit-Test für Rechenlogik, End-to-End-Test für Abläufe.
 
@@ -21,14 +21,14 @@
 
 ## 1. Randbedingungen
 
-| ID | Randbedingung |
-|---|---|
+| ID    | Randbedingung                                                                                                                                                  |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | RB-01 | Version 1.x: Einzelnutzer, keine Konten, kein eigener Server. Die Architektur ist auf mehrere Nutzer, Sync und Backend vorbereitet (Abschnitt 3.10, ADR 0009). |
-| RB-02 | Alle Daten liegen ausschließlich lokal auf dem Gerät |
-| RB-03 | Echte Verdienstdaten gelangen nie ins Git-Repository (auch nicht verschleiert). Testdaten sind fiktiv. |
-| RB-04 | Laufende Kosten: 0 € (kostenloses statisches Hosting) |
-| RB-05 | Umsetzung als Progressive Web App, Technik siehe Konzept, Abschnitt 8 |
-| RB-06 | Sprache der Oberfläche: Deutsch, Anrede „du“ |
+| RB-02 | Alle Daten liegen ausschließlich lokal auf dem Gerät                                                                                                           |
+| RB-03 | Echte Verdienstdaten gelangen nie ins Git-Repository (auch nicht verschleiert). Testdaten sind fiktiv.                                                         |
+| RB-04 | Laufende Kosten: 0 € (kostenloses statisches Hosting)                                                                                                          |
+| RB-05 | Umsetzung als Progressive Web App, Technik siehe Konzept, Abschnitt 8                                                                                          |
+| RB-06 | Sprache der Oberfläche: Deutsch, Anrede „du“                                                                                                                   |
 
 ---
 
@@ -36,122 +36,122 @@
 
 ### 2.1 Feste (FEST)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| FA-FEST-01 | Fest anlegen mit Name und Art (Pflicht), Ort, Veranstalter, Vergütungsmodell und Notiz (optional). Kein Stundensatz: Lohn wird immer als Tages- oder Mehrtagesbetrag eingetragen. | M | Fest mit nur Name und Art speicherbar; Standard-Vergütung ist „Endbetrag (Provision und Trinkgeld)“ |
-| FA-FEST-02 | Fest bearbeiten | M | Alle Felder änderbar; Kennzahlen aktualisieren sich sofort |
-| FA-FEST-03 | Fest löschen inklusive aller Schichten und Buchungen | M | Bestätigungsdialog nennt Anzahl der betroffenen Tage und Buchungen |
-| FA-FEST-04 | Status-Lebenszyklus LÄUFT → (NACHZAHLUNG_OFFEN) → ABGESCHLOSSEN | M | Übergänge wie im Konzept, Abschnitt 4 |
-| FA-FEST-05 | „Fest beenden“ mit optionaler Frage „Kommt noch eine Nachzahlung?“ | M | „Nein“ setzt das Fest direkt auf ABGESCHLOSSEN |
-| FA-FEST-06 | Nach Eintragen einer Nachzahlung wird „Fest abschließen“ vorgeschlagen | S | Hinweis mit einer Aktion, kein automatischer Wechsel |
-| FA-FEST-07 | Vorschlag „Fest beenden“, wenn der letzte Eintrag eines laufenden Festes > 3 Tage zurückliegt | S | Hinweis auf „Heute“, abweisbar |
-| FA-FEST-08 | Abgeschlossenes Fest wieder öffnen | S | Status zurück auf LÄUFT bzw. NACHZAHLUNG_OFFEN |
-| FA-FEST-09 | Mehrere Feste gleichzeitig mit Status LÄUFT | M | „Heute“ zeigt das Fest mit dem jüngsten Eintrag; Wechsel mit einem Tap |
-| FA-FEST-10 | Gleicher Festname in verschiedenen Jahren ist erlaubt | M | „Kellerfest“ 2025 und 2026 sind getrennte Feste |
-| FA-FEST-11 | Schichten eines Festes dürfen Lücken haben (z. B. zwei Wochenenden) | M | Kennzahlen zählen nur erfasste Tage |
-| FA-FEST-12 | Neues Fest als Kopie eines früheren anlegen („wie letztes Jahr“), ohne Schichten und Buchungen | K | Stammdaten übernommen, Jahr neu |
+| ID         | Anforderung                                                                                                                                                                       | Prio | Abnahmekriterium                                                                                    |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | --------------------------------------------------------------------------------------------------- |
+| FA-FEST-01 | Fest anlegen mit Name und Art (Pflicht), Ort, Veranstalter, Vergütungsmodell und Notiz (optional). Kein Stundensatz: Lohn wird immer als Tages- oder Mehrtagesbetrag eingetragen. |  M   | Fest mit nur Name und Art speicherbar; Standard-Vergütung ist „Endbetrag (Provision und Trinkgeld)“ |
+| FA-FEST-02 | Fest bearbeiten                                                                                                                                                                   |  M   | Alle Felder änderbar; Kennzahlen aktualisieren sich sofort                                          |
+| FA-FEST-03 | Fest löschen inklusive aller Schichten und Buchungen                                                                                                                              |  M   | Bestätigungsdialog nennt Anzahl der betroffenen Tage und Buchungen                                  |
+| FA-FEST-04 | Status-Lebenszyklus LÄUFT → (NACHZAHLUNG_OFFEN) → ABGESCHLOSSEN                                                                                                                   |  M   | Übergänge wie im Konzept, Abschnitt 4                                                               |
+| FA-FEST-05 | „Fest beenden“ mit optionaler Frage „Kommt noch eine Nachzahlung?“                                                                                                                |  M   | „Nein“ setzt das Fest direkt auf ABGESCHLOSSEN                                                      |
+| FA-FEST-06 | Nach Eintragen einer Nachzahlung wird „Fest abschließen“ vorgeschlagen                                                                                                            |  S   | Hinweis mit einer Aktion, kein automatischer Wechsel                                                |
+| FA-FEST-07 | Vorschlag „Fest beenden“, wenn der letzte Eintrag eines laufenden Festes > 3 Tage zurückliegt                                                                                     |  S   | Hinweis auf „Heute“, abweisbar                                                                      |
+| FA-FEST-08 | Abgeschlossenes Fest wieder öffnen                                                                                                                                                |  S   | Status zurück auf LÄUFT bzw. NACHZAHLUNG_OFFEN                                                      |
+| FA-FEST-09 | Mehrere Feste gleichzeitig mit Status LÄUFT                                                                                                                                       |  M   | „Heute“ zeigt das Fest mit dem jüngsten Eintrag; Wechsel mit einem Tap                              |
+| FA-FEST-10 | Gleicher Festname in verschiedenen Jahren ist erlaubt                                                                                                                             |  M   | „Kellerfest“ 2025 und 2026 sind getrennte Feste                                                     |
+| FA-FEST-11 | Schichten eines Festes dürfen Lücken haben (z. B. zwei Wochenenden)                                                                                                               |  M   | Kennzahlen zählen nur erfasste Tage                                                                 |
+| FA-FEST-12 | Neues Fest als Kopie eines früheren anlegen („wie letztes Jahr“), ohne Schichten und Buchungen                                                                                    |  K   | Stammdaten übernommen, Jahr neu                                                                     |
 
 ### 2.2 Schichten (SCH)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| FA-SCH-01 | Eine Schicht entsteht automatisch mit der ersten Buchung für ein Datum | M | Kein separater Schritt „Schicht anlegen“ nötig |
-| FA-SCH-02 | Pro Fest und Datum höchstens eine Schicht; mehrere Buchungen pro Schicht möglich | M | Zweiter Eintrag am selben Tag wird derselben Schicht zugeordnet |
-| FA-SCH-03 | Datum frei wählbar, Standard ist heute | M | Nachtragen vergangener Tage möglich |
-| FA-SCH-04 | Optionale Uhrzeiten von/bis, auch über Mitternacht | M | 18:00–01:30 ergibt 7,5 h; die Schicht gehört zum Datum des Beginns |
-| FA-SCH-05 | „Heute“ endet nicht um Mitternacht: Bis 06:00 Uhr schlägt die App den Vortag vor | M | Eintrag um 01:15 wird standardmäßig dem Vortag zugeordnet |
-| FA-SCH-06 | Optionale Rolle (Bedienung, Abräumer, Schänke, Sonstiges) und Freitext zur Schichtart | S | Rolle in Fest-Detail sichtbar |
-| FA-SCH-07 | Status GEARBEITET / AUSGEFALLEN | M | Ausgefallene Tage zählen nicht als Arbeitstag |
-| FA-SCH-08 | Schicht bearbeiten und löschen | M | Löschen entfernt zugehörige Einzelbuchungen; Sammelbuchungen werden neu verteilt |
+| ID        | Anforderung                                                                           | Prio | Abnahmekriterium                                                                 |
+| --------- | ------------------------------------------------------------------------------------- | :--: | -------------------------------------------------------------------------------- |
+| FA-SCH-01 | Eine Schicht entsteht automatisch mit der ersten Buchung für ein Datum                |  M   | Kein separater Schritt „Schicht anlegen“ nötig                                   |
+| FA-SCH-02 | Pro Fest und Datum höchstens eine Schicht; mehrere Buchungen pro Schicht möglich      |  M   | Zweiter Eintrag am selben Tag wird derselben Schicht zugeordnet                  |
+| FA-SCH-03 | Datum frei wählbar, Standard ist heute                                                |  M   | Nachtragen vergangener Tage möglich                                              |
+| FA-SCH-04 | Optionale Uhrzeiten von/bis, auch über Mitternacht                                    |  M   | 18:00–01:30 ergibt 7,5 h; die Schicht gehört zum Datum des Beginns               |
+| FA-SCH-05 | „Heute“ endet nicht um Mitternacht: Bis 06:00 Uhr schlägt die App den Vortag vor      |  M   | Eintrag um 01:15 wird standardmäßig dem Vortag zugeordnet                        |
+| FA-SCH-06 | Optionale Rolle (Bedienung, Abräumer, Schänke, Sonstiges) und Freitext zur Schichtart |  S   | Rolle in Fest-Detail sichtbar                                                    |
+| FA-SCH-07 | Status GEARBEITET / AUSGEFALLEN                                                       |  M   | Ausgefallene Tage zählen nicht als Arbeitstag                                    |
+| FA-SCH-08 | Schicht bearbeiten und löschen                                                        |  M   | Löschen entfernt zugehörige Einzelbuchungen; Sammelbuchungen werden neu verteilt |
 
 ### 2.3 Buchungen (BUC)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| FA-BUC-01 | Schnelleingabe: ein Betrag pro Tag, Kategorie automatisch aus dem Vergütungsmodell; Standard ist der Tagesverdienst (Endbetrag aus Provision und Trinkgeld) | M | Vom Start bis Speichern ≤ 3 Taps plus Zifferneingabe |
-| FA-BUC-02 | Zusätzliche Posten zu einer Schicht mit wählbarer Kategorie (Trinkgeld erhalten/abgegeben, Besteckgeld, Strafe …) | M | Kategorien gemäß Konzept, Abschnitt 4 |
-| FA-BUC-03 | Buchungen auf Fest-Ebene (Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer …) | M | Erscheinen getrennt von den Tagen |
-| FA-BUC-04 | Sammelbuchung über mehrere Schichten mit gleichmäßiger oder manueller Verteilung | M | Verteilung sichtbar; manuelle Anteile müssen den Gesamtbetrag exakt ergeben |
-| FA-BUC-05 | Status BESTÄTIGT / GESCHÄTZT / THEORETISCH | M | Darstellung gemäß NFA-DES-08; Rechenwirkung gemäß Konzept, Abschnitt 5 |
-| FA-BUC-06 | Optionale Notiz pro Buchung | M | Notiz in der Detailansicht sichtbar |
-| FA-BUC-07 | Buchung bearbeiten | M | Alle Felder änderbar |
-| FA-BUC-08 | Buchung löschen mit „Rückgängig“ (ohne Bestätigungsdialog) | M | Rückgängig 5 s lang möglich |
-| FA-BUC-09 | Betragseingabe: Dezimalkomma, max. 2 Nachkommastellen, nur positive Werte, max. 99.999,99 € | M | Ungültige Eingaben nicht speicherbar, mit verständlicher Meldung |
-| FA-BUC-10 | *zurückgestellt:* Vorschlag Betrag = Stunden × Stundensatz. Lohn wird als Tages- oder Mehrtagesbetrag eingetragen, ein Stundensatz wird nicht erfasst. | K | – |
-| FA-BUC-11 | Plausibilitätshinweis (nicht blockierend) bei ungewöhnlichen Beträgen, z. B. > 3× bisheriger Tagesschnitt oder gleicher Betrag zweimal am selben Tag | S | Hinweis vor dem Speichern, „Trotzdem speichern“ möglich |
-| FA-BUC-12 | Eigene Kategorien anlegen | K | Eigene Kategorie in Auswertungen getrennt ausgewiesen |
+| ID        | Anforderung                                                                                                                                                 | Prio | Abnahmekriterium                                                            |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | --------------------------------------------------------------------------- |
+| FA-BUC-01 | Schnelleingabe: ein Betrag pro Tag, Kategorie automatisch aus dem Vergütungsmodell; Standard ist der Tagesverdienst (Endbetrag aus Provision und Trinkgeld) |  M   | Vom Start bis Speichern ≤ 3 Taps plus Zifferneingabe                        |
+| FA-BUC-02 | Zusätzliche Posten zu einer Schicht mit wählbarer Kategorie (Trinkgeld erhalten/abgegeben, Besteckgeld, Strafe …)                                           |  M   | Kategorien gemäß Konzept, Abschnitt 4                                       |
+| FA-BUC-03 | Buchungen auf Fest-Ebene (Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer …)                                                                            |  M   | Erscheinen getrennt von den Tagen                                           |
+| FA-BUC-04 | Sammelbuchung über mehrere Schichten mit gleichmäßiger oder manueller Verteilung                                                                            |  M   | Verteilung sichtbar; manuelle Anteile müssen den Gesamtbetrag exakt ergeben |
+| FA-BUC-05 | Status BESTÄTIGT / GESCHÄTZT / THEORETISCH                                                                                                                  |  M   | Darstellung gemäß NFA-DES-08; Rechenwirkung gemäß Konzept, Abschnitt 5      |
+| FA-BUC-06 | Optionale Notiz pro Buchung                                                                                                                                 |  M   | Notiz in der Detailansicht sichtbar                                         |
+| FA-BUC-07 | Buchung bearbeiten                                                                                                                                          |  M   | Alle Felder änderbar                                                        |
+| FA-BUC-08 | Buchung löschen mit „Rückgängig“ (ohne Bestätigungsdialog)                                                                                                  |  M   | Rückgängig 5 s lang möglich                                                 |
+| FA-BUC-09 | Betragseingabe: Dezimalkomma, max. 2 Nachkommastellen, nur positive Werte, max. 99.999,99 €                                                                 |  M   | Ungültige Eingaben nicht speicherbar, mit verständlicher Meldung            |
+| FA-BUC-10 | _zurückgestellt:_ Vorschlag Betrag = Stunden × Stundensatz. Lohn wird als Tages- oder Mehrtagesbetrag eingetragen, ein Stundensatz wird nicht erfasst.      |  K   | –                                                                           |
+| FA-BUC-11 | Plausibilitätshinweis (nicht blockierend) bei ungewöhnlichen Beträgen, z. B. > 3× bisheriger Tagesschnitt oder gleicher Betrag zweimal am selben Tag        |  S   | Hinweis vor dem Speichern, „Trotzdem speichern“ möglich                     |
+| FA-BUC-12 | Eigene Kategorien anlegen                                                                                                                                   |  K   | Eigene Kategorie in Auswertungen getrennt ausgewiesen                       |
 
 ### 2.4 Abrechnung: Einbehalt, Steuer, Nachzahlung (ABR)
 
 Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. Davon wird die Steuer bezahlt, der Rest wird als Nachzahlung ausgezahlt. Vom Einbehalt bekommt die Bedienung nichts mit; erfasst wird nur, was tatsächlich ausgezahlt wurde.
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| FA-ABR-01 | Nachzahlung auf Fest-Ebene erfassen | M | Kategorie „Nachzahlung“, zählt als Einnahme |
-| FA-ABR-02 | Einbehaltene Steuer optional als Info-Posten auf Fest-Ebene erfassen | S | Wird angezeigt, ändert aber weder Brutto noch Netto (Testfall T7) |
-| ~~FA-ABR-03~~ | *gestrichen:* Den Einbehalt bekommt die Bedienung nicht mit, er wird nicht erfasst. | – | – |
-| FA-ABR-04 | Übersicht aller Feste mit Status NACHZAHLUNG_OFFEN | M | Filter in der Fest-Liste, Anzahl auf „Heute“ |
-| FA-ABR-05 | *zurückgestellt:* Soll/Ist-Vergleich bei Stundenlohn. Die Rechenregel liegt getestet im Core, wird aber nicht angezeigt, solange kein Stundensatz erfasst wird. | K | – |
+| ID            | Anforderung                                                                                                                                                     | Prio | Abnahmekriterium                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | ----------------------------------------------------------------- |
+| FA-ABR-01     | Nachzahlung auf Fest-Ebene erfassen                                                                                                                             |  M   | Kategorie „Nachzahlung“, zählt als Einnahme                       |
+| FA-ABR-02     | Einbehaltene Steuer optional als Info-Posten auf Fest-Ebene erfassen                                                                                            |  S   | Wird angezeigt, ändert aber weder Brutto noch Netto (Testfall T7) |
+| ~~FA-ABR-03~~ | _gestrichen:_ Den Einbehalt bekommt die Bedienung nicht mit, er wird nicht erfasst.                                                                             |  –   | –                                                                 |
+| FA-ABR-04     | Übersicht aller Feste mit Status NACHZAHLUNG_OFFEN                                                                                                              |  M   | Filter in der Fest-Liste, Anzahl auf „Heute“                      |
+| FA-ABR-05     | _zurückgestellt:_ Soll/Ist-Vergleich bei Stundenlohn. Die Rechenregel liegt getestet im Core, wird aber nicht angezeigt, solange kein Stundensatz erfasst wird. |  K   | –                                                                 |
 
 ### 2.5 Auswertung (AUS)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| FA-AUS-01 | Fest-Kennzahlen: Brutto, Abzüge, Netto, Arbeitstage, Ø Brutto/Tag (Standard), Ø Netto/Tag | M | Werte entsprechen den Testfällen in Konzept, Anhang A |
-| FA-AUS-02 | Ø pro Stunde, nur wenn für alle gearbeiteten Schichten Zeiten vorliegen | S | Sonst Hinweis „Uhrzeiten unvollständig“ |
-| FA-AUS-03 | Jahresübersicht: alle Feste mit Brutto, Netto, Ø/Tag, sortierbar; Jahressumme | M | Jahressumme = Σ Netto der Feste |
-| FA-AUS-04 | Gesamtübersicht über alle Jahre | M | Summe pro Jahr und gesamt |
-| FA-AUS-05 | Summen mit geschätzten Anteilen sind gekennzeichnet | M | Kennzeichnung „enthält Schätzungen“ |
-| FA-AUS-06 | Vergleich mit dem Vorjahr: Jahressumme und gleichnamige Feste | S | „Kellerfest 2026 vs. 2025“ mit Differenz |
-| FA-AUS-07 | Ranking der Feste nach Ø/Tag bzw. Ø/Stunde | S | Sortierbare Liste |
-| FA-AUS-08 | Aufschlüsselung nach Kategorien pro Jahr (z. B. Trinkgeld abgegeben gesamt) | S | Summe pro Kategorie |
-| FA-AUS-09 | Verlauf als Diagramm (Monat/Jahr) | K | — |
-| FA-AUS-10 | Jahresbericht als Grundlage für die Steuererklärung (PDF/CSV) | K | Keine Steuerberatung, nur Aufbereitung |
+| ID        | Anforderung                                                                               | Prio | Abnahmekriterium                                      |
+| --------- | ----------------------------------------------------------------------------------------- | :--: | ----------------------------------------------------- |
+| FA-AUS-01 | Fest-Kennzahlen: Brutto, Abzüge, Netto, Arbeitstage, Ø Brutto/Tag (Standard), Ø Netto/Tag |  M   | Werte entsprechen den Testfällen in Konzept, Anhang A |
+| FA-AUS-02 | Ø pro Stunde, nur wenn für alle gearbeiteten Schichten Zeiten vorliegen                   |  S   | Sonst Hinweis „Uhrzeiten unvollständig“               |
+| FA-AUS-03 | Jahresübersicht: alle Feste mit Brutto, Netto, Ø/Tag, sortierbar; Jahressumme             |  M   | Jahressumme = Σ Netto der Feste                       |
+| FA-AUS-04 | Gesamtübersicht über alle Jahre                                                           |  M   | Summe pro Jahr und gesamt                             |
+| FA-AUS-05 | Summen mit geschätzten Anteilen sind gekennzeichnet                                       |  M   | Kennzeichnung „enthält Schätzungen“                   |
+| FA-AUS-06 | Vergleich mit dem Vorjahr: Jahressumme und gleichnamige Feste                             |  S   | „Kellerfest 2026 vs. 2025“ mit Differenz              |
+| FA-AUS-07 | Ranking der Feste nach Ø/Tag bzw. Ø/Stunde                                                |  S   | Sortierbare Liste                                     |
+| FA-AUS-08 | Aufschlüsselung nach Kategorien pro Jahr (z. B. Trinkgeld abgegeben gesamt)               |  S   | Summe pro Kategorie                                   |
+| FA-AUS-09 | Verlauf als Diagramm (Monat/Jahr)                                                         |  K   | —                                                     |
+| FA-AUS-10 | Jahresbericht als Grundlage für die Steuererklärung (PDF/CSV)                             |  K   | Keine Steuerberatung, nur Aufbereitung                |
 
 ### 2.5a Startseite mit Dashboard (DSH)
 
 Konzept, Abschnitt 6a „Startseite mit Dashboard“; Rechenregeln 14–16. Umsetzung nach den Muss-Anforderungen (Release 1.x).
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| FA-DSH-01 | Startseite zeigt unter dem laufenden Fest den Abschnitt „Dein Jahr“; ohne laufendes Fest steht er oben | S | „Schicht eintragen“ bleibt bei laufendem Fest ohne Scrollen erreichbar |
-| FA-DSH-02 | Jahr bisher: Netto groß, Anzahl Feste, Arbeitstage, Ø Netto/Tag; Kennzeichnung bei Schätzungen | S | Werte = Jahresübersicht (FA-AUS-03) |
-| FA-DSH-03 | Vergleich zum Vorjahr bis zum heutigen Kalendertag in € und % (Regel 15) | S | Prozent nur bei Vorjahr > 0; im ersten Jahr kein Block |
-| FA-DSH-04 | Offene Nachzahlungen mit Namen, antippbar | S | Gleiche Feste wie Filter „Nachzahlung offen“ |
-| FA-DSH-05 | Monatsverlauf als Balkendiagramm, Vorjahr zum Vergleich (Regel 14) | K | Werte zusätzlich als Text bzw. für Screenreader lesbar (NFA-BAR-03) |
-| FA-DSH-06 | Bestes Fest des Jahres nach Ø Brutto/Tag | S | Bei Gleichstand das frühere Fest |
-| FA-DSH-07 | Bester Tag (höchste Tageseinnahmen) mit Datum und Fest | S | Theoretische Beträge zählen nicht |
-| FA-DSH-08 | Ø pro Wochentag (Regel 16) | K | Nur Wochentage mit mindestens einem Arbeitstag |
-| FA-DSH-09 | Abzüge nach Kategorie und einbehaltene Steuer (Info) im Jahr | K | Summe = Abzüge der Jahresübersicht |
-| FA-DSH-10 | Gesamt-Netto über alle Jahre | S | = FA-AUS-04 |
-| FA-DSH-11 | Jeder Block führt zur passenden Detailansicht | S | E2E-Navigation je Block |
-| FA-DSH-12 | Blöcke ohne aussagekräftige Daten werden ausgeblendet | S | Leere App zeigt nur den leeren Zustand |
-| NFA-DSH-01 | Dashboard lädt bei 10 Jahren Daten in ≤ 200 ms (wie NFA-PER-03); Diagramme ohne zusätzliche Bibliothek oder mit einer kleinen (Bundle-Budget NFA-PER-04) | S | Lasttest |
+| ID         | Anforderung                                                                                                                                              | Prio | Abnahmekriterium                                                       |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | ---------------------------------------------------------------------- |
+| FA-DSH-01  | Startseite zeigt unter dem laufenden Fest den Abschnitt „Dein Jahr“; ohne laufendes Fest steht er oben                                                   |  S   | „Schicht eintragen“ bleibt bei laufendem Fest ohne Scrollen erreichbar |
+| FA-DSH-02  | Jahr bisher: Netto groß, Anzahl Feste, Arbeitstage, Ø Netto/Tag; Kennzeichnung bei Schätzungen                                                           |  S   | Werte = Jahresübersicht (FA-AUS-03)                                    |
+| FA-DSH-03  | Vergleich zum Vorjahr bis zum heutigen Kalendertag in € und % (Regel 15)                                                                                 |  S   | Prozent nur bei Vorjahr > 0; im ersten Jahr kein Block                 |
+| FA-DSH-04  | Offene Nachzahlungen mit Namen, antippbar                                                                                                                |  S   | Gleiche Feste wie Filter „Nachzahlung offen“                           |
+| FA-DSH-05  | Monatsverlauf als Balkendiagramm, Vorjahr zum Vergleich (Regel 14)                                                                                       |  K   | Werte zusätzlich als Text bzw. für Screenreader lesbar (NFA-BAR-03)    |
+| FA-DSH-06  | Bestes Fest des Jahres nach Ø Brutto/Tag                                                                                                                 |  S   | Bei Gleichstand das frühere Fest                                       |
+| FA-DSH-07  | Bester Tag (höchste Tageseinnahmen) mit Datum und Fest                                                                                                   |  S   | Theoretische Beträge zählen nicht                                      |
+| FA-DSH-08  | Ø pro Wochentag (Regel 16)                                                                                                                               |  K   | Nur Wochentage mit mindestens einem Arbeitstag                         |
+| FA-DSH-09  | Abzüge nach Kategorie und einbehaltene Steuer (Info) im Jahr                                                                                             |  K   | Summe = Abzüge der Jahresübersicht                                     |
+| FA-DSH-10  | Gesamt-Netto über alle Jahre                                                                                                                             |  S   | = FA-AUS-04                                                            |
+| FA-DSH-11  | Jeder Block führt zur passenden Detailansicht                                                                                                            |  S   | E2E-Navigation je Block                                                |
+| FA-DSH-12  | Blöcke ohne aussagekräftige Daten werden ausgeblendet                                                                                                    |  S   | Leere App zeigt nur den leeren Zustand                                 |
+| NFA-DSH-01 | Dashboard lädt bei 10 Jahren Daten in ≤ 200 ms (wie NFA-PER-03); Diagramme ohne zusätzliche Bibliothek oder mit einer kleinen (Bundle-Budget NFA-PER-04) |  S   | Lasttest                                                               |
 
 ### 2.6 Datenhaltung (DAT)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| FA-DAT-01 | Vollständiges Backup als JSON-Datei inklusive Schema-Version | M | Roundtrip-Test: Export → Import ergibt identische Daten |
-| FA-DAT-02 | Backup wiederherstellen: Datei wird vollständig validiert, ersetzt nach Bestätigung alle Daten und wird atomar übernommen | M | Fehlerhafte Datei ändert nichts und liefert eine verständliche Meldung |
-| FA-DAT-03 | Ältere Backup-Versionen werden beim Import migriert | M | Test pro Schema-Version |
-| FA-DAT-04 | CSV-Export, eine Zeile pro Buchung, Excel-tauglich (Semikolon, Dezimalkomma, UTF-8 mit BOM) | M | Datei öffnet sich in Excel und Numbers korrekt |
-| FA-DAT-05 | Backup über den Teilen-Dialog des Systems weitergeben (z. B. an iCloud Drive, Google Drive, Mail) | S | Auf iOS und Android funktionsfähig |
-| FA-DAT-06 | Backup-Erinnerung, wenn das letzte Backup > 30 Tage zurückliegt oder seitdem > 20 Buchungen erfasst wurden | M | Hinweis auf „Heute“, abweisbar |
-| FA-DAT-07 | Alle Daten löschen | M | Doppelte Bestätigung (Eingabe von „LÖSCHEN“) |
-| FA-DAT-08 | Bestandsdaten 2025/2026 werden lokal als Datei aufbereitet und eingespielt | M | Datei liegt nur lokal in `private/`, nie im Repository |
-| FA-DAT-09 | Daten importieren: einfaches Format ohne technische Felder (z. B. von einer KI aus Notizen erzeugt), wird **hinzugefügt**; Feste mit gleichem Namen und erstem Tag werden übersprungen; Fehler mit Fundstelle; Format dokumentiert in IMPORTFORMAT.md | M | Vorschau vor dem Import; ungültige Datei ändert nichts; zweimal importieren legt nichts doppelt an |
+| ID        | Anforderung                                                                                                                                                                                                                                           | Prio | Abnahmekriterium                                                                                   |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | -------------------------------------------------------------------------------------------------- |
+| FA-DAT-01 | Vollständiges Backup als JSON-Datei inklusive Schema-Version                                                                                                                                                                                          |  M   | Roundtrip-Test: Export → Import ergibt identische Daten                                            |
+| FA-DAT-02 | Backup wiederherstellen: Datei wird vollständig validiert, ersetzt nach Bestätigung alle Daten und wird atomar übernommen                                                                                                                             |  M   | Fehlerhafte Datei ändert nichts und liefert eine verständliche Meldung                             |
+| FA-DAT-03 | Ältere Backup-Versionen werden beim Import migriert                                                                                                                                                                                                   |  M   | Test pro Schema-Version                                                                            |
+| FA-DAT-04 | CSV-Export, eine Zeile pro Buchung, Excel-tauglich (Semikolon, Dezimalkomma, UTF-8 mit BOM)                                                                                                                                                           |  M   | Datei öffnet sich in Excel und Numbers korrekt                                                     |
+| FA-DAT-05 | Backup über den Teilen-Dialog des Systems weitergeben (z. B. an iCloud Drive, Google Drive, Mail)                                                                                                                                                     |  S   | Auf iOS und Android funktionsfähig                                                                 |
+| FA-DAT-06 | Backup-Erinnerung, wenn das letzte Backup > 30 Tage zurückliegt oder seitdem > 20 Buchungen erfasst wurden                                                                                                                                            |  M   | Hinweis auf „Heute“, abweisbar                                                                     |
+| FA-DAT-07 | Alle Daten löschen                                                                                                                                                                                                                                    |  M   | Doppelte Bestätigung (Eingabe von „LÖSCHEN“)                                                       |
+| FA-DAT-08 | Bestandsdaten 2025/2026 werden lokal als Datei aufbereitet und eingespielt                                                                                                                                                                            |  M   | Datei liegt nur lokal in `private/`, nie im Repository                                             |
+| FA-DAT-09 | Daten importieren: einfaches Format ohne technische Felder (z. B. von einer KI aus Notizen erzeugt), wird **hinzugefügt**; Feste mit gleichem Namen und erstem Tag werden übersprungen; Fehler mit Fundstelle; Format dokumentiert in IMPORTFORMAT.md |  M   | Vorschau vor dem Import; ungültige Datei ändert nichts; zweimal importieren legt nichts doppelt an |
 
 ### 2.7 App-Rahmen (APP)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| FA-APP-01 | App ist installierbar (Startbildschirm-Icon, Vollbild) | M | Auf iOS Safari und Android Chrome |
-| FA-APP-02 | Update-Hinweis „Neue Version verfügbar“; neu geladen wird nur auf Bestätigung, nie mitten in einer Eingabe | M | Kein Datenverlust durch Updates |
-| FA-APP-03 | Einstellungen: Standard-Vergütungsmodell, Standard-Stundensatz, Darstellung (System/Hell/Dunkel) | M | Werte werden in neuen Festen vorbelegt |
-| FA-APP-04 | Anzeige von App-Version und Datum des letzten Backups | M | In den Einstellungen |
-| FA-APP-05 | Kein Onboarding und keine Tour; der Startzustand erklärt sich selbst | M | Leerer Zustand: ein Satz plus Button „Erstes Fest anlegen“ |
-| FA-APP-06 | App-Sperre per Geräte-PIN/Biometrie | K | — |
+| ID        | Anforderung                                                                                                | Prio | Abnahmekriterium                                           |
+| --------- | ---------------------------------------------------------------------------------------------------------- | :--: | ---------------------------------------------------------- |
+| FA-APP-01 | App ist installierbar (Startbildschirm-Icon, Vollbild)                                                     |  M   | Auf iOS Safari und Android Chrome                          |
+| FA-APP-02 | Update-Hinweis „Neue Version verfügbar“; neu geladen wird nur auf Bestätigung, nie mitten in einer Eingabe |  M   | Kein Datenverlust durch Updates                            |
+| FA-APP-03 | Einstellungen: Standard-Vergütungsmodell, Standard-Stundensatz, Darstellung (System/Hell/Dunkel)           |  M   | Werte werden in neuen Festen vorbelegt                     |
+| FA-APP-04 | Anzeige von App-Version und Datum des letzten Backups                                                      |  M   | In den Einstellungen                                       |
+| FA-APP-05 | Kein Onboarding und keine Tour; der Startzustand erklärt sich selbst                                       |  M   | Leerer Zustand: ein Satz plus Button „Erstes Fest anlegen“ |
+| FA-APP-06 | App-Sperre per Geräte-PIN/Biometrie                                                                        |  K   | —                                                          |
 
 ---
 
@@ -159,122 +159,122 @@ Konzept, Abschnitt 6a „Startseite mit Dashboard“; Rechenregeln 14–16. Umse
 
 ### 3.1 Benutzbarkeit (BED)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| NFA-BED-01 | Mobile first, einhändig bedienbar; Hauptaktionen im unteren Bildschirmdrittel | M | Review auf 6,1″-Gerät |
-| NFA-BED-02 | Tagesbetrag nach Schichtende in ≤ 10 s erfasst | M | Gemessen im E2E-Szenario |
-| NFA-BED-03 | Betragseingabe über die Zahlentastatur des Handys; Betragsfeld oben und beim Eintragen fokussiert, „Speichern“ direkt darunter | M | `inputmode="decimal"`; Betrag bei offener Tastatur sichtbar |
-| NFA-BED-04 | Keine Datenverluste durch Abbrechen: ungespeicherte Eingabe wird beim Schließen nachgefragt | M | — |
-| NFA-BED-05 | Fehlermeldungen sagen, was falsch ist und wie man es behebt | M | Copy-Review |
-| NFA-BED-06 | Fachsprache der Bedienungen (Provision, Nachzahlung, Abräumer) statt Buchhaltungs- oder Technikbegriffen | M | Copy-Review |
+| ID         | Anforderung                                                                                                                    | Prio | Abnahmekriterium                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ | :--: | ----------------------------------------------------------- |
+| NFA-BED-01 | Mobile first, einhändig bedienbar; Hauptaktionen im unteren Bildschirmdrittel                                                  |  M   | Review auf 6,1″-Gerät                                       |
+| NFA-BED-02 | Tagesbetrag nach Schichtende in ≤ 10 s erfasst                                                                                 |  M   | Gemessen im E2E-Szenario                                    |
+| NFA-BED-03 | Betragseingabe über die Zahlentastatur des Handys; Betragsfeld oben und beim Eintragen fokussiert, „Speichern“ direkt darunter |  M   | `inputmode="decimal"`; Betrag bei offener Tastatur sichtbar |
+| NFA-BED-04 | Keine Datenverluste durch Abbrechen: ungespeicherte Eingabe wird beim Schließen nachgefragt                                    |  M   | —                                                           |
+| NFA-BED-05 | Fehlermeldungen sagen, was falsch ist und wie man es behebt                                                                    |  M   | Copy-Review                                                 |
+| NFA-BED-06 | Fachsprache der Bedienungen (Provision, Nachzahlung, Abräumer) statt Buchhaltungs- oder Technikbegriffen                       |  M   | Copy-Review                                                 |
 
 ### 3.2 Gestaltung (DES) – schlicht, kein „AI-Look“
 
-| ID | Anforderung | Prio |
-|---|---|:-:|
-| NFA-DES-01 | **Zahlen stehen im Vordergrund.** Beträge sind das größte Element, rechtsbündig, mit Ziffern gleicher Breite (`tabular-nums`). | M |
-| NFA-DES-02 | **Listen statt Kachel-Raster.** Keine dekorativen Karten mit Schatten; Gruppierung über Abstand und feine Trennlinien. | M |
-| NFA-DES-03 | **Farbe sparsam:** Graustufen plus genau eine Akzentfarbe für Hauptaktionen. Farbe hat immer Bedeutung, nie Dekoration. | M |
-| NFA-DES-04 | **Verboten:** Farbverläufe, Glas-/Blur-Effekte, Glow, Neon, Emojis als Icons, „Sparkle“-Symbole, Maskottchen, Stock-Illustrationen, große Hero-Bereiche. | M |
-| NFA-DES-05 | **Systemschrift** (`system-ui`), zwei bis drei Schriftgrößen, zwei Schriftstärken. Keine Webfonts. | M |
-| NFA-DES-06 | **Texte sachlich und kurz.** Keine Marketing-Floskeln („Dein smarter Begleiter“), keine Ausrufezeichen, keine Begeisterungs-Meldungen. Erfolg wird still bestätigt (kurzer Hinweis „Gespeichert“). | M |
-| NFA-DES-07 | Einheitliches 4/8-px-Raster, kleine Eckenradien (≤ 8 px), ein Icon-Set (dünne Linien), Icons nur, wo sie Text ersetzen oder klar ergänzen. | M |
-| NFA-DES-08 | Status sind nie nur über Farbe erkennbar: geschätzt = „≈“ vor dem Betrag, theoretisch = durchgestrichen und grau, Ausgaben = „−“ vor dem Betrag | M |
-| NFA-DES-09 | Animationen nur funktional (≤ 150 ms), abgeschaltet bei `prefers-reduced-motion` | M |
-| NFA-DES-10 | Hell- und Dunkelmodus gleichwertig gestaltet; Standard folgt dem System | M |
-| NFA-DES-11 | Design-Tokens (Farben, Abstände, Schriftgrößen) zentral definiert; keine Einzelwerte im Code | M |
+| ID         | Anforderung                                                                                                                                                                                        | Prio |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: |
+| NFA-DES-01 | **Zahlen stehen im Vordergrund.** Beträge sind das größte Element, rechtsbündig, mit Ziffern gleicher Breite (`tabular-nums`).                                                                     |  M   |
+| NFA-DES-02 | **Listen statt Kachel-Raster.** Keine dekorativen Karten mit Schatten; Gruppierung über Abstand und feine Trennlinien.                                                                             |  M   |
+| NFA-DES-03 | **Farbe sparsam:** Graustufen plus genau eine Akzentfarbe für Hauptaktionen. Farbe hat immer Bedeutung, nie Dekoration.                                                                            |  M   |
+| NFA-DES-04 | **Verboten:** Farbverläufe, Glas-/Blur-Effekte, Glow, Neon, Emojis als Icons, „Sparkle“-Symbole, Maskottchen, Stock-Illustrationen, große Hero-Bereiche.                                           |  M   |
+| NFA-DES-05 | **Systemschrift** (`system-ui`), zwei bis drei Schriftgrößen, zwei Schriftstärken. Keine Webfonts.                                                                                                 |  M   |
+| NFA-DES-06 | **Texte sachlich und kurz.** Keine Marketing-Floskeln („Dein smarter Begleiter“), keine Ausrufezeichen, keine Begeisterungs-Meldungen. Erfolg wird still bestätigt (kurzer Hinweis „Gespeichert“). |  M   |
+| NFA-DES-07 | Einheitliches 4/8-px-Raster, kleine Eckenradien (≤ 8 px), ein Icon-Set (dünne Linien), Icons nur, wo sie Text ersetzen oder klar ergänzen.                                                         |  M   |
+| NFA-DES-08 | Status sind nie nur über Farbe erkennbar: geschätzt = „≈“ vor dem Betrag, theoretisch = durchgestrichen und grau, Ausgaben = „−“ vor dem Betrag                                                    |  M   |
+| NFA-DES-09 | Animationen nur funktional (≤ 150 ms), abgeschaltet bei `prefers-reduced-motion`                                                                                                                   |  M   |
+| NFA-DES-10 | Hell- und Dunkelmodus gleichwertig gestaltet; Standard folgt dem System                                                                                                                            |  M   |
+| NFA-DES-11 | Design-Tokens (Farben, Abstände, Schriftgrößen) zentral definiert; keine Einzelwerte im Code                                                                                                       |  M   |
 
 ### 3.3 Zuverlässigkeit und Datenintegrität (ZUV)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| NFA-ZUV-01 | Geldbeträge ausschließlich als ganze Cent (Integer) | M | Kein `number` mit Nachkommastellen in Domäne und Speicher (Typ-/Lint-Regel) |
-| NFA-ZUV-02 | Jede Speicheroperation ist atomar (Datenbank-Transaktion) | M | Abbruch mitten im Speichern hinterlässt keinen Teilzustand |
-| NFA-ZUV-03 | Persistenter Speicher wird angefordert (`navigator.storage.persist()`); bei Ablehnung wird darauf hingewiesen | M | Status in den Einstellungen sichtbar |
-| NFA-ZUV-04 | Datenbank-Schema ist versioniert, Migrationen sind getestet und nie destruktiv | M | Migrationstest von jeder Version auf die aktuelle |
-| NFA-ZUV-05 | Kennzahlen werden immer aus den Buchungen berechnet, nie als Summe gespeichert | M | Keine gespeicherten Aggregatfelder |
-| NFA-ZUV-06 | Ein unerwarteter Fehler führt nie zu Datenverlust; die App zeigt eine Fehlerseite mit „Backup exportieren“ | M | Error Boundary mit Export |
+| ID         | Anforderung                                                                                                   | Prio | Abnahmekriterium                                                            |
+| ---------- | ------------------------------------------------------------------------------------------------------------- | :--: | --------------------------------------------------------------------------- |
+| NFA-ZUV-01 | Geldbeträge ausschließlich als ganze Cent (Integer)                                                           |  M   | Kein `number` mit Nachkommastellen in Domäne und Speicher (Typ-/Lint-Regel) |
+| NFA-ZUV-02 | Jede Speicheroperation ist atomar (Datenbank-Transaktion)                                                     |  M   | Abbruch mitten im Speichern hinterlässt keinen Teilzustand                  |
+| NFA-ZUV-03 | Persistenter Speicher wird angefordert (`navigator.storage.persist()`); bei Ablehnung wird darauf hingewiesen |  M   | Status in den Einstellungen sichtbar                                        |
+| NFA-ZUV-04 | Datenbank-Schema ist versioniert, Migrationen sind getestet und nie destruktiv                                |  M   | Migrationstest von jeder Version auf die aktuelle                           |
+| NFA-ZUV-05 | Kennzahlen werden immer aus den Buchungen berechnet, nie als Summe gespeichert                                |  M   | Keine gespeicherten Aggregatfelder                                          |
+| NFA-ZUV-06 | Ein unerwarteter Fehler führt nie zu Datenverlust; die App zeigt eine Fehlerseite mit „Backup exportieren“    |  M   | Error Boundary mit Export                                                   |
 
 ### 3.4 Performance (PER)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| NFA-PER-01 | Start der installierten App bis bedienbar ≤ 1,5 s auf einem Mittelklasse-Smartphone | M | Lighthouse/Messung |
-| NFA-PER-02 | Speichern einer Buchung ≤ 100 ms | M | — |
-| NFA-PER-03 | Auswertungen bei 10 Jahren Daten (≈ 300 Feste, 5.000 Buchungen) ≤ 200 ms | M | Lasttest mit generierten Daten |
-| NFA-PER-04 | Initiales JavaScript ≤ 200 KB (gzip) | S | Prüfung in der CI |
+| ID         | Anforderung                                                                         | Prio | Abnahmekriterium               |
+| ---------- | ----------------------------------------------------------------------------------- | :--: | ------------------------------ |
+| NFA-PER-01 | Start der installierten App bis bedienbar ≤ 1,5 s auf einem Mittelklasse-Smartphone |  M   | Lighthouse/Messung             |
+| NFA-PER-02 | Speichern einer Buchung ≤ 100 ms                                                    |  M   | —                              |
+| NFA-PER-03 | Auswertungen bei 10 Jahren Daten (≈ 300 Feste, 5.000 Buchungen) ≤ 200 ms            |  M   | Lasttest mit generierten Daten |
+| NFA-PER-04 | Initiales JavaScript ≤ 200 KB (gzip)                                                |  S   | Prüfung in der CI              |
 
 ### 3.5 Sicherheit und Datenschutz (SIC)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| NFA-SIC-01 | Keine Netzwerkanfragen zur Laufzeit außer zum Laden und Aktualisieren der App selbst | M | Keine Fremd-Domains in der CSP |
-| NFA-SIC-02 | Keine Analyse-, Tracking- oder Werbedienste, keine Cookies | M | Abhängigkeits-Review |
-| NFA-SIC-03 | Strikte Content Security Policy, keine Inline-Skripte | M | CSP-Header bzw. Meta-Tag |
-| NFA-SIC-04 | Hinweis beim Backup: Die Datei ist unverschlüsselt und enthält Verdienstdaten | M | Text im Export-Dialog |
-| NFA-SIC-05 | Optional passwortgeschütztes Backup (AES-GCM, Web Crypto) | K | — |
-| NFA-SIC-06 | Abhängigkeiten minimal halten und automatisch auf Sicherheitslücken prüfen | M | `npm audit` / Dependabot in der CI |
+| ID         | Anforderung                                                                          | Prio | Abnahmekriterium                   |
+| ---------- | ------------------------------------------------------------------------------------ | :--: | ---------------------------------- |
+| NFA-SIC-01 | Keine Netzwerkanfragen zur Laufzeit außer zum Laden und Aktualisieren der App selbst |  M   | Keine Fremd-Domains in der CSP     |
+| NFA-SIC-02 | Keine Analyse-, Tracking- oder Werbedienste, keine Cookies                           |  M   | Abhängigkeits-Review               |
+| NFA-SIC-03 | Strikte Content Security Policy, keine Inline-Skripte                                |  M   | CSP-Header bzw. Meta-Tag           |
+| NFA-SIC-04 | Hinweis beim Backup: Die Datei ist unverschlüsselt und enthält Verdienstdaten        |  M   | Text im Export-Dialog              |
+| NFA-SIC-05 | Optional passwortgeschütztes Backup (AES-GCM, Web Crypto)                            |  K   | —                                  |
+| NFA-SIC-06 | Abhängigkeiten minimal halten und automatisch auf Sicherheitslücken prüfen           |  M   | `npm audit` / Dependabot in der CI |
 
 ### 3.6 Barrierefreiheit (BAR)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| NFA-BAR-01 | Kontraste nach WCAG 2.2 AA in Hell und Dunkel | M | Automatisierte Prüfung (axe) |
-| NFA-BAR-02 | Touch-Ziele ≥ 44 × 44 px | M | — |
-| NFA-BAR-03 | Bedienbar mit VoiceOver/TalkBack; Beträge werden korrekt vorgelesen („480 Euro“) | S | Manueller Test |
-| NFA-BAR-04 | Layout bricht bei 200 % Systemschriftgröße nicht | M | — |
+| ID         | Anforderung                                                                      | Prio | Abnahmekriterium             |
+| ---------- | -------------------------------------------------------------------------------- | :--: | ---------------------------- |
+| NFA-BAR-01 | Kontraste nach WCAG 2.2 AA in Hell und Dunkel                                    |  M   | Automatisierte Prüfung (axe) |
+| NFA-BAR-02 | Touch-Ziele ≥ 44 × 44 px                                                         |  M   | —                            |
+| NFA-BAR-03 | Bedienbar mit VoiceOver/TalkBack; Beträge werden korrekt vorgelesen („480 Euro“) |  S   | Manueller Test               |
+| NFA-BAR-04 | Layout bricht bei 200 % Systemschriftgröße nicht                                 |  M   | —                            |
 
 ### 3.7 Kompatibilität (KOM)
 
-| ID | Anforderung | Prio |
-|---|---|:-:|
-| NFA-KOM-01 | iOS Safari ≥ 17, Android Chrome (aktuelle zwei Hauptversionen) | M |
-| NFA-KOM-02 | Desktop: aktuelle Chrome, Firefox, Safari, Edge (für Auswertung am PC) | S |
-| NFA-KOM-03 | Bildschirmbreite ab 320 px ohne horizontales Scrollen | M |
-| NFA-KOM-04 | Vollständig offline nutzbar nach dem ersten Laden | M |
+| ID         | Anforderung                                                            | Prio |
+| ---------- | ---------------------------------------------------------------------- | :--: |
+| NFA-KOM-01 | iOS Safari ≥ 17, Android Chrome (aktuelle zwei Hauptversionen)         |  M   |
+| NFA-KOM-02 | Desktop: aktuelle Chrome, Firefox, Safari, Edge (für Auswertung am PC) |  S   |
+| NFA-KOM-03 | Bildschirmbreite ab 320 px ohne horizontales Scrollen                  |  M   |
+| NFA-KOM-04 | Vollständig offline nutzbar nach dem ersten Laden                      |  M   |
 
 ### 3.8 Wartbarkeit und Qualität (WAR)
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| NFA-WAR-01 | TypeScript im Strict-Modus, kein `any` | M | Compiler- und Lint-Regel |
-| NFA-WAR-02 | Rechenlogik in `packages/core/src/domain/` ohne Abhängigkeit zu UI, Datenbank oder Browser | M | Lint-Regel für Importgrenzen |
-| NFA-WAR-03 | Testabdeckung `packages/core/src/domain/`: 100 % Zeilen und Zweige | M | CI bricht darunter ab |
-| NFA-WAR-04 | Unit-, Integrations- und E2E-Tests nach [TESTKONZEPT.md](TESTKONZEPT.md); E2E in WebKit und Chromium | M | Alle Stufen laufen in der CI |
-| NFA-WAR-05 | CI bei jedem Push: Lint, Typecheck, Tests, Build | M | GitHub Actions |
-| NFA-WAR-06 | Änderungen über Branch und Pull Request, `main` ist immer releasefähig | M | Branch-Schutz |
-| NFA-WAR-07 | Architekturentscheidungen als ADR in `docs/adr/` | M | — |
-| NFA-WAR-08 | Versionierung nach SemVer, Änderungen im `CHANGELOG.md` | S | — |
+| ID         | Anforderung                                                                                          | Prio | Abnahmekriterium             |
+| ---------- | ---------------------------------------------------------------------------------------------------- | :--: | ---------------------------- |
+| NFA-WAR-01 | TypeScript im Strict-Modus, kein `any`                                                               |  M   | Compiler- und Lint-Regel     |
+| NFA-WAR-02 | Rechenlogik in `packages/core/src/domain/` ohne Abhängigkeit zu UI, Datenbank oder Browser           |  M   | Lint-Regel für Importgrenzen |
+| NFA-WAR-03 | Testabdeckung `packages/core/src/domain/`: 100 % Zeilen und Zweige                                   |  M   | CI bricht darunter ab        |
+| NFA-WAR-04 | Unit-, Integrations- und E2E-Tests nach [TESTKONZEPT.md](TESTKONZEPT.md); E2E in WebKit und Chromium |  M   | Alle Stufen laufen in der CI |
+| NFA-WAR-05 | CI bei jedem Push: Lint, Typecheck, Tests, Build                                                     |  M   | GitHub Actions               |
+| NFA-WAR-06 | Änderungen über Branch und Pull Request, `main` ist immer releasefähig                               |  M   | Branch-Schutz                |
+| NFA-WAR-07 | Architekturentscheidungen als ADR in `docs/adr/`                                                     |  M   | —                            |
+| NFA-WAR-08 | Versionierung nach SemVer, Änderungen im `CHANGELOG.md`                                              |  S   | —                            |
 
 ### 3.9 Betrieb (BET)
 
-| ID | Anforderung | Prio |
-|---|---|:-:|
-| NFA-BET-01 | Auslieferung als statische Dateien über GitHub Pages, automatisches Deployment aus `main` (ADR 0004) | M |
-| NFA-BET-02 | HTTPS erzwungen (Voraussetzung für PWA) | M |
-| NFA-BET-03 | Neue Versionen dürfen bestehende lokale Daten nie unbrauchbar machen (siehe NFA-ZUV-04) | M |
+| ID         | Anforderung                                                                                          | Prio |
+| ---------- | ---------------------------------------------------------------------------------------------------- | :--: |
+| NFA-BET-01 | Auslieferung als statische Dateien über GitHub Pages, automatisches Deployment aus `main` (ADR 0004) |  M   |
+| NFA-BET-02 | HTTPS erzwungen (Voraussetzung für PWA)                                                              |  M   |
+| NFA-BET-03 | Neue Versionen dürfen bestehende lokale Daten nie unbrauchbar machen (siehe NFA-ZUV-04)              |  M   |
 
 ### 3.10 Erweiterbarkeit (ERW)
 
 Ziel: mehrere Nutzer, Sync zwischen Geräten und ein Backend lassen sich später ohne Neubau und ohne Datenverlust ergänzen (ADR 0009).
 
-| ID | Anforderung | Prio | Abnahmekriterium |
-|---|---|:-:|---|
-| NFA-ERW-01 | Schichtentrennung nach Ports und Adaptern: Oberfläche → Use Cases → Ports ← Adapter; die Oberfläche greift nie direkt auf die Datenbank zu | M | Lint-Regeln für Importgrenzen; Adapter nur im Composition Root verdrahtet |
-| NFA-ERW-02 | Alle IDs sind UUIDv7, auf dem Gerät erzeugt; keine fortlaufenden Datenbank-IDs | M | Contract-Test IT-CON-05 |
-| NFA-ERW-03 | Jeder Datensatz hat `ownerId`, `createdAt`, `updatedAt`, `deletedAt` und `rev` | M | Schema-Prüfung, Contract-Tests IT-CON-01/03 |
-| NFA-ERW-04 | Löschen ist Soft Delete (`deletedAt`); endgültiges Entfernen nur über eine eigene Bereinigung | M | Contract-Test IT-CON-02 |
-| NFA-ERW-05 | Repositories bieten eine Abo-Funktion für Änderungen, unabhängig von der Datenbank | M | Contract-Test IT-CON-04 |
-| NFA-ERW-06 | Jede fachliche Aktion ist ein Use Case in `@zeltzeit/core` (z. B. `addEntry`, `closeFest`) | M | Use-Case-Tests mit In-Memory-Adaptern |
-| NFA-ERW-07 | `@zeltzeit/core` ist ein eigenes Paket im Monorepo und läuft ohne Browser (auch in Node) | M | Unit-Tests laufen in Node ohne jsdom |
-| NFA-ERW-08 | Versionierte Zod-Schemas sind der einzige Datenvertrag für Datenbank, Backup und später API | M | Backup und Datenbank validieren gegen dieselben Schemas |
-| NFA-ERW-09 | Kategorien haben stabile technische Schlüssel; Anzeige-Texte kommen aus dem Sprachkatalog | M | Kein Anzeigetext in gespeicherten Daten |
-| NFA-ERW-10 | Alle Oberflächentexte stehen im Sprachkatalog (`de`); Zahlen, Beträge und Datum werden über `Intl` formatiert | M | Lint-Regel gegen Textliterale in JSX (Ausnahmen begründet) |
-| NFA-ERW-11 | Der aktuelle Nutzer kommt über den Port `CurrentUser`; heute ein lokaler Nutzer mit beim ersten Start erzeugter ID | M | Kein Code liest die Nutzer-ID an anderer Stelle |
-| NFA-ERW-12 | Umgebungsabhängige Werte (Basis-Pfad, später API-Adresse, Feature-Schalter) nur über Konfiguration | S | Keine fest eingebauten Adressen im Code |
-| NFA-ERW-13 | Fehler und Protokolle laufen über einen Port `Logger` | S | Heute nur lokal, austauschbar |
-| NFA-ERW-14 | Abfragen laufen über Indizes (`ownerId` + Jahr, `festId`), nie über das Laden aller Daten | S | Contract-Test IT-CON-06, Lasttest NFA-PER-03 |
-| NFA-ERW-15 | Währung ist eine Nutzer-Einstellung (heute fest EUR) | K | Formatierung nutzt die Einstellung |
+| ID         | Anforderung                                                                                                                                | Prio | Abnahmekriterium                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------ | :--: | ------------------------------------------------------------------------- |
+| NFA-ERW-01 | Schichtentrennung nach Ports und Adaptern: Oberfläche → Use Cases → Ports ← Adapter; die Oberfläche greift nie direkt auf die Datenbank zu |  M   | Lint-Regeln für Importgrenzen; Adapter nur im Composition Root verdrahtet |
+| NFA-ERW-02 | Alle IDs sind UUIDv7, auf dem Gerät erzeugt; keine fortlaufenden Datenbank-IDs                                                             |  M   | Contract-Test IT-CON-05                                                   |
+| NFA-ERW-03 | Jeder Datensatz hat `ownerId`, `createdAt`, `updatedAt`, `deletedAt` und `rev`                                                             |  M   | Schema-Prüfung, Contract-Tests IT-CON-01/03                               |
+| NFA-ERW-04 | Löschen ist Soft Delete (`deletedAt`); endgültiges Entfernen nur über eine eigene Bereinigung                                              |  M   | Contract-Test IT-CON-02                                                   |
+| NFA-ERW-05 | Repositories bieten eine Abo-Funktion für Änderungen, unabhängig von der Datenbank                                                         |  M   | Contract-Test IT-CON-04                                                   |
+| NFA-ERW-06 | Jede fachliche Aktion ist ein Use Case in `@zeltzeit/core` (z. B. `addEntry`, `closeFest`)                                                 |  M   | Use-Case-Tests mit In-Memory-Adaptern                                     |
+| NFA-ERW-07 | `@zeltzeit/core` ist ein eigenes Paket im Monorepo und läuft ohne Browser (auch in Node)                                                   |  M   | Unit-Tests laufen in Node ohne jsdom                                      |
+| NFA-ERW-08 | Versionierte Zod-Schemas sind der einzige Datenvertrag für Datenbank, Backup und später API                                                |  M   | Backup und Datenbank validieren gegen dieselben Schemas                   |
+| NFA-ERW-09 | Kategorien haben stabile technische Schlüssel; Anzeige-Texte kommen aus dem Sprachkatalog                                                  |  M   | Kein Anzeigetext in gespeicherten Daten                                   |
+| NFA-ERW-10 | Alle Oberflächentexte stehen im Sprachkatalog (`de`); Zahlen, Beträge und Datum werden über `Intl` formatiert                              |  M   | Lint-Regel gegen Textliterale in JSX (Ausnahmen begründet)                |
+| NFA-ERW-11 | Der aktuelle Nutzer kommt über den Port `CurrentUser`; heute ein lokaler Nutzer mit beim ersten Start erzeugter ID                         |  M   | Kein Code liest die Nutzer-ID an anderer Stelle                           |
+| NFA-ERW-12 | Umgebungsabhängige Werte (Basis-Pfad, später API-Adresse, Feature-Schalter) nur über Konfiguration                                         |  S   | Keine fest eingebauten Adressen im Code                                   |
+| NFA-ERW-13 | Fehler und Protokolle laufen über einen Port `Logger`                                                                                      |  S   | Heute nur lokal, austauschbar                                             |
+| NFA-ERW-14 | Abfragen laufen über Indizes (`ownerId` + Jahr, `festId`), nie über das Laden aller Daten                                                  |  S   | Contract-Test IT-CON-06, Lasttest NFA-PER-03                              |
+| NFA-ERW-15 | Währung ist eine Nutzer-Einstellung (heute fest EUR)                                                                                       |  K   | Formatierung nutzt die Einstellung                                        |
 
 ---
 
@@ -288,8 +288,8 @@ Ziel: mehrere Nutzer, Sync zwischen Geräten und ein Backend lassen sich später
 
 ## 5. Offene Punkte
 
-| ID | Frage | Betrifft |
-|---|---|---|
-| ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: Es wird immer nur der ausgezahlte Betrag erfasst; Steuer ist ein Info-Posten. | — |
-| K-02 | Produktname: vorläufig **Zeltzeit**; Markenprüfung vor Release 1.0 | Konzept, Abschnitt 11 |
-| K-03 | Klären, ob für die öffentlich erreichbare App ein Impressum nötig ist (keine Rechtsberatung) | vor Release 1.0 |
+| ID       | Frage                                                                                                                                | Betrifft              |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
+| ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: Es wird immer nur der ausgezahlte Betrag erfasst; Steuer ist ein Info-Posten. | —                     |
+| K-02     | Produktname: vorläufig **Zeltzeit**; Markenprüfung vor Release 1.0                                                                   | Konzept, Abschnitt 11 |
+| K-03     | Klären, ob für die öffentlich erreichbare App ein Impressum nötig ist (keine Rechtsberatung)                                         | vor Release 1.0       |

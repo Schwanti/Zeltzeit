@@ -129,6 +129,7 @@ export {
   type AddDayEntryInput,
   type AddFestEntryInput,
   type AddMultiDayEntryInput,
+  type Dashboard,
   type DayShare,
   type EntryDetails,
   type ShiftDetails,
@@ -144,6 +145,22 @@ export {
   type UpdateFestInput,
   type UseCases,
 } from './application/useCases.ts';
+
+export {
+  bestDay,
+  bestFest,
+  compareWithPreviousYear,
+  datedAmounts,
+  deductionsByCategory,
+  monthlyNet,
+  netOf,
+  sameDayPreviousYear,
+  weekdayAverages,
+  weekdayOf,
+  type DatedAmount,
+  type WeekdayAverage,
+  type YearComparison,
+} from './domain/stats.ts';
 
 export { NotFoundError, ValidationError, type ValidationIssue } from './application/errors.ts';
 

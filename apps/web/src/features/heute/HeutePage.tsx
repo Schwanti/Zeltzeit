@@ -11,6 +11,7 @@ import { EmptyState } from '../../ui/EmptyState.tsx';
 import { formatDay, formatMoney } from '../../ui/format.ts';
 import { LoadState } from '../../ui/LoadState.tsx';
 import styles from './HeutePage.module.css';
+import { YearDashboard } from './YearDashboard.tsx';
 
 const RECENT_DAYS = 3;
 
@@ -20,7 +21,7 @@ export function HeutePage() {
   const query = useLiveQuery((uc) => uc.getToday(preferred as Id | undefined), preferred);
 
   if (query.status !== 'ready') return <LoadState query={query} />;
-  const { current, otherRunning, awaitingBackPayment } = query.data;
+  const { current, otherRunning } = query.data;
 
   return (
     <>
@@ -55,12 +56,15 @@ export function HeutePage() {
         </section>
       ) : null}
 
-      {awaitingBackPayment > 0 ? (
-        <section className={styles['section']}>
-          <Link to="/feste" className={styles['notice']}>
-            {plural('today.awaiting', awaitingBackPayment)}
+      <YearDashboard />
+
+      {/* Hauptaktion unten angeheftet, mit dem Daumen erreichbar (NFA-BED-01, FA-DSH-01). */}
+      {current ? (
+        <div className={styles['primaryAction']}>
+          <Link to={`/feste/${current.fest.id}/eintragen`} className={styles['primaryLink']}>
+            {t('today.addShift')}
           </Link>
-        </section>
+        </div>
       ) : null}
     </>
   );
@@ -136,13 +140,6 @@ function CurrentFest({ details }: { readonly details: FestDetails }) {
           {t('today.editFest')}
         </Link>
       </section>
-
-      {/* Hauptaktion unten, mit dem Daumen erreichbar (NFA-BED-01, FA-BUC-01). */}
-      <div className={styles['primaryAction']}>
-        <Link to={`/feste/${fest.id}/eintragen`} className={styles['primaryLink']}>
-          {t('today.addShift')}
-        </Link>
-      </div>
     </>
   );
 }

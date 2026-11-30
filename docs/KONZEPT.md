@@ -13,6 +13,7 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 ## 2. Scope
 
 ### Im Scope (MVP)
+
 - Nur ein Nutzer (Eigengebrauch), keine Konten, kein Server
 - Erfassen von Festen, Schichten, Einnahmen und Ausgaben
 - Automatische Auswertung pro Fest, pro Jahr und gesamt
@@ -21,6 +22,7 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 - Übernahme der Bestandsdaten 2025 und 2026
 
 ### Bewusst nicht im MVP
+
 - Mehrere Nutzer, Cloud-Sync, Login. **Nicht gebaut, aber vorbereitet:** Architektur und Datenmodell sind so angelegt, dass sich das später ohne Neubau ergänzen lässt (ADR 0009).
 - Erfassung von Umsatz und Provisionssatz. Erfasst werden **nur ausgezahlte Beträge**; das Datenmodell wird aber so angelegt, dass Umsatz später ergänzt werden kann.
 - Native App-Store-Apps
@@ -28,17 +30,17 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 
 ## 3. Glossar
 
-| Begriff | Bedeutung |
-|---|---|
-| **Fest** | Ein Einsatz bei einem Veranstalter, z. B. „Volksfest Musterstadt 2026“. Kann mehrere Wochenenden umfassen. |
-| **Schicht** | Ein Arbeitstag bzw. Arbeitseinsatz innerhalb eines Festes (Datum, optional Uhrzeit und Rolle). |
-| **Buchung** | Ein einzelner Geldbetrag: Einnahme oder Ausgabe, mit Kategorie. Gehört zu einer Schicht oder zum Fest. |
-| **Sammelbuchung** | Ein Betrag, der für mehrere Schichten zusammen ausgezahlt wurde („Sa+So zusammen 500 €“). |
-| **Nachzahlung** | Nachträgliche Auszahlung nach Festende, gehört zum Fest und keinem Tag. |
-| **Soll** | Aus Stundensatz × Stunden berechneter, erwarteter Betrag. |
-| **Ist** | Tatsächlich ausgezahlter Betrag. |
-| **Einbehalt** | Teil der Provision, den der Veranstalter zurückhält; daraus zahlt er die Steuer, der Rest kommt als Nachzahlung. Wird nicht erfasst. |
-| **Info-Posten** | Betrag, der angezeigt wird, aber in keine Summe einfließt (einbehaltene Steuer). |
+| Begriff           | Bedeutung                                                                                                                            |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| **Fest**          | Ein Einsatz bei einem Veranstalter, z. B. „Volksfest Musterstadt 2026“. Kann mehrere Wochenenden umfassen.                           |
+| **Schicht**       | Ein Arbeitstag bzw. Arbeitseinsatz innerhalb eines Festes (Datum, optional Uhrzeit und Rolle).                                       |
+| **Buchung**       | Ein einzelner Geldbetrag: Einnahme oder Ausgabe, mit Kategorie. Gehört zu einer Schicht oder zum Fest.                               |
+| **Sammelbuchung** | Ein Betrag, der für mehrere Schichten zusammen ausgezahlt wurde („Sa+So zusammen 500 €“).                                            |
+| **Nachzahlung**   | Nachträgliche Auszahlung nach Festende, gehört zum Fest und keinem Tag.                                                              |
+| **Soll**          | Aus Stundensatz × Stunden berechneter, erwarteter Betrag.                                                                            |
+| **Ist**           | Tatsächlich ausgezahlter Betrag.                                                                                                     |
+| **Einbehalt**     | Teil der Provision, den der Veranstalter zurückhält; daraus zahlt er die Steuer, der Rest kommt als Nachzahlung. Wird nicht erfasst. |
+| **Info-Posten**   | Betrag, der angezeigt wird, aber in keine Summe einfließt (einbehaltene Steuer).                                                     |
 
 ## 4. Domänenmodell
 
@@ -83,15 +85,15 @@ LÄUFT ──„Fest beenden“──┬── Nachzahlung erwartet? ja ──�
 
 **Kategorien:**
 
-| Einnahmen | Ausgaben | Info |
-|---|---|---|
+| Einnahmen                                                            | Ausgaben                                         | Info                |
+| -------------------------------------------------------------------- | ------------------------------------------------ | ------------------- |
 | **Tagesverdienst** (Endbetrag aus Provision und Trinkgeld, Standard) | Trinkgeld abgegeben (Küche, Schänke, Toilette …) | Einbehaltene Steuer |
-| Provision (nur wenn getrennt erfasst) | | |
-| Lohn (Stunden/Pauschale) | Besteckgeld | |
-| Trinkgeld erhalten | Strafe | |
-| Nachzahlung | Unterkunft | |
-| Bonus | Fahrtkosten | |
-| Sonstiges | Sonstiges | |
+| Provision (nur wenn getrennt erfasst)                                |                                                  |                     |
+| Lohn (Stunden/Pauschale)                                             | Besteckgeld                                      |                     |
+| Trinkgeld erhalten                                                   | Strafe                                           |                     |
+| Nachzahlung                                                          | Unterkunft                                       |                     |
+| Bonus                                                                | Fahrtkosten                                      |                     |
+| Sonstiges                                                            | Sonstiges                                        |                     |
 
 **Einbehalt, Steuer und Nachzahlung:** Der Veranstalter behält einen Teil der Provision ein. Davon zahlt er die Steuer, der Rest kommt als Nachzahlung. Vom Einbehalt selbst bekommt die Bedienung nichts mit. Erfasst wird daher immer nur, **was tatsächlich ausgezahlt wurde**: die Tagesbeträge und später die Nachzahlung. Die einbehaltene Steuer kann optional als **Info-Posten** erfasst werden, falls sie bekannt ist. Sie ist keine Ausgabe und fließt in keine Summe ein (Abschnitt 5, Regel 12).
 
@@ -113,7 +115,7 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 10. **Jahreszuordnung:** Ein Fest gehört zum Jahr seiner ersten Schicht; ohne Schichten zum Jahr, in dem es angelegt wurde.
 11. **Jahres-/Gesamtsumme** = Summe der Netto-Werte der Feste. Es gibt keine zweite Rechenart.
 12. **Einbehaltene Steuer** ist ein reiner Info-Posten: Sie wird im Fest-Detail und in der Jahresübersicht angezeigt, ist aber weder Einnahme noch Ausgabe und ändert Brutto und Netto nicht. Grund: Dieses Geld wurde nie ausgezahlt. Wer sie zusätzlich abzieht, zieht sie doppelt ab.
-13. **Begriffe:** *Brutto* = alles Erhaltene vor eigenen Ausgaben (Tagesbeträge + Nachzahlung + Bonus + Trinkgeld erhalten …). *Netto* = Brutto − eigene Ausgaben (Unterkunft, Trinkgeld abgegeben, Besteckgeld, Strafe …).
+13. **Begriffe:** _Brutto_ = alles Erhaltene vor eigenen Ausgaben (Tagesbeträge + Nachzahlung + Bonus + Trinkgeld erhalten …). _Netto_ = Brutto − eigene Ausgaben (Unterkunft, Trinkgeld abgegeben, Besteckgeld, Strafe …).
 14. **Zeitliche Zuordnung von Beträgen** (für Monatsverlauf und Vergleich „bis heute“): Tagesbuchungen gehören zum Datum ihres Tages, Anteile von Sammelbuchungen zu ihren jeweiligen Tagen. Fest-Posten (Nachzahlung, Unterkunft …) haben kein eigenes Datum und gehören zum **letzten Tag** des Festes; ein Fest ohne Tage zum Tag seiner Anlage.
 15. **Vorjahresvergleich „bis heute“:** Netto des laufenden Jahres bis zum heutigen Kalendertag gegen Netto des Vorjahres bis zum selben Kalendertag (29. Februar zählt im Nicht-Schaltjahr als 28. Februar), jeweils nach Regel 14. Veränderung in Euro und Prozent; Prozent nur, wenn das Vorjahr größer als 0 ist.
 16. **Wochentags-Schnitt:** Ø Tageseinnahmen (Tageswerte nach Regel 8, ohne Fest-Posten) je Wochentag, nur über gearbeitete Tage.
@@ -128,30 +130,30 @@ Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorit
 
 **Vergütungsmodell und Standard-Kategorie:** Endbetrag (Provision und Trinkgeld, Standard) → Tagesverdienst; Stundenlohn, Pauschale sowie Provision und Stundenlohn → Lohn.
 
-| # | Bildschirm | Inhalt |
-|---|---|---|
-| 1 | **Heute** (Start) | Oben das laufende Fest mit Zwischenstand und großer Button „Schicht eintragen“ (ohne laufendes Fest: „Neues Fest“). Darunter das **Dashboard „Dein Jahr“** mit den interessantesten Zahlen, siehe unten. |
-| 2 | **Feste** | Liste pro Jahr: Name, Zeitraum, Brutto, Netto, Ø/Tag, Status-Badge; Filter „Nachzahlung offen“ |
-| 3 | **Fest-Detail** | Kennzahlen, Tage mit Beträgen, Posten auf Fest-Ebene, Aktionen (Eintragen, Fest beenden, Bearbeiten) |
-| 4 | **Eintragen** | Großes Betragsfeld oben mit der Zahlentastatur des Handys, direkt darunter „Speichern“ (auch bei offener Tastatur erreichbar), Tag (Standard: heute), Kategorie (Standard aus dem Vergütungsmodell), Schalter „geschätzt“, Link „+ weiterer Posten“ |
-| 5 | **Auswertung** | Jahressumme, Vorjahresvergleich, Ranking der Feste nach Ø/Tag bzw. Ø/Stunde |
-| 6 | **Einstellungen** | Backup/Wiederherstellen, CSV-Export, Standardwerte (z. B. Vergütung) |
+| #   | Bildschirm        | Inhalt                                                                                                                                                                                                                                              |
+| --- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | **Heute** (Start) | Oben das laufende Fest mit Zwischenstand und großer Button „Schicht eintragen“ (ohne laufendes Fest: „Neues Fest“). Darunter das **Dashboard „Dein Jahr“** mit den interessantesten Zahlen, siehe unten.                                            |
+| 2   | **Feste**         | Liste pro Jahr: Name, Zeitraum, Brutto, Netto, Ø/Tag, Status-Badge; Filter „Nachzahlung offen“                                                                                                                                                      |
+| 3   | **Fest-Detail**   | Kennzahlen, Tage mit Beträgen, Posten auf Fest-Ebene, Aktionen (Eintragen, Fest beenden, Bearbeiten)                                                                                                                                                |
+| 4   | **Eintragen**     | Großes Betragsfeld oben mit der Zahlentastatur des Handys, direkt darunter „Speichern“ (auch bei offener Tastatur erreichbar), Tag (Standard: heute), Kategorie (Standard aus dem Vergütungsmodell), Schalter „geschätzt“, Link „+ weiterer Posten“ |
+| 5   | **Auswertung**    | Jahressumme, Vorjahresvergleich, Ranking der Feste nach Ø/Tag bzw. Ø/Stunde                                                                                                                                                                         |
+| 6   | **Einstellungen** | Backup/Wiederherstellen, CSV-Export, Standardwerte (z. B. Vergütung)                                                                                                                                                                                |
 
 **Startseite mit Dashboard (Abschnitt „Dein Jahr“ auf „Heute“):**
 
 Die Startseite bleibt zuerst ein Werkzeug für den Festabend: Das laufende Fest und „Schicht eintragen“ stehen immer oben. Darunter folgt, ohne Umweg, der Überblick über das Jahr. Zwischen den Festen, wenn nichts läuft, ist das Dashboard der Hauptinhalt.
 
-| Block | Inhalt | Warum |
-|---|---|---|
-| **Jahr bisher** | Netto des Jahres groß, darunter Feste, Arbeitstage, Ø Netto/Tag | Die wichtigste Zahl auf einen Blick |
-| **Vergleich zum Vorjahr** | „+1.234 € (+18 %) gegenüber dem Vorjahr bis heute“ (Regel 15) | Faire Antwort auf „Läuft es besser als letztes Jahr?“ |
-| **Offene Nachzahlungen** | Anzahl und Namen, direkt antippbar | Geld, das noch aussteht |
-| **Monatsverlauf** | Schlichtes Balkendiagramm Netto je Monat, Vorjahr als feine Linie (Regel 14) | Saison im Überblick |
-| **Bestes Fest** | Fest mit dem höchsten Ø Brutto/Tag im Jahr, mit Wert | Wo lohnt es sich wieder hinzugehen |
-| **Bester Tag** | Höchster Tagesverdienst mit Datum und Fest | Persönlicher Rekord |
-| **Wochentage** | Ø pro Wochentag (Regel 16), z. B. Sa am stärksten | Hilft bei der Planung, welche Tage man arbeitet |
-| **Wohin geht Geld** | Summen der Abzüge nach Kategorie (Trinkgeld abgegeben, Unterkunft …) und einbehaltene Steuer (Info) | Transparenz über Kosten |
-| **Gesamt** | Netto über alle Jahre | Langfristiger Überblick |
+| Block                     | Inhalt                                                                                              | Warum                                                 |
+| ------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
+| **Jahr bisher**           | Netto des Jahres groß, darunter Feste, Arbeitstage, Ø Netto/Tag                                     | Die wichtigste Zahl auf einen Blick                   |
+| **Vergleich zum Vorjahr** | „+1.234 € (+18 %) gegenüber dem Vorjahr bis heute“ (Regel 15)                                       | Faire Antwort auf „Läuft es besser als letztes Jahr?“ |
+| **Offene Nachzahlungen**  | Anzahl und Namen, direkt antippbar                                                                  | Geld, das noch aussteht                               |
+| **Monatsverlauf**         | Schlichtes Balkendiagramm Netto je Monat, Vorjahr als feine Linie (Regel 14)                        | Saison im Überblick                                   |
+| **Bestes Fest**           | Fest mit dem höchsten Ø Brutto/Tag im Jahr, mit Wert                                                | Wo lohnt es sich wieder hinzugehen                    |
+| **Bester Tag**            | Höchster Tagesverdienst mit Datum und Fest                                                          | Persönlicher Rekord                                   |
+| **Wochentage**            | Ø pro Wochentag (Regel 16), z. B. Sa am stärksten                                                   | Hilft bei der Planung, welche Tage man arbeitet       |
+| **Wohin geht Geld**       | Summen der Abzüge nach Kategorie (Trinkgeld abgegeben, Unterkunft …) und einbehaltene Steuer (Info) | Transparenz über Kosten                               |
+| **Gesamt**                | Netto über alle Jahre                                                                               | Langfristiger Überblick                               |
 
 Gestaltung nach den Regeln aus Abschnitt 7: Zahlen im Vordergrund, Listen mit feinen Linien statt Kacheln, Diagramme schlicht in Graustufen mit der Akzentfarbe für das aktuelle Jahr, jeder Wert auch als Text lesbar (kein Wert nur im Diagramm). Jeder Block führt per Tap zur passenden Detailansicht unter „Auswertung“. Ohne Daten erscheinen die Blöcke nicht; mit wenig Daten nur die sinnvollen (z. B. kein Vorjahresvergleich im ersten Jahr).
 
@@ -176,18 +178,18 @@ Schlicht und sachlich, ohne typischen „AI-Look“: Zahlen im Vordergrund, List
 
 ## 8. Technische Architektur
 
-| Bereich | Entscheidung |
-|---|---|
-| Sprache | TypeScript (strict) |
-| UI | React + Vite |
-| PWA | vite-plugin-pwa (Service Worker, installierbar) |
-| Lokale Datenbank | IndexedDB über Dexie, angebunden als Adapter hinter Repository-Ports |
-| Struktur | Monorepo mit npm workspaces: `@zeltzeit/core` (Domäne, Use Cases, Ports) und `apps/web` (PWA) |
-| Validierung | Zod (Formulare und Import) |
-| Routing | React Router |
-| Tests | Vitest (Unit, Integration), Testing Library, fake-indexeddb, Playwright (E2E); Details in [TESTKONZEPT.md](TESTKONZEPT.md) |
-| Qualität | ESLint, Prettier, GitHub Actions (Lint, Typecheck, Test, Build) |
-| Hosting | GitHub Pages (öffentliches Repository, kostenlos), siehe ADR 0004 |
+| Bereich          | Entscheidung                                                                                                               |
+| ---------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Sprache          | TypeScript (strict)                                                                                                        |
+| UI               | React + Vite                                                                                                               |
+| PWA              | vite-plugin-pwa (Service Worker, installierbar)                                                                            |
+| Lokale Datenbank | IndexedDB über Dexie, angebunden als Adapter hinter Repository-Ports                                                       |
+| Struktur         | Monorepo mit npm workspaces: `@zeltzeit/core` (Domäne, Use Cases, Ports) und `apps/web` (PWA)                              |
+| Validierung      | Zod (Formulare und Import)                                                                                                 |
+| Routing          | React Router                                                                                                               |
+| Tests            | Vitest (Unit, Integration), Testing Library, fake-indexeddb, Playwright (E2E); Details in [TESTKONZEPT.md](TESTKONZEPT.md) |
+| Qualität         | ESLint, Prettier, GitHub Actions (Lint, Typecheck, Test, Build)                                                            |
+| Hosting          | GitHub Pages (öffentliches Repository, kostenlos), siehe ADR 0004                                                          |
 
 **Aufbau (Ports und Adapter, ADR 0009):**
 
@@ -211,17 +213,17 @@ Abhängigkeiten zeigen immer nach innen: Die Oberfläche kennt Use Cases, Use Ca
 
 ## 9. Roadmap
 
-| Meilenstein | Inhalt |
-|---|---|
-| **M0 – Fundament** | Projekt-Setup, CI, Linting, Geld-Typ, Domänenmodell, Rechenregeln mit Tests (inkl. Anhang A) |
-| **M1 – Erfassen** | Feste, Schichten und Buchungen anlegen, bearbeiten, löschen; Datenbank |
-| **M2 – Auswerten** | Fest-Übersicht, Jahresübersicht, Gesamtübersicht |
-| **M3 – Absichern** | JSON-Backup/-Restore, CSV-Export, Persistenz, Backup-Erinnerung |
-| **M4 – Bestandsdaten** | Eigene Feste 2025/2026 lokal als Backup-Datei aufbereiten, importieren und mit `npm run test:private` gegen die erwarteten Summen prüfen (nur lokal) |
-| **M5 – PWA & Release 1.0** | Offline, installierbar, Hosting, Feinschliff |
-| später (1.x) | Alle Soll-Anforderungen, z. B. Soll/Ist, Vorjahresvergleich, Plausibilitätshinweise |
-| Ideen | Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht |
-| Ausbau (vorbereitet, ADR 0009) | Backend (`apps/api`), Konten, Sync zwischen Geräten, Mehrbenutzer-Funktionen |
+| Meilenstein                    | Inhalt                                                                                                                                               |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **M0 – Fundament**             | Projekt-Setup, CI, Linting, Geld-Typ, Domänenmodell, Rechenregeln mit Tests (inkl. Anhang A)                                                         |
+| **M1 – Erfassen**              | Feste, Schichten und Buchungen anlegen, bearbeiten, löschen; Datenbank                                                                               |
+| **M2 – Auswerten**             | Fest-Übersicht, Jahresübersicht, Gesamtübersicht                                                                                                     |
+| **M3 – Absichern**             | JSON-Backup/-Restore, CSV-Export, Persistenz, Backup-Erinnerung                                                                                      |
+| **M4 – Bestandsdaten**         | Eigene Feste 2025/2026 lokal als Backup-Datei aufbereiten, importieren und mit `npm run test:private` gegen die erwarteten Summen prüfen (nur lokal) |
+| **M5 – PWA & Release 1.0**     | Offline, installierbar, Hosting, Feinschliff                                                                                                         |
+| später (1.x)                   | Alle Soll-Anforderungen, z. B. Soll/Ist, Vorjahresvergleich, Plausibilitätshinweise                                                                  |
+| Ideen                          | Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht                                                                       |
+| Ausbau (vorbereitet, ADR 0009) | Backend (`apps/api`), Konten, Sync zwischen Geräten, Mehrbenutzer-Funktionen                                                                         |
 
 Die Umsetzung jedes Meilensteins wird als GitHub-Issues mit den zugehörigen Anforderungs-IDs geplant.
 
@@ -235,11 +237,11 @@ Fragen zu einzelnen echten Festen werden nicht im Repository geführt (siehe Anh
 
 **Vorläufig: Zeltzeit.** Kurz (8 Zeichen), passt vollständig unter das App-Icon und bleibt durch den doppelten Anlaut gut im Kopf.
 
-| Verwendung | Schreibweise |
-|---|---|
-| App-Name (Kopfzeile, Browser, Manifest `name`) | Zeltzeit |
-| Name unter dem Icon (Manifest `short_name`) | Zeltzeit |
-| Technisch (Repository, Paketname, Domain) | `zeltzeit` |
+| Verwendung                                     | Schreibweise |
+| ---------------------------------------------- | ------------ |
+| App-Name (Kopfzeile, Browser, Manifest `name`) | Zeltzeit     |
+| Name unter dem Icon (Manifest `short_name`)    | Zeltzeit     |
+| Technisch (Repository, Paketname, Domain)      | `zeltzeit`   |
 
 Vor der endgültigen Festlegung werden Markenregister (DPMA/EUIPO), App-Stores und Domains geprüft. Engere Alternativen: Zelttage, Zelttagebuch, Festchronik, Stimmt so.
 
@@ -251,12 +253,12 @@ Vor der endgültigen Festlegung werden Markenregister (DPMA/EUIPO), App-Stores u
 
 Im Repository stehen ausschließlich **erfundene Beispielfälle**. Sie decken die Fehlerarten ab, die in handschriftlichen Notizen typischerweise auftreten:
 
-| # | Fall (fiktiv) | Erwartetes Netto | Geprüfte Regel |
-|---|---|---:|---|
-| T1 | Fr 303 €, Sa 400 €, So 200,50 € (geschätzt), Nachzahlung 150,25 € | 1.053,75 € | Nachzahlung zählt zum Fest; geschätzt zählt mit Markierung |
-| T2 | wie T1, zusätzlich Unterkunft −100 €, Trinkgeld Küche −22 € | 931,75 € | Ausgaben auf Fest-Ebene mindern Netto, Jahressumme nutzt Netto |
-| T3 | Sammelbuchung Sa+So 500,01 € | Sa 250,01 € / So 250,00 € | Gleichmäßige Verteilung, Rest-Cent auf erste Schicht |
-| T4 | 3 Schichten à 4,5 h bei 17 €/h, ausgezahlt 236 € | 236,00 €, Soll 229,50 €, Differenz +6,50 € | Soll/Ist, Rundung auf Cent |
-| T5 | Fr 250 € THEORETISCH, Sa 303 € | 303,00 €, 1 Arbeitstag | Theoretisch zählt nicht |
-| T6 | Fest A 1.000 € + Fest B 2.000,01 € netto | 3.000,01 € | Jahressumme = Σ Netto der Feste, keine Rundung zwischendurch |
-| T7 | Tage 909 €, Nachzahlung 50 €, einbehaltene Steuer 155 € (Info) | 959,00 € (Brutto 959 €) | Steuer-Info ändert keine Summe |
+| #   | Fall (fiktiv)                                                     |                           Erwartetes Netto | Geprüfte Regel                                                 |
+| --- | ----------------------------------------------------------------- | -----------------------------------------: | -------------------------------------------------------------- |
+| T1  | Fr 303 €, Sa 400 €, So 200,50 € (geschätzt), Nachzahlung 150,25 € |                                 1.053,75 € | Nachzahlung zählt zum Fest; geschätzt zählt mit Markierung     |
+| T2  | wie T1, zusätzlich Unterkunft −100 €, Trinkgeld Küche −22 €       |                                   931,75 € | Ausgaben auf Fest-Ebene mindern Netto, Jahressumme nutzt Netto |
+| T3  | Sammelbuchung Sa+So 500,01 €                                      |                  Sa 250,01 € / So 250,00 € | Gleichmäßige Verteilung, Rest-Cent auf erste Schicht           |
+| T4  | 3 Schichten à 4,5 h bei 17 €/h, ausgezahlt 236 €                  | 236,00 €, Soll 229,50 €, Differenz +6,50 € | Soll/Ist, Rundung auf Cent                                     |
+| T5  | Fr 250 € THEORETISCH, Sa 303 €                                    |                     303,00 €, 1 Arbeitstag | Theoretisch zählt nicht                                        |
+| T6  | Fest A 1.000 € + Fest B 2.000,01 € netto                          |                                 3.000,01 € | Jahressumme = Σ Netto der Feste, keine Rundung zwischendurch   |
+| T7  | Tage 909 €, Nachzahlung 50 €, einbehaltene Steuer 155 € (Info)    |                    959,00 € (Brutto 959 €) | Steuer-Info ändert keine Summe                                 |

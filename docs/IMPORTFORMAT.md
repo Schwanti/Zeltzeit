@@ -4,11 +4,11 @@ Mit einer Import-Datei kommen Feste in die App, die nicht dort eingetippt wurden
 
 **Import oder Backup?**
 
-| | Import-Datei (`zeltzeit-import`) | Backup (`zeltzeit-backup`) |
-|---|---|---|
-| Erzeugt von | Mensch, KI oder Skript | nur von der App |
-| In der App | Einstellungen → „Daten importieren“ | Einstellungen → „Backup wiederherstellen“ |
-| Wirkung | **fügt hinzu**; Feste mit gleichem Namen und gleichem ersten Tag werden übersprungen | **ersetzt** alle Daten auf dem Gerät |
+|             | Import-Datei (`zeltzeit-import`)                                                     | Backup (`zeltzeit-backup`)                |
+| ----------- | ------------------------------------------------------------------------------------ | ----------------------------------------- |
+| Erzeugt von | Mensch, KI oder Skript                                                               | nur von der App                           |
+| In der App  | Einstellungen → „Daten importieren“                                                  | Einstellungen → „Backup wiederherstellen“ |
+| Wirkung     | **fügt hinzu**; Feste mit gleichem Namen und gleichem ersten Tag werden übersprungen | **ersetzt** alle Daten auf dem Gerät      |
 
 Die App prüft die Datei vollständig, bevor sie etwas ändert. Fehler werden mit Fundstelle angezeigt, z. B. `fests.2.days.0.amount: …` (drittes Fest, erster Tag, Betrag). Unbekannte Felder werden abgelehnt, damit Tippfehler nicht still verloren gehen.
 
@@ -24,27 +24,27 @@ Die App prüft die Datei vollständig, bevor sie etwas ändert. Fehler werden mi
 
 ### Fest
 
-| Feld | Pflicht | Bedeutung | Standard |
-|---|:-:|---|---|
-| `name` | ja | Name des Festes, höchstens 100 Zeichen | |
-| `kind` | | Art, siehe unten | `folk_festival` |
-| `payModel` | | Vergütung, siehe unten | `commission` |
-| `status` | | `running` (läuft), `awaiting_back_payment` (Nachzahlung offen), `closed` (abgeschlossen) | `closed` |
-| `location`, `organizer` | | Ort, Veranstalter | |
-| `note` | | Notiz zum Fest | |
-| `days` | | Beträge für einzelne Tage | `[]` |
-| `multiDays` | | Ein Betrag für mehrere Tage zusammen (z. B. „Sa+So 500 €“), wird gleichmäßig verteilt | `[]` |
-| `posts` | | Posten für das ganze Fest: Nachzahlung, Unterkunft, Steuer-Info … | `[]` |
+| Feld                    | Pflicht | Bedeutung                                                                                | Standard        |
+| ----------------------- | :-----: | ---------------------------------------------------------------------------------------- | --------------- |
+| `name`                  |   ja    | Name des Festes, höchstens 100 Zeichen                                                   |                 |
+| `kind`                  |         | Art, siehe unten                                                                         | `folk_festival` |
+| `payModel`              |         | Vergütung, siehe unten                                                                   | `commission`    |
+| `status`                |         | `running` (läuft), `awaiting_back_payment` (Nachzahlung offen), `closed` (abgeschlossen) | `closed`        |
+| `location`, `organizer` |         | Ort, Veranstalter                                                                        |                 |
+| `note`                  |         | Notiz zum Fest                                                                           |                 |
+| `days`                  |         | Beträge für einzelne Tage                                                                | `[]`            |
+| `multiDays`             |         | Ein Betrag für mehrere Tage zusammen (z. B. „Sa+So 500 €“), wird gleichmäßig verteilt    | `[]`            |
+| `posts`                 |         | Posten für das ganze Fest: Nachzahlung, Unterkunft, Steuer-Info …                        | `[]`            |
 
 ### Tag (`days`)
 
-| Feld | Pflicht | Bedeutung |
-|---|:-:|---|
-| `date` | ja | Datum `JJJJ-MM-TT`; bei Schichten nach Mitternacht der Tag des Schichtbeginns |
-| `amount` | ja | Betrag in Euro: Zahl (`480`, `37.5`) oder Text (`"37,50"`); positiv, höchstens 2 Nachkommastellen |
-| `category` | | Kategorie, siehe unten. Ohne Angabe: `daily_earnings` bei Vergütung `commission`, sonst `wage` |
-| `certainty` | | `confirmed` (Standard), `estimated` (geschätzt, z. B. „~850“), `hypothetical` (theoretisch, zählt nicht) |
-| `note` | | Notiz |
+| Feld        | Pflicht | Bedeutung                                                                                                |
+| ----------- | :-----: | -------------------------------------------------------------------------------------------------------- |
+| `date`      |   ja    | Datum `JJJJ-MM-TT`; bei Schichten nach Mitternacht der Tag des Schichtbeginns                            |
+| `amount`    |   ja    | Betrag in Euro: Zahl (`480`, `37.5`) oder Text (`"37,50"`); positiv, höchstens 2 Nachkommastellen        |
+| `category`  |         | Kategorie, siehe unten. Ohne Angabe: `daily_earnings` bei Vergütung `commission`, sonst `wage`           |
+| `certainty` |         | `confirmed` (Standard), `estimated` (geschätzt, z. B. „~850“), `hypothetical` (theoretisch, zählt nicht) |
+| `note`      |         | Notiz                                                                                                    |
 
 Mehrere Einträge mit demselben Datum sind erlaubt (z. B. Tagesverdienst und Trinkgeld abgegeben).
 
@@ -64,22 +64,22 @@ Wie ein Tag, aber `dates` statt `date`: mindestens zwei verschiedene Tage.
 
 **`category`:**
 
-| Schlüssel | Bedeutung | Wirkung |
-|---|---|---|
-| `daily_earnings` | Tagesverdienst (Endbetrag aus Provision und Trinkgeld) | Einnahme |
-| `commission` | Provision, getrennt erfasst | Einnahme |
-| `wage` | Lohn | Einnahme |
-| `tip_received` | Trinkgeld erhalten | Einnahme |
-| `back_payment` | Nachzahlung | Einnahme |
-| `bonus` | Bonus | Einnahme |
-| `other_income` | Sonstige Einnahme | Einnahme |
-| `tip_out` | Trinkgeld abgegeben (Küche, Schänke …) | Ausgabe |
-| `cutlery_fee` | Besteckgeld | Ausgabe |
-| `penalty` | Strafe | Ausgabe |
-| `accommodation` | Unterkunft | Ausgabe |
-| `travel` | Fahrtkosten | Ausgabe |
-| `other_expense` | Sonstige Ausgabe | Ausgabe |
-| `tax_withheld` | Einbehaltene Steuer | nur Info, zählt nie |
+| Schlüssel        | Bedeutung                                              | Wirkung             |
+| ---------------- | ------------------------------------------------------ | ------------------- |
+| `daily_earnings` | Tagesverdienst (Endbetrag aus Provision und Trinkgeld) | Einnahme            |
+| `commission`     | Provision, getrennt erfasst                            | Einnahme            |
+| `wage`           | Lohn                                                   | Einnahme            |
+| `tip_received`   | Trinkgeld erhalten                                     | Einnahme            |
+| `back_payment`   | Nachzahlung                                            | Einnahme            |
+| `bonus`          | Bonus                                                  | Einnahme            |
+| `other_income`   | Sonstige Einnahme                                      | Einnahme            |
+| `tip_out`        | Trinkgeld abgegeben (Küche, Schänke …)                 | Ausgabe             |
+| `cutlery_fee`    | Besteckgeld                                            | Ausgabe             |
+| `penalty`        | Strafe                                                 | Ausgabe             |
+| `accommodation`  | Unterkunft                                             | Ausgabe             |
+| `travel`         | Fahrtkosten                                            | Ausgabe             |
+| `other_expense`  | Sonstige Ausgabe                                       | Ausgabe             |
+| `tax_withheld`   | Einbehaltene Steuer                                    | nur Info, zählt nie |
 
 **Wichtig:** Beträge werden immer **positiv** angegeben. Ob etwas abgezogen wird, ergibt sich aus der Kategorie.
 
@@ -125,6 +125,7 @@ Wie ein Tag, aber `dates` statt `date`: mindestens zwei verschiedene Tage.
 Diesen Text zusammen mit den Notizen an eine KI geben:
 
 > Wandle die folgenden Notizen über meine Einsätze als Festbedienung in eine JSON-Datei im Zeltzeit-Import-Format um. Halte dich genau an die Beschreibung unter https://github.com/Schwanti/Zeltzeit/blob/main/docs/IMPORTFORMAT.md:
+>
 > - `"format": "zeltzeit-import"`, `"version": 1`, eine Liste `fests`.
 > - Pro Fest `name` und, wenn erkennbar, `kind`. Tage mit Datum `JJJJ-MM-TT` unter `days`; Beträge für mehrere Tage zusammen unter `multiDays`; Nachzahlung, Bonus, Unterkunft, Strafe, Besteckgeld, Trinkgeld an Küche usw. für das ganze Fest unter `posts`.
 > - Beträge immer positiv; Abzüge über die passende Kategorie (`tip_out`, `cutlery_fee`, `penalty`, `accommodation`, `other_expense`). Steuer, die der Veranstalter einbehält, als `tax_withheld`.

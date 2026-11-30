@@ -85,9 +85,11 @@ describe('Heute', () => {
       await app.useCases.changeFestStatus(fest.id, { type: 'end', expectsBackPayment: true });
     }
     renderApp('/', app);
-    expect(
-      await screen.findByRole('link', { name: '2 Feste warten auf die Nachzahlung' }),
-    ).toBeInTheDocument();
+    const block = within(
+      await screen.findByRole('list', { name: '2 Feste warten auf die Nachzahlung' }),
+    );
+    expect(block.getByRole('link', { name: 'Fest A' })).toBeInTheDocument();
+    expect(block.getByRole('link', { name: 'Fest B' })).toBeInTheDocument();
   });
 
   it('[NFA-ERW-05] aktualisiert sich, wenn sich Daten ändern', async () => {
