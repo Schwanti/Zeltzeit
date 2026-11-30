@@ -38,8 +38,12 @@ const DOMAIN_IS_INNERMOST = {
   message: 'Die Domäne ist die innerste Schicht und kennt weder Use Cases noch Ports.',
 };
 const ONLY_CORE_ENTRY = {
-  group: ['@zeltzeit/core/*'],
+  group: ['@zeltzeit/core/*', '!@zeltzeit/core/testing'],
   message: 'Nur über den Einstiegspunkt @zeltzeit/core importieren.',
+};
+const NO_CORE_TESTING = {
+  group: ['@zeltzeit/core/testing'],
+  message: 'Test-Hilfen aus @zeltzeit/core/testing nur in Tests verwenden.',
 };
 const NO_ADAPTERS = {
   group: ['**/adapters', '**/adapters/**', 'dexie', 'dexie/*', 'dexie-*'],
@@ -149,16 +153,26 @@ export default defineConfig(
   {
     files: ['apps/web/src/**/*.{ts,tsx}'],
     ignores: ['apps/web/src/main.tsx', 'apps/web/src/adapters/**'],
-    rules: { 'no-restricted-imports': restrict([ONLY_CORE_ENTRY, NO_ADAPTERS]) },
+    rules: { 'no-restricted-imports': restrict([ONLY_CORE_ENTRY, NO_CORE_TESTING, NO_ADAPTERS]) },
   },
   {
     files: ['apps/web/src/ui/**/*.{ts,tsx}'],
     rules: {
-      'no-restricted-imports': restrict([ONLY_CORE_ENTRY, NO_ADAPTERS, UI_BELOW_FEATURES]),
+      'no-restricted-imports': restrict([
+        ONLY_CORE_ENTRY,
+        NO_CORE_TESTING,
+        NO_ADAPTERS,
+        UI_BELOW_FEATURES,
+      ]),
     },
   },
   {
     files: ['apps/web/src/main.tsx', 'apps/web/src/adapters/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-imports': restrict([ONLY_CORE_ENTRY, NO_CORE_TESTING]) },
+  },
+  {
+    // Tests der Web-App dürfen die Test-Hilfen und Contract-Tests aus dem Core nutzen.
+    files: ['apps/web/src/**/*.test.{ts,tsx}'],
     rules: { 'no-restricted-imports': restrict([ONLY_CORE_ENTRY]) },
   },
 
