@@ -99,7 +99,7 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, Frankfurt), auf 
 | Nr.   | Paket                                                                                                                                                  | Anforderungen                              |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | M6-01 | Datenbank: Migrationen für `fests`, `shifts`, `entries` mit Row Level Security und `server_updated_at`; CI-Job gegen lokale Supabase mit RLS-Tests       | FA-KON-04, NFA-SRV-01, NFA-SRV-03          |
-| M6-02 | Anmeldung: Supabase-Client, Anmeldeseite mit Google, Sitzung, `CurrentUser` aus dem Konto, Abmelden; `ownerId` als UUID allgemein                      | FA-KON-01, -02, -03, -05                   |
+| M6-02 | Anmeldung: Supabase-Client, Anmeldeseite mit Google und E-Mail/Passwort, Passwort vergessen, Sitzung, `CurrentUser` aus dem Konto, Abmelden; `ownerId` als UUID allgemein | FA-KON-01, -02, -03, -05, -08, -09 |
 | M6-03 | Sync-Dienst: Port `RemoteStore`, Schema v2 mit `syncState`, Hochladen und Herunterladen, Konfliktregel, Auslöser; Tests mit Fake-Server                 | FA-SYN-01, -02, -04                        |
 | M6-04 | Übergang: lokale Daten bei der ersten Anmeldung übernehmen; neues Gerät lädt alles                                                                      | FA-KON-06, FA-SYN-05                       |
 | M6-05 | Abgleich-Status in der Oberfläche; Warnung beim Abmelden; Backup-Erinnerung auf 90 Tage                                                                | FA-SYN-03, FA-KON-03, FA-DAT-06            |
@@ -107,7 +107,7 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, Frankfurt), auf 
 | M6-07 | E2E gegen lokale Supabase: zwei Browser = zwei Geräte, offline eintragen und abgleichen                                                                 | FA-SYN-02, FA-SYN-05                       |
 | M6-08 | Konto löschen; Impressum und Datenschutzerklärung (erst bevor andere Nutzer zugelassen werden)                                                         | FA-KON-07                                  |
 
-**Pull Requests:** Server-Fundament und Anmeldung (M6-01, M6-02, M6-06) · Sync und Übergang (M6-03, M6-04, M6-05, M6-07) · später: Öffnen für andere (M6-08)
+**Pull Requests:** Server-Fundament und Anmeldung (M6-01, M6-02, M6-04, M6-06; die Übernahme der lokalen Daten muss mit der Anmeldung kommen, sonst wären vorhandene Daten nach dem Anmelden nicht sichtbar) · Sync (M6-03, M6-05, M6-07) · später: Öffnen für andere (M6-08)
 
 ## M5 – PWA und Release 1.0
 

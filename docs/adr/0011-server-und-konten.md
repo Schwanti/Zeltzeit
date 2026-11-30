@@ -21,10 +21,13 @@ Die Architektur ist darauf vorbereitet (ADR 0009): Ports und Adapter, UUIDv7, `o
 - Kostenloser Tarif: 500 MB Datenbank, 50.000 aktive Nutzer im Monat. Für diese App reicht das für Jahre.
 - **Pause nach einer Woche ohne Zugriffe:** Ein geplanter GitHub-Workflow fragt einmal täglich eine kleine Funktion an, damit das Projekt aktiv bleibt.
 
-### 2. Anmeldung mit Google über Supabase Auth
+### 2. Anmeldung mit Google oder mit E-Mail und Passwort über Supabase Auth
 
 - Google-Anmeldung (OAuth mit PKCE) ist im kostenlosen Tarif enthalten; der Google-OAuth-Client für die einfache Anmeldung (Name, E-Mail) ist kostenlos. Angefragt wird nur `openid email profile`.
-- **Wer darf rein:** Die Google-App bleibt zunächst im Testmodus. Anmelden können sich nur eingetragene Test-Nutzer (bis 100). Später: Veröffentlichung der Google-App plus Impressum, Datenschutzerklärung und Konto-Löschung.
+- Zusätzlich **E-Mail und Passwort** (Supabase Auth, mit E-Mail-Bestätigung und „Passwort vergessen“). Beide Wege führen zum selben Konto, wenn die E-Mail-Adresse gleich und bestätigt ist.
+- **Wer darf rein:** Zunächst nur der Entwickler. Er legt sein Konto an, danach wird in Supabase „Allow new users to sign up“ ausgeschaltet; das sperrt neue Konten über beide Wege. Die Google-App bleibt zusätzlich im Testmodus (nur eingetragene Test-Nutzer). Die App zeigt „Registrieren“ nur, wenn Supabase Registrierungen erlaubt.
+- Der eingebaute E-Mail-Versand von Supabase schickt nur wenige E-Mails pro Stunde. Für einen Nutzer reicht das; bevor andere dazukommen, wird ein eigener SMTP-Dienst eingetragen (kostenlose Kontingente gibt es z. B. bei Brevo oder Resend).
+- Später: Veröffentlichung der Google-App, Registrierung öffnen, plus Impressum, Datenschutzerklärung und Konto-Löschung.
 - `ownerId` ist ab jetzt die Nutzer-ID aus Supabase. Das ist eine UUID, aber keine UUIDv7. Das Schema für `ownerId` erlaubt deshalb jede UUID; Datensatz-IDs bleiben UUIDv7.
 - Die Sitzung bleibt auf dem Gerät gespeichert, auch offline. Ohne Anmeldung zeigt die App nur die Anmeldeseite.
 - Der Port `CurrentUser` liefert den angemeldeten Nutzer. Use Cases und Oberfläche ändern sich dadurch nicht.

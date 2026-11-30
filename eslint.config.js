@@ -98,7 +98,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['vitest.config.ts'],
+    files: ['vitest.config.ts', 'supabase/**/*.ts'],
     languageOptions: {
       globals: globals.node,
       parserOptions: {

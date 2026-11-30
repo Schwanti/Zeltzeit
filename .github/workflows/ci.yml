@@ -64,6 +64,43 @@ jobs:
       - name: Sicherheitslücken in Abhängigkeiten prüfen
         run: npm audit --omit=dev --audit-level=high
 
+  database:
+    # Migrationen und Zugriffsschutz gegen einen echten Postgres (TESTKONZEPT.md, 5.4; NFA-SRV-03).
+    name: Datenbank (Migrationen, Row Level Security)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgres://postgres@localhost:5432/postgres
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci --no-audit --no-fund
+
+      - name: Datenbanktests
+        run: npm run test:db
+
   e2e:
     name: E2E (${{ matrix.project }})
     runs-on: ubuntu-latest

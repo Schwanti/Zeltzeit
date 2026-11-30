@@ -134,11 +134,13 @@ ADR 0011. Umsetzung in Meilenstein M6, vor Release 1.0.
 
 | ID         | Anforderung                                                                                                    | Prio | Abnahmekriterium                                                     |
 | ---------- | -------------------------------------------------------------------------------------------------------------- | :--: | -------------------------------------------------------------------- |
-| FA-KON-01  | Anmelden mit Google-Konto                                                                                      |  M   | Ohne Anmeldung nur die Anmeldeseite                                  |
+| FA-KON-01  | Anmelden mit Google-Konto oder mit E-Mail und Passwort                                                         |  M   | Ohne Anmeldung nur die Anmeldeseite                                  |
 | FA-KON-02  | Angemeldet bleiben, auch nach Neustart und offline                                                             |  M   | Kein erneutes Anmelden bei jedem Öffnen                              |
 | FA-KON-03  | Abmelden; liegen noch nicht hochgeladene Änderungen vor, fragt die App nach                                    |  M   | Keine Änderung geht durch Abmelden verloren                          |
 | FA-KON-04  | Jeder sieht nur eigene Daten                                                                                   |  M   | Row-Level-Security-Tests: fremde Zeilen weder lesbar noch änderbar   |
-| FA-KON-05  | Nur freigegebene Google-Konten können sich anmelden (Testmodus der Google-App)                                  |  M   | Nicht eingetragenes Konto wird abgewiesen                            |
+| FA-KON-05  | Neue Konten nur, solange die Registrierung in Supabase offen ist (zunächst zu); Google zusätzlich im Testmodus  |  M   | Bei geschlossener Registrierung kein „Registrieren“, neues Konto wird abgewiesen |
+| FA-KON-08  | Passwort vergessen: Link per E-Mail, neues Passwort setzen                                                     |  M   | Ablauf mit lokaler Supabase im E2E-Test                              |
+| FA-KON-09  | Registrieren mit E-Mail und Passwort, mit Bestätigung per E-Mail                                               |  S   | Nur sichtbar bei offener Registrierung                               |
 | FA-KON-06  | Daten dieses Geräts aus der Zeit vor den Konten bei der ersten Anmeldung ins Konto übernehmen                   |  M   | Rückfrage mit Anzahl Feste/Buchungen; danach auf dem Server          |
 | FA-KON-07  | Konto und alle Daten löschen                                                                                   |  S   | Pflicht, bevor andere Nutzer zugelassen werden                       |
 | FA-SYN-01  | Änderungen erscheinen auf anderen Geräten desselben Kontos                                                     |  M   | Nach spätestens einem Abgleich (Start, Netz zurück, alle paar Minuten) |

@@ -1,6 +1,6 @@
 # Zeltzeit – Hinweise für Claude
 
-Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Volksfest, Hochzeit, Weihnachtsmarkt) ihre Einsätze, Einnahmen und Ausgaben erfasst. Daten liegen auf einem Server (Supabase, EU) und gehören zu einem Konto (Anmeldung mit Google); eingetragen wird lokal, auch offline, und automatisch abgeglichen (ADR 0011).
+Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Volksfest, Hochzeit, Weihnachtsmarkt) ihre Einsätze, Einnahmen und Ausgaben erfasst. Daten liegen auf einem Server (Supabase, EU) und gehören zu einem Konto (Anmeldung mit Google oder E-Mail und Passwort); eingetragen wird lokal, auch offline, und automatisch abgeglichen (ADR 0011).
 
 ## Pflichtlektüre vor Änderungen
 
