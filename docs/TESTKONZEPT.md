@@ -26,7 +26,7 @@
 | **Prüft** | Einzelne Funktionen der Domäne isoliert | Zusammenspiel von Domäne, Datenbank und Oberflächen-Komponenten | Komplette Abläufe in der gebauten App im echten Browser |
 | **Umgebung** | Node | jsdom und `fake-indexeddb` | Produktions-Build in Chromium und WebKit |
 | **Werkzeug** | Vitest | Vitest, Testing Library, fake-indexeddb | Playwright |
-| **Ort im Repo** | `src/**/*.test.ts` (neben dem Code) | `src/**/*.int.test.ts(x)` | `e2e/*.spec.ts` |
+| **Ort im Repo** | `*/src/**/*.test.ts` (neben dem Code) | `*/src/**/*.int.test.ts(x)` | `apps/web/e2e/*.spec.ts` |
 | **Laufzeit (Ziel)** | < 5 s gesamt | < 30 s gesamt | < 3 min gesamt |
 | **Anzahl (Richtwert)** | viele (> 150) | mittel (30–60) | wenige (15–25) |
 | **Läuft** | bei jedem Speichern lokal und in der CI | lokal und in der CI | in der CI und lokal vor dem Push |
@@ -35,9 +35,9 @@
 
 ## 4. Unit-Tests
 
-**Gegenstand:** alles in `src/domain/`. Das Modul ist frei von React und Datenbank, deshalb lässt es sich ohne Umgebung testen.
+**Gegenstand:** alles im Paket `@zeltzeit/core` (`packages/core/`): Domäne, Use Cases und Zod-Schemas. Das Paket ist frei von React, Datenbank und Browser-APIs, deshalb lässt es sich ohne Umgebung testen. Use Cases werden mit den In-Memory-Adaptern getestet (ADR 0009).
 
-**Abdeckungsziel:** 100 % Zeilen und Zweige (NFA-WAR-03). Die CI bricht darunter ab.
+**Abdeckungsziel:** `packages/core/src/domain/` 100 % Zeilen und Zweige (NFA-WAR-03), übriges `@zeltzeit/core` ≥ 95 %. Die CI bricht darunter ab.
 
 ### 4.1 Module und Prüfpunkte
 
@@ -58,7 +58,7 @@
 
 ### 4.2 Abnahmefälle aus dem Konzept
 
-Die Testfälle T1–T7 aus Konzept, Anhang A, werden als eigene, gut lesbare Testdatei `src/domain/acceptance.test.ts` umgesetzt. Jede Änderung der Rechenregeln muss dort einen neuen Fall bekommen.
+Die Testfälle T1–T7 aus Konzept, Anhang A, werden als eigene, gut lesbare Testdatei `packages/core/src/domain/acceptance.test.ts` umgesetzt. Jede Änderung der Rechenregeln muss dort einen neuen Fall bekommen.
 
 ### 4.3 Eigenschaftsbasierte Tests
 
@@ -76,7 +76,7 @@ Für Rechenlogik, die mit beliebigen Beträgen funktionieren muss, prüft **fast
 
 **Gegenstand:** das Zusammenspiel mehrerer Teile, aber ohne kompletten Browser.
 
-**Abdeckungsziel:** `src/data/` ≥ 90 %, gesamt ≥ 80 % Zeilen.
+**Abdeckungsziel:** `apps/web/src/adapters/` ≥ 90 %, gesamt ≥ 80 % Zeilen.
 
 ### 5.1 Datenschicht (Dexie mit `fake-indexeddb`)
 
@@ -110,6 +110,27 @@ Getestet wird aus Sicht des Nutzers: Elemente werden über Rolle und Beschriftun
 | IT-UI-08 | Ungespeicherte Eingabe: beim Schließen wird nachgefragt | NFA-BED-04 |
 | IT-UI-09 | Fehlerseite bei unerwartetem Fehler bietet „Backup exportieren“ | NFA-ZUV-06 |
 | IT-UI-10 | Automatische Barrierefreiheitsprüfung (axe) für jede Bildschirm-Komponente | NFA-BAR-01 |
+
+### 5.3 Contract-Tests für Ports (ADR 0009)
+
+Für jeden Port (`FestRepository`, `ShiftRepository`, `EntryRepository`, `SettingsRepository`) gibt es in `packages/core/src/testing/` **einen** Test-Satz, der das erwartete Verhalten beschreibt. Er läuft gegen **jeden** Adapter:
+
+| Adapter | Läuft in |
+|---|---|
+| In-Memory | Unit-Stufe, Node |
+| Dexie (IndexedDB) | Integrationsstufe mit fake-indexeddb |
+| später: API/Sync | Integrationsstufe gegen Test-Server |
+
+| ID | Prüfung | Anforderung |
+|---|---|---|
+| IT-CON-01 | Anlegen, Lesen, Ändern; `updatedAt` und `rev` steigen bei jeder Änderung | NFA-ERW-03 |
+| IT-CON-02 | Löschen setzt `deletedAt`; gelöschte Datensätze erscheinen in normalen Abfragen nicht mehr, „Wiederherstellen“ macht sie wieder sichtbar | NFA-ERW-04, FA-BUC-08 |
+| IT-CON-03 | Abfragen liefern nur Datensätze des aktuellen `ownerId` | NFA-ERW-03 |
+| IT-CON-04 | Abo-Funktion meldet jede Änderung genau einmal | NFA-ERW-05 |
+| IT-CON-05 | IDs sind UUIDv7 und werden nie vom Speicher vergeben | NFA-ERW-02 |
+| IT-CON-06 | Abfragen nach Jahr und Fest nutzen Indizes (kein Laden aller Daten) | NFA-ERW-14 |
+
+Ein neuer Adapter gilt erst als fertig, wenn er alle Contract-Tests besteht.
 
 ---
 
@@ -185,7 +206,7 @@ Einiges lässt sich nur auf echten Geräten verlässlich prüfen. Diese Checklis
 ### 8.1 Fiktive Fixtures
 
 - **Builder** für lesbare Tests: `aFest().named('Volksfest Musterstadt').withDay('2026-09-11', 410).withNachzahlung(60).build()`.
-- **Backup-Fixtures** in `e2e/fixtures/` und `src/data/__fixtures__/`: eine Datei pro Schema-Version und je eine typische Saison.
+- **Backup-Fixtures** in `apps/web/e2e/fixtures/` und `apps/web/src/adapters/__fixtures__/`: eine Datei pro Schema-Version und je eine typische Saison.
 - Alle Namen und Beträge sind erfunden („Musterstadt“, „Beispielhausen“).
 
 ### 8.2 Generierte Daten
@@ -287,5 +308,6 @@ Eine Änderung ist fertig, wenn:
 | iOS Safari verhält sich bei IndexedDB oder Service Worker anders | E2E-Projekt `mobile-webkit`, manuelle Tests auf echtem iPhone |
 | Zeitzonen, Zeitumstellung, Schichten nach Mitternacht | Feste Zeitzone in allen Tests, eigene Unit-Tests für Zeitumstellung und Mitternacht, gesteuerte Uhr im E2E |
 | Datenverlust durch Schema-Änderungen | Migrationstest pro Version mit Beispiel-Datenbank (IT-DAT-07) |
+| Späterer Backend- oder Sync-Adapter verhält sich anders als der lokale | Gemeinsame Contract-Tests für alle Adapter (5.3) |
 | Echte Daten gelangen in Tests oder ins Repo | Nur fiktive Fixtures, `private/` in `.gitignore`, `test:private` nie in der CI |
 | Instabile E2E-Tests | Keine festen Wartezeiten, isolierte Browser-Kontexte, Flaky-Meldung bei Wiederholung |

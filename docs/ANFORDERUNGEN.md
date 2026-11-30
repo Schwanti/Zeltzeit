@@ -23,7 +23,7 @@
 
 | ID | Randbedingung |
 |---|---|
-| RB-01 | Einzelnutzer, keine Konten, kein eigener Server |
+| RB-01 | Version 1.x: Einzelnutzer, keine Konten, kein eigener Server. Die Architektur ist auf mehrere Nutzer, Sync und Backend vorbereitet (Abschnitt 3.10, ADR 0009). |
 | RB-02 | Alle Daten liegen ausschließlich lokal auf dem Gerät |
 | RB-03 | Echte Verdienstdaten gelangen nie ins Git-Repository (auch nicht verschleiert). Testdaten sind fiktiv. |
 | RB-04 | Laufende Kosten: 0 € (kostenloses statisches Hosting) |
@@ -217,8 +217,8 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 | ID | Anforderung | Prio | Abnahmekriterium |
 |---|---|:-:|---|
 | NFA-WAR-01 | TypeScript im Strict-Modus, kein `any` | M | Compiler- und Lint-Regel |
-| NFA-WAR-02 | Rechenlogik in `src/domain/` ohne Abhängigkeit zu UI oder Datenbank | M | Lint-Regel für Importgrenzen |
-| NFA-WAR-03 | Testabdeckung `src/domain/`: 100 % Zeilen und Zweige | M | CI bricht darunter ab |
+| NFA-WAR-02 | Rechenlogik in `packages/core/src/domain/` ohne Abhängigkeit zu UI, Datenbank oder Browser | M | Lint-Regel für Importgrenzen |
+| NFA-WAR-03 | Testabdeckung `packages/core/src/domain/`: 100 % Zeilen und Zweige | M | CI bricht darunter ab |
 | NFA-WAR-04 | Unit-, Integrations- und E2E-Tests nach [TESTKONZEPT.md](TESTKONZEPT.md); E2E in WebKit und Chromium | M | Alle Stufen laufen in der CI |
 | NFA-WAR-05 | CI bei jedem Push: Lint, Typecheck, Tests, Build | M | GitHub Actions |
 | NFA-WAR-06 | Änderungen über Branch und Pull Request, `main` ist immer releasefähig | M | Branch-Schutz |
@@ -233,13 +233,35 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 | NFA-BET-02 | HTTPS erzwungen (Voraussetzung für PWA) | M |
 | NFA-BET-03 | Neue Versionen dürfen bestehende lokale Daten nie unbrauchbar machen (siehe NFA-ZUV-04) | M |
 
+### 3.10 Erweiterbarkeit (ERW)
+
+Ziel: mehrere Nutzer, Sync zwischen Geräten und ein Backend lassen sich später ohne Neubau und ohne Datenverlust ergänzen (ADR 0009).
+
+| ID | Anforderung | Prio | Abnahmekriterium |
+|---|---|:-:|---|
+| NFA-ERW-01 | Schichtentrennung nach Ports und Adaptern: Oberfläche → Use Cases → Ports ← Adapter; die Oberfläche greift nie direkt auf die Datenbank zu | M | Lint-Regeln für Importgrenzen; Adapter nur im Composition Root verdrahtet |
+| NFA-ERW-02 | Alle IDs sind UUIDv7, auf dem Gerät erzeugt; keine fortlaufenden Datenbank-IDs | M | Contract-Test IT-CON-05 |
+| NFA-ERW-03 | Jeder Datensatz hat `ownerId`, `createdAt`, `updatedAt`, `deletedAt` und `rev` | M | Schema-Prüfung, Contract-Tests IT-CON-01/03 |
+| NFA-ERW-04 | Löschen ist Soft Delete (`deletedAt`); endgültiges Entfernen nur über eine eigene Bereinigung | M | Contract-Test IT-CON-02 |
+| NFA-ERW-05 | Repositories bieten eine Abo-Funktion für Änderungen, unabhängig von der Datenbank | M | Contract-Test IT-CON-04 |
+| NFA-ERW-06 | Jede fachliche Aktion ist ein Use Case in `@zeltzeit/core` (z. B. `addEntry`, `closeFest`) | M | Use-Case-Tests mit In-Memory-Adaptern |
+| NFA-ERW-07 | `@zeltzeit/core` ist ein eigenes Paket im Monorepo und läuft ohne Browser (auch in Node) | M | Unit-Tests laufen in Node ohne jsdom |
+| NFA-ERW-08 | Versionierte Zod-Schemas sind der einzige Datenvertrag für Datenbank, Backup und später API | M | Backup und Datenbank validieren gegen dieselben Schemas |
+| NFA-ERW-09 | Kategorien haben stabile technische Schlüssel; Anzeige-Texte kommen aus dem Sprachkatalog | M | Kein Anzeigetext in gespeicherten Daten |
+| NFA-ERW-10 | Alle Oberflächentexte stehen im Sprachkatalog (`de`); Zahlen, Beträge und Datum werden über `Intl` formatiert | M | Lint-Regel gegen Textliterale in JSX (Ausnahmen begründet) |
+| NFA-ERW-11 | Der aktuelle Nutzer kommt über den Port `CurrentUser`; heute ein lokaler Nutzer mit beim ersten Start erzeugter ID | M | Kein Code liest die Nutzer-ID an anderer Stelle |
+| NFA-ERW-12 | Umgebungsabhängige Werte (Basis-Pfad, später API-Adresse, Feature-Schalter) nur über Konfiguration | S | Keine fest eingebauten Adressen im Code |
+| NFA-ERW-13 | Fehler und Protokolle laufen über einen Port `Logger` | S | Heute nur lokal, austauschbar |
+| NFA-ERW-14 | Abfragen laufen über Indizes (`ownerId` + Jahr, `festId`), nie über das Laden aller Daten | S | Contract-Test IT-CON-06, Lasttest NFA-PER-03 |
+| NFA-ERW-15 | Währung ist eine Nutzer-Einstellung (heute fest EUR) | K | Formatierung nutzt die Einstellung |
+
 ---
 
 ## 4. Abgrenzung (bewusst nicht vorgesehen)
 
 - Erfassung von Umsatz, Provisionssatz und Bonabrechnung (vorbereitet im Datenmodell, nicht in der Oberfläche)
 - Vorausplanung von Festen und Schichten, Kalender
-- Mehrere Nutzer, Cloud-Synchronisation, Server
+- Mehrere Nutzer, Cloud-Synchronisation, Server: in 1.x nicht gebaut, aber vorbereitet (Abschnitt 3.10, ADR 0009)
 - Steuerberatung oder Steuerberechnung
 - Native Apps in App Store und Google Play
 
