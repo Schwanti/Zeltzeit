@@ -44,7 +44,7 @@
 | Modul | Prüfpunkte |
 |---|---|
 | **Geld** (`money`) | Rechnen nur in ganzen Cent; Formatierung `1.234,56 €`; negative Werte mit „−“; Grenzen 0 und 99.999,99 € |
-| **Betragseingabe** (`parseAmount`) | „590“, „590,5“, „590,50“, „0,01“ werden korrekt gelesen; abgelehnt werden „“, „,“, „1,234“, „-5“, „100000“ sowie Buchstaben; Punkt als Tausender- oder Dezimaltrenner wird eindeutig behandelt |
+| **Betragseingabe** (`parseAmount`) | „480“, „480,5“, „480,50“, „0,01“ werden korrekt gelesen; abgelehnt werden „“, „,“, „1,234“, „-5“, „100000“ sowie Buchstaben; Punkt als Tausender- oder Dezimaltrenner wird eindeutig behandelt |
 | **Rechenregeln** (`calc`) | Regeln 1–13 aus dem Konzept einzeln: Brutto, Abzüge, Netto, Arbeitstage, Ø Brutto/Tag, Ø Netto/Tag, Ø/Stunde nur bei vollständigen Zeiten, Status THEORETISCH zählt nicht, GESCHÄTZT wird gekennzeichnet, Steuer als Info-Posten ändert keine Summe, Jahressumme = Σ Netto |
 | **Sammelbuchung** (`distribute`) | Gleichmäßige Verteilung, Rest-Cent auf die erste Schicht; manuelle Anteile müssen exakt den Gesamtbetrag ergeben, sonst Fehler |
 | **Stunden** (`shiftHours`) | 18:00–01:30 ergibt 7,5 h; Schicht über die Zeitumstellung (z. B. 24./25.10.2026) ergibt die tatsächlich gearbeiteten Stunden; fehlende Zeiten ergeben „unbekannt“ |
@@ -205,7 +205,7 @@ Einiges lässt sich nur auf echten Geräten verlässlich prüfen. Diese Checklis
 
 ### 8.1 Fiktive Fixtures
 
-- **Builder** für lesbare Tests: `aFest().named('Volksfest Musterstadt').withDay('2026-09-11', 410).withNachzahlung(60).build()`.
+- **Builder** für lesbare Tests: `aFest().named('Volksfest Musterstadt').withDay('2026-09-11', 350).withNachzahlung(60).build()`.
 - **Backup-Fixtures** in `apps/web/e2e/fixtures/` und `apps/web/src/adapters/__fixtures__/`: eine Datei pro Schema-Version und je eine typische Saison.
 - Alle Namen und Beträge sind erfunden („Musterstadt“, „Beispielhausen“).
 

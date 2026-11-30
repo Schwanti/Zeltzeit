@@ -25,7 +25,7 @@ const anyAmount = fc.integer({ min: -1_000_000_000, max: 1_000_000_000 }).map(ce
 describe('cent', () => {
   it('[NFA-ZUV-01] akzeptiert sichere Ganzzahlen', () => {
     expect(cent(0)).toBe(0);
-    expect(cent(59_050)).toBe(59_050);
+    expect(cent(48_050)).toBe(48_050);
     expect(cent(-200)).toBe(-200);
   });
 
@@ -85,8 +85,8 @@ describe('Rechnen', () => {
   });
 
   describe('prorateHourly', () => {
-    it('[FA-BUC-10] 4,75 h × 15 € ergibt 71,25 €', () => {
-      expect(prorateHourly(cent(1500), 285)).toBe(7125);
+    it('[FA-BUC-10] 4,5 h × 16 € ergibt 72,00 €', () => {
+      expect(prorateHourly(cent(1600), 270)).toBe(7200);
     });
 
     it('[FA-ABR-05] rundet kaufmännisch auf ganze Cent', () => {
@@ -138,11 +138,11 @@ describe('parseAmount', () => {
   const err = (error: string) => ({ ok: false, error });
 
   it.each([
-    ['590', 59_000],
-    ['590,5', 59_050],
-    ['590,50', 59_050],
+    ['480', 48_000],
+    ['480,5', 48_050],
+    ['480,50', 48_050],
     ['0,01', 1],
-    ['590,', 59_000],
+    ['480,', 48_000],
     [',5', 50],
     ['1.234', 123_400],
     ['1.234,56', 123_456],
@@ -151,10 +151,10 @@ describe('parseAmount', () => {
     ['007', 700],
     ['12.5', 1250],
     ['12.50', 1250],
-    [' 590 ', 59_000],
-    ['590 €', 59_000],
-    [`590${NBSP}€`, 59_000],
-    ['€590', 59_000],
+    [' 480 ', 48_000],
+    ['480 €', 48_000],
+    [`480${NBSP}€`, 48_000],
+    ['€480', 48_000],
   ])('[FA-BUC-09] liest „%s“ als %i Cent', (input, expected) => {
     expect(parseAmount(input)).toEqual(ok(expected));
   });

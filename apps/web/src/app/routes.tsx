@@ -4,6 +4,7 @@
  */
 import { Navigate, type RouteObject } from 'react-router';
 import { AuswertungPage } from '../features/auswertung/AuswertungPage.tsx';
+import { EntryPage } from '../features/eintragen/EntryPage.tsx';
 import { EinstellungenPage } from '../features/einstellungen/EinstellungenPage.tsx';
 import { EditFestPage, NewFestPage } from '../features/feste/FestFormPage.tsx';
 import { FestePage } from '../features/feste/FestePage.tsx';
@@ -23,6 +24,16 @@ export const routes: RouteObject[] = [
       { index: true, element: <HeutePage />, handle: { titleKey: 'today.title' } },
       { path: 'feste', element: <FestePage />, handle: { titleKey: 'fests.title' } },
       { path: 'feste/neu', element: <NewFestPage />, handle: { titleKey: 'festForm.newTitle' } },
+      {
+        path: 'feste/:festId/eintragen',
+        element: <EntryPage level="day" />,
+        handle: { titleKey: 'entry.dayTitle' },
+      },
+      {
+        path: 'feste/:festId/posten',
+        element: <EntryPage level="fest" />,
+        handle: { titleKey: 'entry.festTitle' },
+      },
       {
         path: 'feste/:festId/bearbeiten',
         element: <EditFestPage />,

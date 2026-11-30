@@ -70,7 +70,7 @@ export function divideCents(amount: Cent, divisor: number): Cent {
 /**
  * Anteiliger Betrag für eine Dauer: Satz pro Stunde × Minuten / 60,
  * kaufmännisch auf ganze Cent gerundet (Konzept, Abschnitt 5; Soll bei Stundenlohn).
- * Beispiel: 15,00 €/h für 285 Minuten (4,75 h) ergibt 71,25 €.
+ * Beispiel: 16,00 €/h für 270 Minuten (4,5 h) ergibt 72,00 €.
  */
 export function prorateHourly(ratePerHour: Cent, minutes: number): Cent {
   if (!Number.isSafeInteger(minutes) || minutes < 0) {

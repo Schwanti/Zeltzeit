@@ -50,12 +50,12 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M1-03 | Bildschirm „Heute“ inklusive leerem Zustand und mehreren laufenden Festen | FA-FEST-09, FA-APP-05 |
 | M1-04 | Eingabefenster „Schicht eintragen“: Zahlentastatur, Datum, Kategorie, geschätzt, Notiz | FA-BUC-01, FA-BUC-02, FA-BUC-05, FA-BUC-06, FA-BUC-09, FA-SCH-03, FA-SCH-05, NFA-BED-01–04 |
 | M1-05 | Fest-Posten: Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer (Info) | FA-BUC-03, FA-ABR-01, FA-ABR-02 |
-| M1-06 | Sammelbuchung über mehrere Tage | FA-BUC-04 |
+| M1-06 | Sammelbuchung über mehrere Tage (gleichmäßig: vorgezogen in „Eintragen“; manuelle Verteilung mit den Schicht-Details) | FA-BUC-04 |
 | M1-07 | Schicht: Uhrzeiten, Rolle, Status ausgefallen; bearbeiten und löschen | FA-SCH-04, FA-SCH-06, FA-SCH-07, FA-SCH-08 |
 | M1-08 | Buchung bearbeiten, löschen mit „Rückgängig“; Fest löschen mit Bestätigung | FA-BUC-07, FA-BUC-08, FA-FEST-03 |
 | M1-09 | Fest beenden, Nachzahlung offen, abschließen, wieder öffnen | FA-FEST-05, FA-FEST-08, FA-ABR-04 |
 
-**Pull Requests:** Datenbank (M1-01) · Fest anlegen und Heute (M1-02, M1-03) · Eintragen (M1-04, M1-05) · Sammelbuchung und Schicht-Details (M1-06, M1-07) · Bearbeiten, Löschen, Fest-Status (M1-08, M1-09)
+**Pull Requests:** Datenbank (M1-01) · Fest anlegen und Heute (M1-02, M1-03) · Eintragen (M1-04, M1-05, M1-06 gleichmäßig) · Schicht-Details und manuelle Verteilung (M1-06 manuell, M1-07) · Bearbeiten, Löschen, Fest-Status (M1-08, M1-09)
 
 ## M2 – Auswerten
 

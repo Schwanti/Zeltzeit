@@ -80,6 +80,17 @@ export interface AddDayEntryInput {
   readonly note?: string | null;
 }
 
+export interface AddMultiDayEntryInput {
+  readonly festId: Id;
+  /** Mindestens zwei verschiedene Tage, z. B. „Sa+So zusammen“ (FA-BUC-04). */
+  readonly dates: readonly IsoDate[];
+  /** Standard: aus dem Vergütungsmodell des Festes. */
+  readonly category?: Category;
+  readonly amount: Cent;
+  readonly certainty?: Certainty;
+  readonly note?: string | null;
+}
+
 export interface AddFestEntryInput {
   readonly festId: Id;
   readonly category: Category;
@@ -173,6 +184,27 @@ export function createUseCases(deps: Dependencies) {
     return fest;
   };
 
+  /** Schicht für ein Datum, bei Bedarf neu angelegt (FA-SCH-01, FA-SCH-02). */
+  const ensureShift = async (festId: Id, date: IsoDate): Promise<Shift> => {
+    const existing = await shifts.findByDate(owner(), festId, date);
+    if (existing) return existing;
+    const shift = validate(shiftSchema, {
+      ...newRecord(),
+      festId,
+      date,
+      start: null,
+      end: null,
+      role: null,
+      roleNote: null,
+      status: 'worked' as const,
+      note: null,
+      revenue: null,
+      commissionRateBp: null,
+    });
+    await shifts.create(shift);
+    return shift;
+  };
+
   const loadDetails = async (fest: Fest): Promise<FestDetails> => {
     const [festShifts, festEntries] = await Promise.all([
       shifts.listByFest(owner(), fest.id),
@@ -209,6 +241,11 @@ export function createUseCases(deps: Dependencies) {
       return fest;
     },
 
+    /** Aktueller Arbeitstag: vor 06:00 Uhr noch der Vortag (FA-SCH-05). */
+    currentWorkday(): IsoDate {
+      return workdayOf(clock.now());
+    },
+
     /** Fest bearbeiten; nicht übergebene Felder bleiben unverändert (FA-FEST-02). */
     async updateFest(festId: Id, changes: UpdateFestInput): Promise<Fest> {
       const fest = await requireFest(festId);
@@ -237,23 +274,7 @@ export function createUseCases(deps: Dependencies) {
       const date = input.date ?? workdayOf(clock.now());
 
       return transaction.run(async () => {
-        let shift = await shifts.findByDate(owner(), fest.id, date);
-        if (!shift) {
-          shift = validate(shiftSchema, {
-            ...newRecord(),
-            festId: fest.id,
-            date,
-            start: null,
-            end: null,
-            role: null,
-            roleNote: null,
-            status: 'worked' as const,
-            note: null,
-            revenue: null,
-            commissionRateBp: null,
-          });
-          await shifts.create(shift);
-        }
+        const shift = await ensureShift(fest.id, date);
         const entry = validate(entrySchema, {
           ...newRecord(),
           festId: fest.id,
@@ -266,6 +287,39 @@ export function createUseCases(deps: Dependencies) {
         });
         await entries.create(entry);
         return { shift, entry };
+      });
+    },
+
+    /**
+     * Sammelbuchung: ein Betrag für mehrere Tage, gleichmäßig verteilt (FA-BUC-04, Regel 8).
+     * Fehlende Schichten werden angelegt; alles wird atomar gespeichert.
+     */
+    async addMultiDayEntry(
+      input: AddMultiDayEntryInput,
+    ): Promise<{ shifts: Shift[]; entry: Entry }> {
+      const fest = await requireFest(input.festId);
+      const dates = [...new Set(input.dates)].sort();
+      if (dates.length < 2) {
+        throw new ValidationError([
+          { path: 'dates', message: 'Eine Sammelbuchung braucht mindestens zwei Tage' },
+        ]);
+      }
+
+      return transaction.run(async () => {
+        const dayShifts: Shift[] = [];
+        for (const date of dates) dayShifts.push(await ensureShift(fest.id, date));
+        const entry = validate(entrySchema, {
+          ...newRecord(),
+          festId: fest.id,
+          shiftIds: dayShifts.map((shift) => shift.id),
+          category: input.category ?? defaultDailyCategory(fest.payModel),
+          amount: input.amount,
+          certainty: input.certainty ?? 'confirmed',
+          distribution: { kind: 'even' as const },
+          note: optional(input.note),
+        });
+        await entries.create(entry);
+        return { shifts: dayShifts, entry };
       });
     },
 

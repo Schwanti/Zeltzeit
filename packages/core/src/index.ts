@@ -22,8 +22,10 @@ export {
 } from './domain/money.ts';
 
 export {
+  MAX_RANGE_DAYS,
   WORKDAY_START_HOUR,
   addDays,
+  datesBetween,
   isIsoDate,
   isLocalTime,
   isTimestamp,
@@ -126,6 +128,7 @@ export {
   createUseCases,
   type AddDayEntryInput,
   type AddFestEntryInput,
+  type AddMultiDayEntryInput,
   type CreateFestInput,
   type Dependencies,
   type FestDetails,

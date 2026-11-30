@@ -31,9 +31,9 @@ const LATER = '2026-09-20T10:00:00.000Z' as Timestamp;
 /** Beispieldaten: ein Fest mit zwei Tagen, einer Sammelbuchung und einem Fest-Posten. */
 function sample() {
   const { fest, shifts, entries } = aFest()
-    .day('2026-09-11', 410)
-    .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 605.01)
-    .festEntry('back_payment', 121)
+    .day('2026-09-11', 350)
+    .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 640.01)
+    .festEntry('back_payment', 95)
     .build();
   return { fest, shifts, entries, shift: shifts[0] as Shift, entry: entries[0] as Entry };
 }

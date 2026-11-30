@@ -20,7 +20,7 @@ describe('Fest-Liste', () => {
     await app.useCases.addDayEntry({
       festId: fest.id,
       date: isoDate('2025-07-18'),
-      amount: euro(420),
+      amount: euro(370),
     });
     await app.useCases.changeFestStatus(fest.id, { type: 'end', expectsBackPayment: false });
 
@@ -28,7 +28,7 @@ describe('Fest-Liste', () => {
 
     const row = await screen.findByRole('link', { name: /Kellerfest Beispielhausen/ });
     expect(within(row).getByText('2025 · Abgeschlossen')).toBeInTheDocument();
-    expect(row).toHaveTextContent(/420,00/);
+    expect(row).toHaveTextContent(/370,00/);
     expect(row).toHaveAttribute('href', `/feste/${fest.id}/bearbeiten`);
   });
 });

@@ -72,13 +72,13 @@ describe('Dexie-Datenbank', () => {
       name: 'Volksfest Musterstadt',
       kind: 'folk_festival',
     });
-    await useCases.addDayEntry({ festId: fest.id, date: isoDate('2026-09-11'), amount: euro(410) });
+    await useCases.addDayEntry({ festId: fest.id, date: isoDate('2026-09-11'), amount: euro(350) });
     await expect(
       useCases.addDayEntry({ festId: fest.id, date: isoDate('2026-09-12'), amount: euro(0) }),
     ).rejects.toThrow();
 
     expect(await db.shifts.count()).toBe(1);
-    expect((await useCases.getFestDetails(fest.id)).figures.gross).toBe(euro(410));
+    expect((await useCases.getFestDetails(fest.id)).figures.gross).toBe(euro(350));
   });
 
   it('Daten überstehen das Schließen und erneute Öffnen', async () => {

@@ -5,7 +5,7 @@ import { SCHEMA_VERSION, entrySchema, festSchema, shiftSchema } from './schemas.
 
 const sample = aFest({ payModel: 'hourly', hourlyRate: cent(1500), location: 'Musterstadt' })
   .day('2026-09-11', 300, { start: '18:00', end: '01:30' })
-  .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 605, { shares: [300, 305] })
+  .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 640, { shares: [300, 340] })
   .multiEntry(['2026-09-14', '2026-09-15'], 'commission', 400)
   .festEntry('back_payment', 50)
   .build();
@@ -123,7 +123,7 @@ describe('[NFA-ERW-08] Schemas', () => {
     });
 
     it('[FA-BUC-04] manuelle Anteile müssen den Betrag exakt ergeben', () => {
-      expect(issues(entrySchema.safeParse({ ...manualEntry, amount: 60_600 }))).toEqual([
+      expect(issues(entrySchema.safeParse({ ...manualEntry, amount: 64_100 }))).toEqual([
         'distribution',
       ]);
     });

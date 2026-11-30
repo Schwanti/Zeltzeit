@@ -38,7 +38,7 @@
 
 | ID | Anforderung | Prio | Abnahmekriterium |
 |---|---|:-:|---|
-| FA-FEST-01 | Fest anlegen mit Name und Art (Pflicht), Ort, Veranstalter, Vergütungsmodell, Stundensatz und Notiz (optional) | M | Fest mit nur Name und Art speicherbar; Standard-Vergütungsmodell ist Provision |
+| FA-FEST-01 | Fest anlegen mit Name und Art (Pflicht), Ort, Veranstalter, Vergütungsmodell und Notiz (optional). Kein Stundensatz: Lohn wird immer als Tages- oder Mehrtagesbetrag eingetragen. | M | Fest mit nur Name und Art speicherbar; Standard-Vergütung ist „Endbetrag (Provision und Trinkgeld)“ |
 | FA-FEST-02 | Fest bearbeiten | M | Alle Felder änderbar; Kennzahlen aktualisieren sich sofort |
 | FA-FEST-03 | Fest löschen inklusive aller Schichten und Buchungen | M | Bestätigungsdialog nennt Anzahl der betroffenen Tage und Buchungen |
 | FA-FEST-04 | Status-Lebenszyklus LÄUFT → (NACHZAHLUNG_OFFEN) → ABGESCHLOSSEN | M | Übergänge wie im Konzept, Abschnitt 4 |
@@ -68,7 +68,7 @@
 
 | ID | Anforderung | Prio | Abnahmekriterium |
 |---|---|:-:|---|
-| FA-BUC-01 | Schnelleingabe: ein Betrag pro Tag, Kategorie automatisch aus dem Vergütungsmodell | M | Vom Start bis Speichern ≤ 3 Taps plus Zifferneingabe |
+| FA-BUC-01 | Schnelleingabe: ein Betrag pro Tag, Kategorie automatisch aus dem Vergütungsmodell; Standard ist der Tagesverdienst (Endbetrag aus Provision und Trinkgeld) | M | Vom Start bis Speichern ≤ 3 Taps plus Zifferneingabe |
 | FA-BUC-02 | Zusätzliche Posten zu einer Schicht mit wählbarer Kategorie (Trinkgeld erhalten/abgegeben, Besteckgeld, Strafe …) | M | Kategorien gemäß Konzept, Abschnitt 4 |
 | FA-BUC-03 | Buchungen auf Fest-Ebene (Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer …) | M | Erscheinen getrennt von den Tagen |
 | FA-BUC-04 | Sammelbuchung über mehrere Schichten mit gleichmäßiger oder manueller Verteilung | M | Verteilung sichtbar; manuelle Anteile müssen den Gesamtbetrag exakt ergeben |
@@ -77,7 +77,7 @@
 | FA-BUC-07 | Buchung bearbeiten | M | Alle Felder änderbar |
 | FA-BUC-08 | Buchung löschen mit „Rückgängig“ (ohne Bestätigungsdialog) | M | Rückgängig 5 s lang möglich |
 | FA-BUC-09 | Betragseingabe: Dezimalkomma, max. 2 Nachkommastellen, nur positive Werte, max. 99.999,99 € | M | Ungültige Eingaben nicht speicherbar, mit verständlicher Meldung |
-| FA-BUC-10 | Bei Stundenlohn: Vorschlag Betrag = Stunden × Stundensatz, überschreibbar | S | 4,75 h × 15 € schlägt 71,25 € vor |
+| FA-BUC-10 | *zurückgestellt:* Vorschlag Betrag = Stunden × Stundensatz. Lohn wird als Tages- oder Mehrtagesbetrag eingetragen, ein Stundensatz wird nicht erfasst. | K | – |
 | FA-BUC-11 | Plausibilitätshinweis (nicht blockierend) bei ungewöhnlichen Beträgen, z. B. > 3× bisheriger Tagesschnitt oder gleicher Betrag zweimal am selben Tag | S | Hinweis vor dem Speichern, „Trotzdem speichern“ möglich |
 | FA-BUC-12 | Eigene Kategorien anlegen | K | Eigene Kategorie in Auswertungen getrennt ausgewiesen |
 
@@ -91,7 +91,7 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 | FA-ABR-02 | Einbehaltene Steuer optional als Info-Posten auf Fest-Ebene erfassen | S | Wird angezeigt, ändert aber weder Brutto noch Netto (Testfall T7) |
 | ~~FA-ABR-03~~ | *gestrichen:* Den Einbehalt bekommt die Bedienung nicht mit, er wird nicht erfasst. | – | – |
 | FA-ABR-04 | Übersicht aller Feste mit Status NACHZAHLUNG_OFFEN | M | Filter in der Fest-Liste, Anzahl auf „Heute“ |
-| FA-ABR-05 | Soll/Ist-Vergleich bei Stundenlohn | S | Soll, Ist und Differenz im Fest-Detail |
+| FA-ABR-05 | *zurückgestellt:* Soll/Ist-Vergleich bei Stundenlohn. Die Rechenregel liegt getestet im Core, wird aber nicht angezeigt, solange kein Stundensatz erfasst wird. | K | – |
 
 ### 2.5 Auswertung (AUS)
 
@@ -200,7 +200,7 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 |---|---|:-:|---|
 | NFA-BAR-01 | Kontraste nach WCAG 2.2 AA in Hell und Dunkel | M | Automatisierte Prüfung (axe) |
 | NFA-BAR-02 | Touch-Ziele ≥ 44 × 44 px | M | — |
-| NFA-BAR-03 | Bedienbar mit VoiceOver/TalkBack; Beträge werden korrekt vorgelesen („590 Euro“) | S | Manueller Test |
+| NFA-BAR-03 | Bedienbar mit VoiceOver/TalkBack; Beträge werden korrekt vorgelesen („480 Euro“) | S | Manueller Test |
 | NFA-BAR-04 | Layout bricht bei 200 % Systemschriftgröße nicht | M | — |
 
 ### 3.7 Kompatibilität (KOM)

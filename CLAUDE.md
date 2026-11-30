@@ -12,7 +12,7 @@ Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Vol
 
 ## Harte Regeln
 
-1. **Keine echten Verdienstdaten im Repository**, auch nicht verschleiert, auch nicht in Commits, Issues oder PRs. Testdaten sind erfunden („Musterstadt“, „Beispielhausen“). Echte Daten nur in `private/` (ignoriert). Siehe ADR 0007.
+1. **Keine echten Verdienstdaten im Repository**, auch nicht verschleiert, auch nicht in Commits, Issues oder PRs. Testdaten sind erfunden („Musterstadt“, „Beispielhausen“), auch einzelne Beträge und Rechenbeispiele: nie Werte aus den Notizen des Nutzers übernehmen. Echte Daten nur in `private/` (ignoriert). Siehe ADR 0007.
 2. **Geld nur als ganze Cent** (Typ `Cent`), nie als Gleitkomma-Euro. Siehe ADR 0002.
 3. **Rechenregeln nur in `packages/core/src/domain/`** und nur so, wie in KONZEPT.md Abschnitt 5 beschrieben. Neue oder geänderte Regel = erst Konzept anpassen, dann Test, dann Code.
 4. **Ports und Adapter (ADR 0009):** `@zeltzeit/core` (Domäne, Use Cases, Ports) ist frei von React, Dexie und Browser-APIs. Die Oberfläche ruft nur Use Cases auf, nie direkt die Datenbank.

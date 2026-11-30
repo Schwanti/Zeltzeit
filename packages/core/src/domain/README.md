@@ -27,8 +27,8 @@ Gespeicherte Werte (Status, Kategorien, Arten) sind **stabile Schlüssel** in `s
 |---|---|---|
 | Art des Festes | `kind` | `folk_festival` (Volksfest/Bierzelt), `cellar_festival` (Kellerfest), `wedding` (Hochzeit), `corporate_event` (Firmenfeier), `christmas_market` (Weihnachtsmarkt), `bar_service` (Ausschank), `other` (Sonstiges) |
 | Status | `status` | `running` (läuft), `awaiting_back_payment` (Nachzahlung offen), `closed` (abgeschlossen) |
-| Vergütungsmodell | `payModel` | `commission` (Provision), `hourly` (Stundenlohn), `flat` (Pauschale), `mixed` (gemischt) |
-| Stundensatz | `hourlyRate` | in `Cent` |
+| Vergütungsmodell | `payModel` | `commission` (Endbetrag aus Provision und Trinkgeld, Standard), `hourly` (Anzeige „Lohn“; Tageslohn wird eingetragen), `flat` (Pauschale), `mixed` (Anzeige „Provision und Lohn“) |
+| Stundensatz | `hourlyRate` | in `Cent`; wird derzeit nicht erfasst (FA-BUC-10 zurückgestellt) |
 | Ort, Veranstalter, Notiz | `location`, `organizer`, `note` | |
 
 ## Schicht
@@ -53,7 +53,8 @@ Gespeicherte Werte (Status, Kategorien, Arten) sind **stabile Schlüssel** in `s
 
 | Kategorie | Schlüssel | Richtung |
 |---|---|---|
-| Provision | `commission` | income |
+| Tagesverdienst (Endbetrag aus Provision und Trinkgeld) | `daily_earnings` | income |
+| Provision (getrennt erfasst) | `commission` | income |
 | Lohn | `wage` | income |
 | Trinkgeld erhalten | `tip_received` | income |
 | Nachzahlung | `back_payment` | income |

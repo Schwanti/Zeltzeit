@@ -9,8 +9,8 @@ describe('Anzeige-Formate', () => {
   });
 
   it('[NFA-DES-08] kennzeichnet Schätzungen mit ≈', () => {
-    expect(formatMoney(cent(59_000)).replace(/\s/g, ' ')).toBe('590,00 €');
-    expect(formatMoney(cent(38_000), true).replace(/\s/g, ' ')).toBe('≈ 380,00 €');
+    expect(formatMoney(cent(48_000)).replace(/\s/g, ' ')).toBe('480,00 €');
+    expect(formatMoney(cent(36_000), true).replace(/\s/g, ' ')).toBe('≈ 360,00 €');
   });
 
   it('[NFA-BED-05] erklärt Eingabefehler bei Beträgen', () => {
