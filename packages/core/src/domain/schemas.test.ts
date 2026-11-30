@@ -4,8 +4,8 @@ import { cent } from './money.ts';
 import { SCHEMA_VERSION, entrySchema, festSchema, shiftSchema } from './schemas.ts';
 
 const sample = aFest({ payModel: 'hourly', hourlyRate: cent(1500), location: 'Musterstadt' })
-  .day('2026-09-11', 300, { start: '18:00', end: '01:30' })
-  .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 640, { shares: [300, 340] })
+  .day('2026-09-11', 303, { start: '18:00', end: '01:30' })
+  .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 640, { shares: [303, 337] })
   .multiEntry(['2026-09-14', '2026-09-15'], 'commission', 400)
   .festEntry('back_payment', 50)
   .build();

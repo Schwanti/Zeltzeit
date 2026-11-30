@@ -253,10 +253,10 @@ Im Repository stehen ausschließlich **erfundene Beispielfälle**. Sie decken di
 
 | # | Fall (fiktiv) | Erwartetes Netto | Geprüfte Regel |
 |---|---|---:|---|
-| T1 | Fr 300 €, Sa 400 €, So 200,50 € (geschätzt), Nachzahlung 150,25 € | 1.050,75 € | Nachzahlung zählt zum Fest; geschätzt zählt mit Markierung |
-| T2 | wie T1, zusätzlich Unterkunft −100 €, Trinkgeld Küche −20 € | 930,75 € | Ausgaben auf Fest-Ebene mindern Netto, Jahressumme nutzt Netto |
+| T1 | Fr 303 €, Sa 400 €, So 200,50 € (geschätzt), Nachzahlung 150,25 € | 1.053,75 € | Nachzahlung zählt zum Fest; geschätzt zählt mit Markierung |
+| T2 | wie T1, zusätzlich Unterkunft −100 €, Trinkgeld Küche −22 € | 931,75 € | Ausgaben auf Fest-Ebene mindern Netto, Jahressumme nutzt Netto |
 | T3 | Sammelbuchung Sa+So 500,01 € | Sa 250,01 € / So 250,00 € | Gleichmäßige Verteilung, Rest-Cent auf erste Schicht |
-| T4 | 3 Schichten à 4,5 h bei 16 €/h, ausgezahlt 220 € | 220,00 €, Soll 216,00 €, Differenz +4,00 € | Soll/Ist, Rundung auf Cent |
-| T5 | Fr 250 € THEORETISCH, Sa 300 € | 300,00 €, 1 Arbeitstag | Theoretisch zählt nicht |
+| T4 | 3 Schichten à 4,5 h bei 17 €/h, ausgezahlt 236 € | 236,00 €, Soll 229,50 €, Differenz +6,50 € | Soll/Ist, Rundung auf Cent |
+| T5 | Fr 250 € THEORETISCH, Sa 303 € | 303,00 €, 1 Arbeitstag | Theoretisch zählt nicht |
 | T6 | Fest A 1.000 € + Fest B 2.000,01 € netto | 3.000,01 € | Jahressumme = Σ Netto der Feste, keine Rundung zwischendurch |
-| T7 | Tage 900 €, Nachzahlung 50 €, einbehaltene Steuer 150 € (Info) | 950,00 € (Brutto 950 €) | Steuer-Info ändert keine Summe |
+| T7 | Tage 909 €, Nachzahlung 50 €, einbehaltene Steuer 155 € (Info) | 959,00 € (Brutto 959 €) | Steuer-Info ändert keine Summe |

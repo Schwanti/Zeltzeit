@@ -103,7 +103,7 @@ Wie ein Tag, aber `dates` statt `date`: mindestens zwei verschiedene Tage.
       ],
       "posts": [
         { "category": "back_payment", "amount": 66 },
-        { "category": "accommodation", "amount": 150, "note": "Zimmer" },
+        { "category": "accommodation", "amount": 155, "note": "Zimmer" },
         { "category": "tax_withheld", "amount": 99 }
       ]
     },
@@ -112,8 +112,8 @@ Wie ein Tag, aber `dates` statt `date`: mindestens zwei verschiedene Tage.
       "kind": "wedding",
       "payModel": "hourly",
       "days": [
-        { "date": "2026-08-01", "amount": 200, "note": "8 h à 25 €" },
-        { "date": "2026-08-01", "amount": 30, "category": "tip_received" }
+        { "date": "2026-08-01", "amount": 204, "note": "8 h à 25,50 €" },
+        { "date": "2026-08-01", "amount": 33, "category": "tip_received" }
       ]
     }
   ]

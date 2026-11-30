@@ -85,8 +85,8 @@ describe('Rechnen', () => {
   });
 
   describe('prorateHourly', () => {
-    it('[FA-BUC-10] 4,5 h × 16 € ergibt 72,00 €', () => {
-      expect(prorateHourly(cent(1600), 270)).toBe(7200);
+    it('[FA-BUC-10] 4,5 h × 17 € ergibt 76,50 €', () => {
+      expect(prorateHourly(cent(1700), 270)).toBe(7650);
     });
 
     it('[FA-ABR-05] rundet kaufmännisch auf ganze Cent', () => {

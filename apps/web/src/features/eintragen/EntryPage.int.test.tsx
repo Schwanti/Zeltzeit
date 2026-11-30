@@ -127,7 +127,7 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
 
     await user.click(await screen.findByRole('radio', { name: 'Trinkgeld abgegeben' }));
     await user.click(screen.getByRole('switch', { name: 'Betrag ist geschätzt' }));
-    await tap(user, '20');
+    await tap(user, '22');
     await user.click(screen.getByText('Notiz hinzufügen'));
     await user.type(screen.getByLabelText(/Notiz/), 'Küche');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
