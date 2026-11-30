@@ -1,0 +1,306 @@
+/**
+ * Use Cases: jede fachliche Aktion der App (ADR 0009, NFA-ERW-06).
+ *
+ * Die Oberfläche ruft ausschließlich diese Funktionen auf. Sie prüfen Eingaben,
+ * setzen die Basisfelder (IDs, Besitzer, Zeitstempel, Revision), validieren gegen die
+ * Schemas und speichern atomar über die Ports.
+ */
+import type { z } from 'zod';
+import {
+  calculateFest,
+  dailyFigures,
+  festYear,
+  summarizeYears,
+  type DayFigures,
+  type FestFigures,
+  type PeriodSummary,
+  type YearSummary,
+} from '../domain/calc.ts';
+import { transitionFestStatus, type FestStatusEvent } from '../domain/festStatus.ts';
+import {
+  defaultDailyCategory,
+  type BaseRecord,
+  type Category,
+  type Certainty,
+  type Entry,
+  type Fest,
+  type FestKind,
+  type Id,
+  type PayModel,
+  type Shift,
+} from '../domain/model.ts';
+import type { Cent } from '../domain/money.ts';
+import { entrySchema, festSchema, shiftSchema } from '../domain/schemas.ts';
+import { toTimestamp, workdayOf, type IsoDate } from '../domain/time.ts';
+import type {
+  Clock,
+  CurrentUser,
+  EntryRepository,
+  FestRepository,
+  IdGenerator,
+  Logger,
+  ShiftRepository,
+  TransactionRunner,
+} from '../ports/index.ts';
+import { NotFoundError, ValidationError } from './errors.ts';
+
+export interface Dependencies {
+  readonly fests: FestRepository;
+  readonly shifts: ShiftRepository;
+  readonly entries: EntryRepository;
+  readonly transaction: TransactionRunner;
+  readonly clock: Clock;
+  readonly ids: IdGenerator;
+  readonly currentUser: CurrentUser;
+  readonly logger: Logger;
+}
+
+// ---------------------------------------------------------------------------
+// Eingaben
+// ---------------------------------------------------------------------------
+
+export interface CreateFestInput {
+  readonly name: string;
+  readonly kind: FestKind;
+  readonly payModel?: PayModel;
+  readonly hourlyRate?: Cent | null;
+  readonly location?: string | null;
+  readonly organizer?: string | null;
+  readonly note?: string | null;
+}
+
+export interface AddDayEntryInput {
+  readonly festId: Id;
+  /** Standard: aktueller Arbeitstag (endet um 06:00, FA-SCH-05). */
+  readonly date?: IsoDate;
+  /** Standard: aus dem Vergütungsmodell des Festes (FA-BUC-01). */
+  readonly category?: Category;
+  readonly amount: Cent;
+  readonly certainty?: Certainty;
+  readonly note?: string | null;
+}
+
+export interface AddFestEntryInput {
+  readonly festId: Id;
+  readonly category: Category;
+  readonly amount: Cent;
+  readonly certainty?: Certainty;
+  readonly note?: string | null;
+}
+
+export interface FestDetails {
+  readonly fest: Fest;
+  readonly year: number;
+  readonly figures: FestFigures;
+  readonly days: DayFigures[];
+  /** Buchungen auf Fest-Ebene (Nachzahlung, Unterkunft, Steuer …). */
+  readonly festEntries: Entry[];
+}
+
+export interface FestListItem {
+  readonly fest: Fest;
+  readonly year: number;
+  readonly figures: FestFigures;
+}
+
+export interface Overview {
+  readonly fests: FestListItem[];
+  readonly years: YearSummary[];
+  readonly total: PeriodSummary;
+}
+
+// ---------------------------------------------------------------------------
+// Hilfen
+// ---------------------------------------------------------------------------
+
+/** Leere Texte werden zu `null`, damit Formulare keine Sonderfälle brauchen. */
+const optional = (value: string | null | undefined): string | null => {
+  const trimmed = value?.trim() ?? '';
+  return trimmed === '' ? null : trimmed;
+};
+
+function validate<T>(schema: z.ZodType<T>, value: T): T {
+  const result = schema.safeParse(value);
+  if (!result.success) {
+    throw new ValidationError(
+      result.error.issues.map((issue) => ({ path: issue.path.join('.'), message: issue.message })),
+    );
+  }
+  return result.data;
+}
+
+export function createUseCases(deps: Dependencies) {
+  const { fests, shifts, entries, transaction, clock, ids, currentUser, logger } = deps;
+
+  const owner = () => currentUser.id();
+
+  const newRecord = (): BaseRecord => {
+    const now = toTimestamp(clock.now());
+    return {
+      id: ids.next(),
+      ownerId: owner(),
+      createdAt: now,
+      updatedAt: now,
+      deletedAt: null,
+      rev: 1,
+    };
+  };
+
+  /** Nächste Revision eines Datensatzes (NFA-ERW-03). */
+  const touch = <T extends BaseRecord>(record: T, changes: Partial<T>): T => ({
+    ...record,
+    ...changes,
+    updatedAt: toTimestamp(clock.now()),
+    rev: record.rev + 1,
+  });
+
+  const requireFest = async (festId: Id): Promise<Fest> => {
+    const fest = await fests.get(owner(), festId);
+    if (!fest) throw new NotFoundError('Fest', festId);
+    return fest;
+  };
+
+  const loadDetails = async (fest: Fest): Promise<FestDetails> => {
+    const [festShifts, festEntries] = await Promise.all([
+      shifts.listByFest(owner(), fest.id),
+      entries.listByFest(owner(), fest.id),
+    ]);
+    return {
+      fest,
+      year: festYear(fest, festShifts),
+      figures: calculateFest(fest, festShifts, festEntries),
+      days: dailyFigures(fest, festShifts, festEntries),
+      festEntries: festEntries.filter((entry) => entry.shiftIds.length === 0),
+    };
+  };
+
+  return {
+    /** Neues Fest mit Status „läuft“ (FA-FEST-01). */
+    async createFest(input: CreateFestInput): Promise<Fest> {
+      const fest = validate(festSchema, {
+        ...newRecord(),
+        name: input.name.trim(),
+        kind: input.kind,
+        status: 'running' as const,
+        payModel: input.payModel ?? 'commission',
+        hourlyRate: input.hourlyRate ?? null,
+        location: optional(input.location),
+        organizer: optional(input.organizer),
+        note: optional(input.note),
+      });
+      await fests.create(fest);
+      logger.info('Fest angelegt', { festId: fest.id });
+      return fest;
+    },
+
+    /**
+     * Betrag für einen Tag. Legt die Schicht für das Datum an, falls es sie noch nicht gibt
+     * (FA-SCH-01, FA-SCH-02). Schicht und Buchung werden atomar gespeichert.
+     */
+    async addDayEntry(input: AddDayEntryInput): Promise<{ shift: Shift; entry: Entry }> {
+      const fest = await requireFest(input.festId);
+      const date = input.date ?? workdayOf(clock.now());
+
+      return transaction.run(async () => {
+        let shift = await shifts.findByDate(owner(), fest.id, date);
+        if (!shift) {
+          shift = validate(shiftSchema, {
+            ...newRecord(),
+            festId: fest.id,
+            date,
+            start: null,
+            end: null,
+            role: null,
+            roleNote: null,
+            status: 'worked' as const,
+            note: null,
+            revenue: null,
+            commissionRateBp: null,
+          });
+          await shifts.create(shift);
+        }
+        const entry = validate(entrySchema, {
+          ...newRecord(),
+          festId: fest.id,
+          shiftIds: [shift.id],
+          category: input.category ?? defaultDailyCategory(fest.payModel),
+          amount: input.amount,
+          certainty: input.certainty ?? 'confirmed',
+          distribution: null,
+          note: optional(input.note),
+        });
+        await entries.create(entry);
+        return { shift, entry };
+      });
+    },
+
+    /** Posten auf Fest-Ebene: Nachzahlung, Bonus, Unterkunft, Steuer-Info … (FA-BUC-03). */
+    async addFestEntry(input: AddFestEntryInput): Promise<Entry> {
+      const fest = await requireFest(input.festId);
+      const entry = validate(entrySchema, {
+        ...newRecord(),
+        festId: fest.id,
+        shiftIds: [],
+        category: input.category,
+        amount: input.amount,
+        certainty: input.certainty ?? 'confirmed',
+        distribution: null,
+        note: optional(input.note),
+      });
+      await entries.create(entry);
+      return entry;
+    },
+
+    /** Soft Delete einer Buchung; mit `restoreEntry` rückgängig zu machen (FA-BUC-08). */
+    async deleteEntry(entryId: Id): Promise<void> {
+      const entry = await entries.get(owner(), entryId);
+      if (!entry) throw new NotFoundError('Buchung', entryId);
+      await entries.update(touch(entry, { deletedAt: toTimestamp(clock.now()) }));
+    },
+
+    async restoreEntry(entryId: Id): Promise<void> {
+      const entry = await entries.get(owner(), entryId, { includeDeleted: true });
+      if (!entry?.deletedAt) throw new NotFoundError('Gelöschte Buchung', entryId);
+      await entries.update(touch(entry, { deletedAt: null }));
+    },
+
+    /** Fest beenden, abschließen oder wieder öffnen (FA-FEST-04, -05, -08). */
+    async changeFestStatus(festId: Id, event: FestStatusEvent): Promise<Fest> {
+      const fest = await requireFest(festId);
+      const updated = touch(fest, { status: transitionFestStatus(fest.status, event) });
+      await fests.update(updated);
+      return updated;
+    },
+
+    /** Fest mit Kennzahlen, Tagen und Fest-Posten (FA-AUS-01). */
+    async getFestDetails(festId: Id): Promise<FestDetails> {
+      return loadDetails(await requireFest(festId));
+    },
+
+    /** Alle Feste mit Kennzahlen, Jahres- und Gesamtsummen (FA-AUS-03, FA-AUS-04). */
+    async getOverview(): Promise<Overview> {
+      const all = await fests.listByOwner(owner());
+      const details = await Promise.all(all.map(loadDetails));
+      const items = details
+        .map(({ fest, year, figures }) => ({ fest, year, figures }))
+        .sort((a, b) => b.year - a.year || b.fest.createdAt.localeCompare(a.fest.createdAt));
+      return { fests: items, ...summarizeYears(items) };
+    },
+
+    /** Meldet jede Änderung an Festen, Schichten oder Buchungen (z. B. zum Neu-Laden der Ansicht). */
+    subscribe(listener: () => void): () => void {
+      const unsubscribers = [fests, shifts, entries].map((repository) =>
+        repository.subscribe((change) => {
+          if (change.ownerId === owner()) listener();
+        }),
+      );
+      return () => {
+        unsubscribers.forEach((unsubscribe) => {
+          unsubscribe();
+        });
+      };
+    },
+  };
+}
+
+export type UseCases = ReturnType<typeof createUseCases>;

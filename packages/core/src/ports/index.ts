@@ -1,0 +1,105 @@
+/**
+ * Ports: Schnittstellen zwischen Use Cases und der Außenwelt (ADR 0009, NFA-ERW-01).
+ *
+ * Heute setzt Dexie (IndexedDB) die Repositories um, in Tests der In-Memory-Adapter.
+ * Später kann ein API- oder Sync-Adapter dieselben Ports umsetzen, ohne dass sich
+ * Use Cases oder Oberfläche ändern. Jeder Adapter muss die Contract-Tests in
+ * `testing/repositoryContract.ts` bestehen.
+ */
+import type { Entry, Fest, Id, Shift, BaseRecord } from '../domain/model.ts';
+import type { IsoDate } from '../domain/time.ts';
+
+// ---------------------------------------------------------------------------
+// Repositories
+// ---------------------------------------------------------------------------
+
+export type Unsubscribe = () => void;
+
+/** Eine gespeicherte Änderung, gemeldet nach erfolgreichem Abschluss (Commit). */
+export interface RecordChange {
+  readonly id: Id;
+  readonly ownerId: Id;
+}
+
+export interface GetOptions {
+  /** Auch per Soft Delete gelöschte Datensätze liefern (z. B. für „Rückgängig“). */
+  readonly includeDeleted?: boolean;
+}
+
+/**
+ * Gemeinsamer Vertrag aller Repositories.
+ *
+ * - Alle Abfragen sind auf einen Besitzer (`ownerId`) beschränkt (NFA-ERW-03).
+ * - `create` verlangt `rev = 1`; `update` verlangt genau die nächste Revision
+ *   (gespeicherte `rev` + 1), sonst `ConflictError`. So werden veraltete Schreibvorgänge
+ *   erkannt, heute zwischen zwei Tabs, später zwischen Geräten.
+ * - Gelöschte Datensätze (`deletedAt` gesetzt) erscheinen in Listen nie (NFA-ERW-04).
+ * - `subscribe` meldet jede gespeicherte Änderung genau einmal (NFA-ERW-05).
+ */
+export interface Repository<T extends BaseRecord> {
+  get(ownerId: Id, id: Id, options?: GetOptions): Promise<T | undefined>;
+  create(record: T): Promise<void>;
+  update(record: T): Promise<void>;
+  subscribe(listener: (change: RecordChange) => void): Unsubscribe;
+}
+
+export interface FestRepository extends Repository<Fest> {
+  listByOwner(ownerId: Id): Promise<Fest[]>;
+}
+
+export interface ShiftRepository extends Repository<Shift> {
+  listByFest(ownerId: Id, festId: Id): Promise<Shift[]>;
+  findByDate(ownerId: Id, festId: Id, date: IsoDate): Promise<Shift | undefined>;
+}
+
+export interface EntryRepository extends Repository<Entry> {
+  listByFest(ownerId: Id, festId: Id): Promise<Entry[]>;
+}
+
+/** Führt mehrere Schreibvorgänge atomar aus: alles oder nichts (NFA-ZUV-02). */
+export interface TransactionRunner {
+  run<T>(work: () => Promise<T>): Promise<T>;
+}
+
+// ---------------------------------------------------------------------------
+// Umgebung
+// ---------------------------------------------------------------------------
+
+export interface Clock {
+  now(): Date;
+}
+
+export interface IdGenerator {
+  /** Neue UUIDv7 (NFA-ERW-02). */
+  next(): Id;
+}
+
+/**
+ * Aktueller Nutzer (NFA-ERW-11). Heute ein lokaler Nutzer mit beim ersten Start
+ * erzeugter ID, später der angemeldete Nutzer.
+ */
+export interface CurrentUser {
+  id(): Id;
+}
+
+export interface Logger {
+  info(message: string, details?: Record<string, unknown>): void;
+  warn(message: string, details?: Record<string, unknown>): void;
+  error(message: string, details?: Record<string, unknown>): void;
+}
+
+// ---------------------------------------------------------------------------
+// Fehler
+// ---------------------------------------------------------------------------
+
+/** Ein Datensatz wurde zwischenzeitlich geändert oder existiert bereits. */
+export class ConflictError extends Error {
+  constructor(
+    readonly entity: string,
+    readonly id: Id,
+    detail: string,
+  ) {
+    super(`Konflikt bei ${entity} ${id}: ${detail}`);
+    this.name = 'ConflictError';
+  }
+}

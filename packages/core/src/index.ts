@@ -103,3 +103,35 @@ export {
   shiftSchema,
   timestampSchema,
 } from './domain/schemas.ts';
+
+export { UUID_V7_RANDOM_BYTES, uuidV7 } from './domain/uuid.ts';
+
+export {
+  ConflictError,
+  type Clock,
+  type CurrentUser,
+  type EntryRepository,
+  type FestRepository,
+  type GetOptions,
+  type IdGenerator,
+  type Logger,
+  type RecordChange,
+  type Repository,
+  type ShiftRepository,
+  type TransactionRunner,
+  type Unsubscribe,
+} from './ports/index.ts';
+
+export {
+  createUseCases,
+  type AddDayEntryInput,
+  type AddFestEntryInput,
+  type CreateFestInput,
+  type Dependencies,
+  type FestDetails,
+  type FestListItem,
+  type Overview,
+  type UseCases,
+} from './application/useCases.ts';
+
+export { NotFoundError, ValidationError, type ValidationIssue } from './application/errors.ts';

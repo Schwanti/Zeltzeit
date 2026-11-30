@@ -1,0 +1,324 @@
+import { describe, expect, it } from 'vitest';
+import { InvalidStatusTransitionError } from '../domain/festStatus.ts';
+import type { Id } from '../domain/model.ts';
+import { cent } from '../domain/money.ts';
+import { isoDate } from '../domain/time.ts';
+import { aFest, euro } from '../testing/builders.ts';
+import { IN_MEMORY_OWNER_ID, createInMemoryAdapters } from '../testing/inMemory.ts';
+import { NotFoundError, ValidationError } from './errors.ts';
+import { createUseCases } from './useCases.ts';
+
+function setup() {
+  const adapters = createInMemoryAdapters();
+  return { ...adapters, useCases: createUseCases(adapters) };
+}
+
+const UNKNOWN_ID = '01900000-0000-7000-8000-00000000dead' as Id;
+
+describe('[NFA-ERW-06] Use Cases', () => {
+  describe('[FA-FEST-01] createFest', () => {
+    it('legt ein laufendes Fest mit Standardwerten und Basisfeldern an', async () => {
+      const { useCases, fests, clock, logger } = setup();
+
+      const fest = await useCases.createFest({
+        name: '  Volksfest Musterstadt ',
+        kind: 'folk_festival',
+        location: '',
+        organizer: '  Festwirt Muster ',
+      });
+
+      expect(fest).toMatchObject({
+        name: 'Volksfest Musterstadt',
+        status: 'running',
+        payModel: 'commission',
+        hourlyRate: null,
+        location: null,
+        organizer: 'Festwirt Muster',
+        note: null,
+        ownerId: IN_MEMORY_OWNER_ID,
+        rev: 1,
+        deletedAt: null,
+        createdAt: clock.now().toISOString(),
+      });
+      expect(await fests.get(IN_MEMORY_OWNER_ID, fest.id)).toEqual(fest);
+      expect(logger.records).toEqual([
+        { level: 'info', message: 'Fest angelegt', details: { festId: fest.id } },
+      ]);
+    });
+
+    it('übernimmt Vergütungsmodell und Stundensatz', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({
+        name: 'Weihnachtsmarkt Musterstadt',
+        kind: 'christmas_market',
+        payModel: 'hourly',
+        hourlyRate: euro(15),
+        note: 'Glühweinstand',
+      });
+      expect(fest).toMatchObject({
+        payModel: 'hourly',
+        hourlyRate: euro(15),
+        note: 'Glühweinstand',
+      });
+    });
+
+    it('lehnt einen leeren Namen mit verständlichem Fehler ab', async () => {
+      const { useCases, fests } = setup();
+      const error = await useCases
+        .createFest({ name: '   ', kind: 'wedding' })
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ValidationError);
+      expect((error as ValidationError).issues.map((i) => i.path)).toEqual(['name']);
+      expect(await fests.listByOwner(IN_MEMORY_OWNER_ID)).toEqual([]);
+    });
+  });
+
+  describe('[FA-BUC-01] addDayEntry', () => {
+    it('legt Schicht und Buchung für den aktuellen Arbeitstag an', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+
+      const { shift, entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(590) });
+
+      expect(shift).toMatchObject({ festId: fest.id, date: '2026-09-11', status: 'worked' });
+      expect(entry).toMatchObject({
+        shiftIds: [shift.id],
+        category: 'commission',
+        amount: euro(590),
+        certainty: 'confirmed',
+        distribution: null,
+        note: null,
+      });
+    });
+
+    it('[FA-SCH-05] ordnet einen Eintrag um 01:15 Uhr dem Vortag zu', async () => {
+      const { useCases, clock } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      clock.set(new Date('2026-09-11T23:15:00Z')); // 01:15 Uhr in Berlin am 12.09.
+
+      const { shift } = await useCases.addDayEntry({ festId: fest.id, amount: euro(100) });
+      expect(shift.date).toBe('2026-09-11');
+    });
+
+    it('[FA-SCH-02] nutzt für dasselbe Datum dieselbe Schicht', async () => {
+      const { useCases, shifts } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+
+      const first = await useCases.addDayEntry({ festId: fest.id, amount: euro(560) });
+      const second = await useCases.addDayEntry({
+        festId: fest.id,
+        amount: euro(20),
+        category: 'tip_out',
+        certainty: 'estimated',
+        note: 'Küche',
+      });
+
+      expect(second.shift.id).toBe(first.shift.id);
+      expect(second.entry).toMatchObject({
+        category: 'tip_out',
+        certainty: 'estimated',
+        note: 'Küche',
+      });
+      expect(await shifts.listByFest(IN_MEMORY_OWNER_ID, fest.id)).toHaveLength(1);
+    });
+
+    it('[FA-SCH-03] trägt vergangene Tage nach und nimmt bei Stundenlohn „Lohn“', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'wedding', payModel: 'hourly' });
+      const { shift, entry } = await useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-08-22'),
+        amount: euro(212.5),
+      });
+      expect(shift.date).toBe('2026-08-22');
+      expect(entry.category).toBe('wage');
+    });
+
+    it('[NFA-ZUV-02] legt bei ungültigem Betrag auch keine Schicht an', async () => {
+      const { useCases, shifts } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+
+      await expect(useCases.addDayEntry({ festId: fest.id, amount: cent(0) })).rejects.toThrow(
+        ValidationError,
+      );
+      expect(await shifts.listByFest(IN_MEMORY_OWNER_ID, fest.id)).toEqual([]);
+    });
+
+    it('meldet ein unbekanntes Fest', async () => {
+      const { useCases } = setup();
+      await expect(useCases.addDayEntry({ festId: UNKNOWN_ID, amount: euro(1) })).rejects.toThrow(
+        NotFoundError,
+      );
+    });
+  });
+
+  describe('[FA-BUC-03] addFestEntry', () => {
+    it('legt Posten auf Fest-Ebene an', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'cellar_festival' });
+
+      const entry = await useCases.addFestEntry({
+        festId: fest.id,
+        category: 'tax_withheld',
+        amount: euro(200),
+      });
+
+      expect(entry).toMatchObject({
+        shiftIds: [],
+        category: 'tax_withheld',
+        certainty: 'confirmed',
+      });
+    });
+
+    it('meldet ein unbekanntes Fest', async () => {
+      const { useCases } = setup();
+      await expect(
+        useCases.addFestEntry({ festId: UNKNOWN_ID, category: 'bonus', amount: euro(1) }),
+      ).rejects.toThrow(NotFoundError);
+    });
+  });
+
+  describe('[FA-BUC-08] Löschen und Rückgängig', () => {
+    it('löscht weich und stellt wieder her', async () => {
+      const { useCases, entries } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const { entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(410) });
+
+      await useCases.deleteEntry(entry.id);
+      expect((await useCases.getFestDetails(fest.id)).figures.gross).toBe(0);
+      const deleted = await entries.get(IN_MEMORY_OWNER_ID, entry.id, { includeDeleted: true });
+      expect(deleted).toMatchObject({ rev: 2 });
+      expect(deleted?.deletedAt).not.toBeNull();
+
+      await useCases.restoreEntry(entry.id);
+      expect((await useCases.getFestDetails(fest.id)).figures.gross).toBe(euro(410));
+      expect(await entries.get(IN_MEMORY_OWNER_ID, entry.id)).toMatchObject({
+        rev: 3,
+        deletedAt: null,
+      });
+    });
+
+    it('meldet unbekannte oder nicht gelöschte Buchungen', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const { entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(1) });
+
+      await expect(useCases.deleteEntry(UNKNOWN_ID)).rejects.toThrow(NotFoundError);
+      await expect(useCases.restoreEntry(UNKNOWN_ID)).rejects.toThrow(NotFoundError);
+      await expect(useCases.restoreEntry(entry.id)).rejects.toThrow(NotFoundError);
+    });
+  });
+
+  describe('[FA-FEST-05] changeFestStatus', () => {
+    it('beendet ein Fest mit erwarteter Nachzahlung und schließt es ab', async () => {
+      const { useCases, clock } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      clock.advance(60_000);
+
+      const ended = await useCases.changeFestStatus(fest.id, {
+        type: 'end',
+        expectsBackPayment: true,
+      });
+      expect(ended).toMatchObject({ status: 'awaiting_back_payment', rev: 2 });
+      expect(ended.updatedAt).not.toBe(fest.updatedAt);
+
+      const closed = await useCases.changeFestStatus(fest.id, { type: 'close' });
+      expect(closed).toMatchObject({ status: 'closed', rev: 3 });
+    });
+
+    it('verhindert unerlaubte Übergänge', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      await expect(useCases.changeFestStatus(fest.id, { type: 'close' })).rejects.toThrow(
+        InvalidStatusTransitionError,
+      );
+    });
+  });
+
+  describe('Abfragen', () => {
+    it('[FA-AUS-01] liefert Fest-Details mit Kennzahlen, Tagen und Fest-Posten', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      await useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-09-11'),
+        amount: euro(410),
+      });
+      await useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-09-12'),
+        amount: euro(560),
+      });
+      await useCases.addFestEntry({ festId: fest.id, category: 'back_payment', amount: euro(121) });
+      await useCases.addFestEntry({
+        festId: fest.id,
+        category: 'accommodation',
+        amount: euro(200),
+      });
+
+      const details = await useCases.getFestDetails(fest.id);
+
+      expect(details.year).toBe(2026);
+      expect(details.figures).toMatchObject({
+        gross: euro(1091),
+        deductions: euro(200),
+        net: euro(891),
+        workdays: 2,
+      });
+      expect(details.days.map((d) => d.income)).toEqual([euro(410), euro(560)]);
+      expect(details.festEntries.map((e) => e.category)).toEqual(['back_payment', 'accommodation']);
+    });
+
+    it('[FA-AUS-03] [FA-AUS-04] liefert alle Feste mit Jahres- und Gesamtsummen', async () => {
+      const { useCases, clock } = setup();
+      const old = await useCases.createFest({ name: 'Kellerfest 2025', kind: 'cellar_festival' });
+      await useCases.addDayEntry({
+        festId: old.id,
+        date: isoDate('2025-07-18'),
+        amount: euro(420),
+      });
+      clock.advance(1000);
+      const a = await useCases.createFest({ name: 'Fest A', kind: 'folk_festival' });
+      await useCases.addDayEntry({ festId: a.id, date: isoDate('2026-05-01'), amount: euro(300) });
+      clock.advance(1000);
+      const b = await useCases.createFest({ name: 'Fest B', kind: 'wedding' });
+      await useCases.addDayEntry({ festId: b.id, date: isoDate('2026-08-22'), amount: euro(233) });
+
+      const overview = await useCases.getOverview();
+
+      expect(overview.fests.map((f) => [f.fest.name, f.year])).toEqual([
+        ['Fest B', 2026],
+        ['Fest A', 2026],
+        ['Kellerfest 2025', 2025],
+      ]);
+      expect(overview.years.map((y) => [y.year, y.net])).toEqual([
+        [2026, euro(533)],
+        [2025, euro(420)],
+      ]);
+      expect(overview.total.net).toBe(euro(953));
+    });
+
+    it('meldet ein unbekanntes Fest', async () => {
+      const { useCases } = setup();
+      await expect(useCases.getFestDetails(UNKNOWN_ID)).rejects.toThrow(NotFoundError);
+    });
+  });
+
+  describe('[NFA-ERW-05] subscribe', () => {
+    it('meldet eigene Änderungen, ignoriert fremde und endet mit der Abmeldung', async () => {
+      const { useCases, fests } = setup();
+      let calls = 0;
+      const unsubscribe = useCases.subscribe(() => {
+        calls += 1;
+      });
+
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      await useCases.addDayEntry({ festId: fest.id, amount: euro(100) }); // Schicht + Buchung
+      await fests.create(aFest().build().fest); // anderer Besitzer
+      unsubscribe();
+      await useCases.addFestEntry({ festId: fest.id, category: 'bonus', amount: euro(10) });
+
+      expect(calls).toBe(3);
+    });
+  });
+});

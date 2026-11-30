@@ -33,9 +33,9 @@ Ergebnis: lauffähiges Projektgerüst mit CI, fertig getestete Rechenlogik, leer
 | Projekt-Setup | M0-01 | gemergt |
 | CI | M0-02 | gemergt |
 | Test-Infrastruktur | M0-03 | gemergt |
-| Importgrenzen und Geld | M0-04, M0-05 | offen |
-| Domäne | M0-06, M0-07, M0-08, M0-09 | |
-| Ports und Use Cases | M0-13 | |
+| Importgrenzen und Geld | M0-04, M0-05 | gemergt |
+| Domäne | M0-06, M0-07, M0-08, M0-09 | gemergt |
+| Ports und Use Cases | M0-13 | offen |
 | Oberflächen-Fundament | M0-10, M0-14, M0-11 | |
 | – | M0-12 (Einstellung durch den Repo-Inhaber) | |
 
