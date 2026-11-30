@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   check:
-    name: Format, Lint, Typen, Build
+    name: Format, Lint, Typen, Tests, Build
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -47,8 +47,61 @@ jobs:
       - name: Typprüfung
         run: npm run typecheck
 
+      - name: Unit- und Integrationstests mit Abdeckung
+        run: npm run test:coverage
+
+      - name: Abdeckungsbericht hochladen
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
       - name: Build
         run: npm run build
 
       - name: Sicherheitslücken in Abhängigkeiten prüfen
         run: npm audit --omit=dev --audit-level=high
+
+  e2e:
+    name: E2E (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [mobile-webkit, mobile-chromium, desktop-chromium]
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci --no-audit --no-fund
+
+      - name: Playwright-Browser installieren
+        working-directory: apps/web
+        run: npx playwright install --with-deps ${{ startsWith(matrix.project, 'mobile-webkit') && 'webkit' || 'chromium' }}
+
+      - name: E2E-Tests
+        working-directory: apps/web
+        run: npx playwright test --project=${{ matrix.project }}
+
+      # Bei Fehlern: Trace, Screenshot und Video zur Analyse (TESTKONZEPT.md, Abschnitt 6.3).
+      - name: Playwright-Bericht hochladen
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-${{ matrix.project }}
+          path: |
+            apps/web/playwright-report/
+            apps/web/test-results/
+          retention-days: 14

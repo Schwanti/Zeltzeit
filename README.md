@@ -30,8 +30,26 @@ npm run preview      # Produktions-Build lokal ansehen
 npm run lint         # ESLint, bricht bei jeder Warnung ab
 npm run typecheck    # TypeScript-Prüfung aller Pakete
 npm run format       # Code mit Prettier formatieren
-npm run check        # Alles zusammen: Format, Lint, Typen, Build
+npm run check        # Alles zusammen: Format, Lint, Typen, Tests, Build
 ```
+
+### Tests
+
+```bash
+npm test                 # Unit- und Integrationstests im Watch-Modus
+npm run test:unit        # Nur Unit-Tests (@zeltzeit/core, Node)
+npm run test:int         # Nur Integrationstests (apps/web, jsdom)
+npm run test:coverage    # Alle Vitest-Tests mit Abdeckungsgrenzen
+npm run test:e2e         # E2E-Tests mit Playwright (baut die App vorher)
+```
+
+E2E-Tests laufen in drei Browser-Projekten: `mobile-webkit` (iPhone), `mobile-chromium` (Android), `desktop-chromium`. Einzelnes Projekt lokal:
+
+```bash
+cd apps/web && npx playwright test --project=mobile-chromium
+```
+
+Vor dem ersten lokalen E2E-Lauf die Browser installieren: `cd apps/web && npx playwright install chromium webkit`. Details: [Testkonzept](docs/TESTKONZEPT.md).
 
 ### Aufbau
 
