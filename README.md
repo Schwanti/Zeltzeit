@@ -8,6 +8,8 @@ Verdienst-Tracker für Festbedienungen: Einsätze auf Bierzelten, Volksfesten, H
 
 **Status:** In Entwicklung, Meilenstein M0 (Fundament).
 
+**App:** https://schwanti.github.io/Zeltzeit/ (wird bei jedem grünen Stand von `main` automatisch veröffentlicht)
+
 ## Dokumentation
 
 | Dokument | Inhalt |

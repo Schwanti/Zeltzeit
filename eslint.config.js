@@ -123,6 +123,25 @@ export default defineConfig(
       ...jsxA11y.flatConfigs.strict.rules,
     },
   },
+  {
+    // Alle Oberflächentexte kommen aus dem Sprachkatalog (NFA-ERW-10). Tests sind ausgenommen.
+    files: ['apps/web/src/**/*.tsx'],
+    ignores: ['apps/web/src/**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXText[value=/[^\\s]/]',
+          message: "Texte gehören in den Sprachkatalog (src/i18n/de.ts), z. B. {t('nav.today')}.",
+        },
+        {
+          selector:
+            'JSXAttribute[name.name=/^(aria-label|aria-description|title|alt|placeholder)$/] > Literal',
+          message: 'Beschriftungen gehören in den Sprachkatalog (src/i18n/de.ts).',
+        },
+      ],
+    },
+  },
 
   // Importgrenzen: @zeltzeit/core
   {
