@@ -130,13 +130,13 @@ Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorit
 | 1 | **Heute** (Start) | Laufendes Fest mit Zwischenstand (Brutto bisher, Tag X, Ø/Tag) und großer Button „Schicht eintragen“. Ohne laufendes Fest: „Neues Fest“. |
 | 2 | **Feste** | Liste pro Jahr: Name, Zeitraum, Brutto, Netto, Ø/Tag, Status-Badge; Filter „Nachzahlung offen“ |
 | 3 | **Fest-Detail** | Kennzahlen, Tage mit Beträgen, Posten auf Fest-Ebene, Aktionen (Eintragen, Fest beenden, Bearbeiten) |
-| 4 | **Eintragen** (Eingabefenster von unten) | Große Zahlentastatur, Tag (Standard: heute), Kategorie (Standard aus dem Vergütungsmodell), Schalter „geschätzt“, Link „+ weiterer Posten“ |
+| 4 | **Eintragen** | Großes Betragsfeld oben mit der Zahlentastatur des Handys, direkt darunter „Speichern“ (auch bei offener Tastatur erreichbar), Tag (Standard: heute), Kategorie (Standard aus dem Vergütungsmodell), Schalter „geschätzt“, Link „+ weiterer Posten“ |
 | 5 | **Auswertung** | Jahressumme, Vorjahresvergleich, Ranking der Feste nach Ø/Tag bzw. Ø/Stunde |
 | 6 | **Einstellungen** | Backup/Wiederherstellen, CSV-Export, Standardwerte (z. B. Vergütung) |
 
 **Navigation:** untere Leiste mit vier Einträgen: Heute, Feste, Auswertung, Einstellungen. Fest-Detail und Eintragen öffnen sich darüber.
 
-**Hauptablauf nach der Schicht (3 Taps):**
+**Hauptablauf nach der Schicht (3 Taps; am iPhone ggf. ein Tap mehr, weil iOS die Tastatur nicht immer automatisch öffnet):**
 
 ```
 App öffnen → „Heute“: Volksfest Musterstadt · Tag 5

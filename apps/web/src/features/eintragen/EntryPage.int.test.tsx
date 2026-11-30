@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import type { Fest } from '@zeltzeit/core';
 import { IN_MEMORY_OWNER_ID, euro } from '@zeltzeit/core/testing';
@@ -16,12 +16,9 @@ async function prepare(overrides: Partial<Pick<Fest, 'payModel'>> = {}) {
   return { app, fest };
 }
 
+/** Tippt einen Betrag ins Betragsfeld (Zahlentastatur des Handys). */
 async function tap(user: UserEvent, keys: string) {
-  const keypad = screen.getByRole('group', { name: 'Zahlentastatur' });
-  for (const key of keys) {
-    const name = key === ',' ? 'Komma' : key;
-    await user.click(within(keypad).getByRole('button', { name }));
-  }
+  await user.type(await screen.findByLabelText('Betrag'), keys);
 }
 
 const entriesOf = async (app: ReturnType<typeof setupApp>, festId: Fest['id']) =>
@@ -40,7 +37,8 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
     expect(screen.getByRole('radio', { name: 'Tagesverdienst' })).toBeChecked();
 
     await tap(user, '480');
-    expect(screen.getByLabelText('Betrag')).toHaveTextContent('480 €');
+    expect(screen.getByLabelText('Betrag')).toHaveValue('480');
+    expect(screen.getByLabelText('Betrag')).toHaveFocus();
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
 
     expect(await screen.findByTestId('gross')).toHaveTextContent(/^480,00/);
@@ -67,19 +65,29 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
   });
 
-  it('löscht Ziffern, setzt Komma und versteht die physische Tastatur', async () => {
+  it('[FA-BUC-09] nimmt nur Ziffern, Komma und Punkt an und prüft beim Speichern', async () => {
     const user = userEvent.setup();
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/eintragen`, app);
-    await screen.findByRole('group', { name: 'Zahlentastatur' });
 
-    await tap(user, '1999');
-    await user.click(screen.getByRole('button', { name: 'Letzte Ziffer löschen' }));
-    await tap(user, ',5');
-    await user.keyboard('0');
-    await user.keyboard('{Backspace}5');
-    await user.keyboard('x');
-    expect(screen.getByLabelText('Betrag')).toHaveTextContent('199,55 €');
+    await tap(user, 'x19,55 €');
+    expect(screen.getByLabelText('Betrag')).toHaveValue('19,55');
+
+    await user.clear(screen.getByLabelText('Betrag'));
+    await tap(user, '1,234');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Höchstens zwei Stellen nach dem Komma.');
+    expect(screen.getByLabelText('Betrag')).toHaveAccessibleDescription(
+      'Höchstens zwei Stellen nach dem Komma.',
+    );
+  });
+
+  it('speichert mit der Eingabetaste der Handy-Tastatur', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    await tap(user, '444{Enter}');
+    expect(await screen.findByTestId('gross')).toHaveTextContent(/^444,00/);
   });
 
   it('[FA-SCH-03] trägt für gestern ein', async () => {
@@ -102,12 +110,11 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Wähle ein Datum.');
 
-    // Tippen in ein Datumsfeld landet nicht in der Zahlentastatur.
     await user.type(
       screen.getByLabelText('Anderes Datum', { selector: 'input[type="date"]' }),
       '2026-09-05',
     );
-    expect(screen.getByLabelText('Betrag')).toHaveTextContent('300 €');
+    expect(screen.getByLabelText('Betrag')).toHaveValue('300');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('gross');
     expect((await app.useCases.getFestDetails(fest.id)).days[0]?.date).toBe('2026-09-05');
@@ -141,7 +148,6 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
     const { app, fest } = await prepare();
     vi.spyOn(app.useCases, 'addDayEntry').mockRejectedValue(new Error('voll'));
     renderApp(`/feste/${fest.id}/eintragen`, app);
-    await screen.findByRole('group', { name: 'Zahlentastatur' });
     await tap(user, '1');
     await user.click(await screen.findByRole('button', { name: 'Speichern' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Speichern hat nicht geklappt.');
