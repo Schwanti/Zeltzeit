@@ -100,6 +100,11 @@ export interface DayFigures {
   readonly shiftId: Id;
   readonly date: IsoDate;
   readonly status: Shift['status'];
+  /** Angaben zur Schicht, nur zur Anzeige (FA-SCH-04, FA-SCH-06). */
+  readonly start: Shift['start'];
+  readonly end: Shift['end'];
+  readonly role: Shift['role'];
+  readonly roleNote: Shift['roleNote'];
   /** Gezählte Einnahmen des Tages (inkl. Anteile aus Sammelbuchungen). */
   readonly income: Cent;
   /** Gezählte Ausgaben des Tages. */
@@ -146,6 +151,10 @@ export function dailyFigures(
         shiftId: shift.id,
         date: shift.date,
         status: shift.status,
+        start: shift.start,
+        end: shift.end,
+        role: shift.role,
+        roleNote: shift.roleNote,
         income: of('income'),
         expense: of('expense'),
         hasEstimates: counted.some(

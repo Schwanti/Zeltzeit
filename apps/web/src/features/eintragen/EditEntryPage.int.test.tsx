@@ -65,6 +65,62 @@ describe('[FA-BUC-07] Buchung bearbeiten', () => {
     expect(screen.getByRole('radio', { name: 'Lohn' })).toBeChecked();
   });
 
+  it('[FA-BUC-04] ändert Betrag und Verteilung einer Sammelbuchung', async () => {
+    const user = userEvent.setup();
+    const app = setupApp();
+    const fest = await app.useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+    const { entry } = await app.useCases.addMultiDayEntry({
+      festId: fest.id,
+      dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+      amount: euro(444),
+      shares: [
+        { date: isoDate('2026-09-12'), amount: euro(400) },
+        { date: isoDate('2026-09-13'), amount: euro(44) },
+      ],
+    });
+    renderApp(`/feste/${fest.id}/buchungen/${entry.id}`, app);
+
+    const manual = await screen.findByRole('switch', { name: 'Selbst auf die Tage verteilen' });
+    expect(manual).toBeChecked();
+    expect(screen.getByLabelText('Anteil Sa 12.09.')).toHaveValue('400');
+    expect(screen.getByLabelText('Anteil So 13.09.')).toHaveValue('44');
+
+    await user.clear(screen.getByLabelText('Betrag'));
+    await user.type(screen.getByLabelText('Betrag'), '466');
+    await user.clear(screen.getByLabelText('Anteil So 13.09.'));
+    await user.type(screen.getByLabelText('Anteil So 13.09.'), '66');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('net');
+    let details = await app.useCases.getEntry(entry.id);
+    expect(details.shares.map((s) => s.amount)).toEqual([euro(400), euro(66)]);
+
+    // Zurück auf gleichmäßig.
+    await app.useCases.updateEntry(entry.id, { shares: null });
+    details = await app.useCases.getEntry(entry.id);
+    expect(details.shares.map((s) => s.amount)).toEqual([euro(233), euro(233)]);
+  });
+
+  it('[FA-BUC-04] stellt eine manuelle Verteilung auf gleichmäßig zurück', async () => {
+    const user = userEvent.setup();
+    const app = setupApp();
+    const fest = await app.useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+    const { entry } = await app.useCases.addMultiDayEntry({
+      festId: fest.id,
+      dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+      amount: euro(444),
+      shares: [
+        { date: isoDate('2026-09-12'), amount: euro(400) },
+        { date: isoDate('2026-09-13'), amount: euro(44) },
+      ],
+    });
+    renderApp(`/feste/${fest.id}/buchungen/${entry.id}`, app);
+    await user.click(await screen.findByRole('switch', { name: 'Selbst auf die Tage verteilen' }));
+    expect(screen.getByText(/gleichmäßig verteilt/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('net');
+    expect((await app.useCases.getEntry(entry.id)).entry.distribution).toEqual({ kind: 'even' });
+  });
+
   it('behält „theoretisch“, wenn nicht als geschätzt markiert', async () => {
     const user = userEvent.setup();
     const app = setupApp();

@@ -10,6 +10,7 @@ import { EditEntryPage } from '../features/eintragen/EditEntryPage.tsx';
 import { EditFestPage, NewFestPage } from '../features/feste/FestFormPage.tsx';
 import { FestDetailPage } from '../features/feste/FestDetailPage.tsx';
 import { FestePage } from '../features/feste/FestePage.tsx';
+import { ShiftPage } from '../features/feste/ShiftPage.tsx';
 import { HeutePage } from '../features/heute/HeutePage.tsx';
 import type { MessageKey } from '../i18n/index.ts';
 import { AppShell } from './AppShell.tsx';
@@ -51,6 +52,11 @@ export const routes: RouteObject[] = [
         path: 'feste/:festId',
         element: <FestDetailPage />,
         handle: { titleKey: 'festDetail.title', back: true },
+      },
+      {
+        path: 'feste/:festId/tage/:shiftId',
+        element: <ShiftPage />,
+        handle: { titleKey: 'shift.title', back: true },
       },
       {
         path: 'feste/:festId/buchungen/:entryId',

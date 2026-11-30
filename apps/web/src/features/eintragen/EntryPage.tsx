@@ -7,12 +7,17 @@
 import {
   MAX_RANGE_DAYS,
   NotFoundError,
+  ZERO_CENT,
   addDays,
   datesBetween,
   defaultDailyCategory,
   isIsoDate,
   parseAmount,
+  subtractCents,
+  sumCents,
   type Category,
+  type Cent,
+  type DayShare,
   type EntryDetails,
   type Fest,
   type Id,
@@ -25,9 +30,10 @@ import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
 import { t } from '../../i18n/index.ts';
 import { Button } from '../../ui/Button.tsx';
+import { Chip, ChipGroup } from '../../ui/Chip.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
 import { TextField } from '../../ui/Field.tsx';
-import { amountErrorText, formatDay } from '../../ui/format.ts';
+import { amountErrorText, formatDay, formatMoney } from '../../ui/format.ts';
 import { LoadState } from '../../ui/LoadState.tsx';
 import { categoryLabel } from '../feste/labels.ts';
 import styles from './EntryPage.module.css';
@@ -77,6 +83,15 @@ type ResolvedDates =
   | { readonly kind: 'multi'; readonly dates: IsoDate[] }
   | { readonly kind: 'invalid'; readonly message: string };
 
+/** Anteil aus dem Eingabefeld; „0“ ist hier erlaubt (ein Tag kann leer ausgehen). */
+function parseShare(input: string): { ok: true; value: Cent } | { ok: false; message: string } {
+  if (input.trim() === '') return { ok: false, message: t('entry.shareMissing') };
+  const parsed = parseAmount(input);
+  if (parsed.ok) return parsed;
+  if (parsed.error === 'zero') return { ok: true, value: ZERO_CENT };
+  return { ok: false, message: amountErrorText(parsed.error) };
+}
+
 export function EntryPage({ level }: { readonly level: EntryLevel }) {
   const festId = (useParams()['festId'] ?? '') as Id;
   const query = useLiveQuery((uc) => uc.getFestDetails(festId), festId);
@@ -116,6 +131,13 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
   const [rangeTo, setRangeTo] = useState('');
   const [estimated, setEstimated] = useState(original?.certainty === 'estimated');
   const [note, setNote] = useState(original?.note ?? '');
+  const [manual, setManual] = useState(original?.distribution?.kind === 'manual');
+  const [shareInputs, setShareInputs] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      (edit?.shares ?? []).map((share) => [share.date, inputFromCents(share.amount)]),
+    ),
+  );
+  const [shareError, setShareError] = useState<string>();
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
@@ -156,6 +178,44 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
     }
   };
 
+  // Tage, auf die der Betrag verteilt wird: beim Bearbeiten fest, beim Eintragen aus „Von/Bis“.
+  const resolvedNew = level === 'day' && !edit ? resolveDates() : null;
+  const multiDates: IsoDate[] = edit
+    ? editDates.length > 1
+      ? editDates
+      : []
+    : resolvedNew?.kind === 'multi'
+      ? resolvedNew.dates
+      : [];
+
+  /** Manuelle Anteile prüfen (FA-BUC-04): jeder Tag ausgefüllt, zusammen genau der Betrag. */
+  const collectShares = (amount: Cent): DayShare[] | string => {
+    const shares: DayShare[] = [];
+    for (const date of multiDates) {
+      const share = parseShare(shareInputs[date] ?? '');
+      if (!share.ok) return `${formatDay(date)}: ${share.message}`;
+      shares.push({ date, amount: share.value });
+    }
+    const sum = sumCents(shares.map((share) => share.amount));
+    return sum === amount
+      ? shares
+      : t('entry.sharesMismatch', { sum: formatMoney(sum), amount: formatMoney(amount) });
+  };
+
+  const parsedAmount = parseAmount(input);
+  const sharesOpen =
+    manual && parsedAmount.ok
+      ? subtractCents(
+          parsedAmount.value,
+          sumCents(
+            multiDates.map((date) => {
+              const share = parseShare(shareInputs[date] ?? '');
+              return share.ok ? share.value : ZERO_CENT;
+            }),
+          ),
+        )
+      : null;
+
   async function save() {
     const parsed = parseAmount(input);
     if (!parsed.ok) {
@@ -168,6 +228,15 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
     if (dates.kind === 'invalid') {
       setError(dates.message);
       return;
+    }
+    let shares: DayShare[] | null = null;
+    if (manual && multiDates.length > 1) {
+      const collected = collectShares(parsed.value);
+      if (typeof collected === 'string') {
+        setShareError(collected);
+        return;
+      }
+      shares = collected;
     }
     setSaving(true);
     const common = {
@@ -189,6 +258,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
           certainty: common.certainty,
           note,
           ...(dates.kind === 'single' ? { date: dates.date } : {}),
+          ...(editDates.length > 1 ? { shares } : {}),
         });
         showToast({ text: t('toast.saved') });
         await navigate(`/feste/${fest.id}`);
@@ -196,7 +266,11 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
       }
       if (level === 'fest') await useCases.addFestEntry(common);
       else if (dates.kind === 'multi')
-        await useCases.addMultiDayEntry({ ...common, dates: dates.dates });
+        await useCases.addMultiDayEntry({
+          ...common,
+          dates: dates.dates,
+          ...(shares ? { shares } : {}),
+        });
       else if (dates.kind === 'single') await useCases.addDayEntry({ ...common, date: dates.date });
       else await useCases.addDayEntry(common);
       if (category === 'back_payment' && fest.status === 'awaiting_back_payment') {
@@ -291,8 +365,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
       ) : null}
 
       {level === 'day' && !edit ? (
-        <fieldset className={styles['chips']}>
-          <legend className="visually-hidden">{t('entry.date')}</legend>
+        <ChipGroup legend={t('entry.date')}>
           <Chip
             name="date"
             checked={dateChoice === 'today'}
@@ -366,14 +439,73 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
                   }}
                 />
               </label>
-              <p className={styles['hint']}>{t('entry.multiDayHint')}</p>
             </div>
           ) : null}
-        </fieldset>
+        </ChipGroup>
       ) : null}
 
-      <fieldset className={styles['chips']}>
-        <legend className="visually-hidden">{t('entry.category')}</legend>
+      {multiDates.length > 1 ? (
+        <div className={styles['shares']}>
+          <label className={styles['switch']}>
+            <span>{t('entry.manualShares')}</span>
+            <input
+              type="checkbox"
+              role="switch"
+              checked={manual}
+              onChange={(event) => {
+                setManual(event.target.checked);
+                setShareError(undefined);
+              }}
+            />
+          </label>
+          {manual ? (
+            <>
+              <ul className={styles['shareList']}>
+                {multiDates.map((date) => (
+                  <li key={date} className={styles['shareRow']}>
+                    <span aria-hidden="true">{formatDay(date)}</span>
+                    <input
+                      className={styles['shareInput']}
+                      type="text"
+                      inputMode="decimal"
+                      autoComplete="off"
+                      aria-label={t('entry.shareFor', { date: formatDay(date) })}
+                      value={shareInputs[date] ?? ''}
+                      onChange={(event) => {
+                        setShareInputs((current) => ({
+                          ...current,
+                          [date]: sanitizeAmountInput(event.target.value),
+                        }));
+                        setShareError(undefined);
+                      }}
+                    />
+                  </li>
+                ))}
+              </ul>
+              {sharesOpen !== null ? (
+                <p className={styles['hint']} data-testid="shares-open">
+                  {sharesOpen === 0
+                    ? t('entry.sharesComplete')
+                    : sharesOpen > 0
+                      ? t('entry.sharesOpen', { amount: formatMoney(sharesOpen) })
+                      : t('entry.sharesOver', {
+                          amount: formatMoney(subtractCents(ZERO_CENT, sharesOpen)),
+                        })}
+                </p>
+              ) : null}
+              {shareError ? (
+                <p role="alert" className={styles['error']}>
+                  {shareError}
+                </p>
+              ) : null}
+            </>
+          ) : (
+            <p className={styles['hint']}>{t('entry.multiDayHint')}</p>
+          )}
+        </div>
+      ) : null}
+
+      <ChipGroup legend={t('entry.category')}>
         {categories.map((option) => (
           <Chip
             key={option}
@@ -385,7 +517,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
             label={categoryLabel(option)}
           />
         ))}
-      </fieldset>
+      </ChipGroup>
       {category === 'tax_withheld' ? <p className={styles['hint']}>{t('entry.taxInfo')}</p> : null}
 
       <label className={styles['switch']}>
@@ -437,28 +569,5 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
         />
       </details>
     </form>
-  );
-}
-
-interface ChipProps {
-  readonly name: string;
-  readonly label: string;
-  readonly checked: boolean;
-  readonly onChange: () => void;
-}
-
-/** Auswahl-Chip als echtes Radio-Element (Tastatur und Screenreader, NFA-BAR-03). */
-function Chip({ name, label, checked, onChange }: ChipProps) {
-  return (
-    <label className={styles['chip']}>
-      <input
-        type="radio"
-        name={name}
-        className="visually-hidden"
-        checked={checked}
-        onChange={onChange}
-      />
-      {label}
-    </label>
   );
 }

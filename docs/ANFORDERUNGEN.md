@@ -108,6 +108,26 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 | FA-AUS-09 | Verlauf als Diagramm (Monat/Jahr) | K | — |
 | FA-AUS-10 | Jahresbericht als Grundlage für die Steuererklärung (PDF/CSV) | K | Keine Steuerberatung, nur Aufbereitung |
 
+### 2.5a Startseite mit Dashboard (DSH)
+
+Konzept, Abschnitt 6a „Startseite mit Dashboard“; Rechenregeln 14–16. Umsetzung nach den Muss-Anforderungen (Release 1.x).
+
+| ID | Anforderung | Prio | Abnahmekriterium |
+|---|---|:-:|---|
+| FA-DSH-01 | Startseite zeigt unter dem laufenden Fest den Abschnitt „Dein Jahr“; ohne laufendes Fest steht er oben | S | „Schicht eintragen“ bleibt bei laufendem Fest ohne Scrollen erreichbar |
+| FA-DSH-02 | Jahr bisher: Netto groß, Anzahl Feste, Arbeitstage, Ø Netto/Tag; Kennzeichnung bei Schätzungen | S | Werte = Jahresübersicht (FA-AUS-03) |
+| FA-DSH-03 | Vergleich zum Vorjahr bis zum heutigen Kalendertag in € und % (Regel 15) | S | Prozent nur bei Vorjahr > 0; im ersten Jahr kein Block |
+| FA-DSH-04 | Offene Nachzahlungen mit Namen, antippbar | S | Gleiche Feste wie Filter „Nachzahlung offen“ |
+| FA-DSH-05 | Monatsverlauf als Balkendiagramm, Vorjahr zum Vergleich (Regel 14) | K | Werte zusätzlich als Text bzw. für Screenreader lesbar (NFA-BAR-03) |
+| FA-DSH-06 | Bestes Fest des Jahres nach Ø Brutto/Tag | S | Bei Gleichstand das frühere Fest |
+| FA-DSH-07 | Bester Tag (höchste Tageseinnahmen) mit Datum und Fest | S | Theoretische Beträge zählen nicht |
+| FA-DSH-08 | Ø pro Wochentag (Regel 16) | K | Nur Wochentage mit mindestens einem Arbeitstag |
+| FA-DSH-09 | Abzüge nach Kategorie und einbehaltene Steuer (Info) im Jahr | K | Summe = Abzüge der Jahresübersicht |
+| FA-DSH-10 | Gesamt-Netto über alle Jahre | S | = FA-AUS-04 |
+| FA-DSH-11 | Jeder Block führt zur passenden Detailansicht | S | E2E-Navigation je Block |
+| FA-DSH-12 | Blöcke ohne aussagekräftige Daten werden ausgeblendet | S | Leere App zeigt nur den leeren Zustand |
+| NFA-DSH-01 | Dashboard lädt bei 10 Jahren Daten in ≤ 200 ms (wie NFA-PER-03); Diagramme ohne zusätzliche Bibliothek oder mit einer kleinen (Bundle-Budget NFA-PER-04) | S | Lasttest |
+
 ### 2.6 Datenhaltung (DAT)
 
 | ID | Anforderung | Prio | Abnahmekriterium |

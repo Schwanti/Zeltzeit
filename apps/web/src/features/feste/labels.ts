@@ -6,6 +6,7 @@ import {
   type FestKind,
   type FestStatus,
   type PayModel,
+  type ShiftRole,
 } from '@zeltzeit/core';
 import { t, type MessageKey } from '../../i18n/index.ts';
 
@@ -49,6 +50,14 @@ const CATEGORY_KEYS: Record<Category, MessageKey> = {
   tax_withheld: 'category.tax_withheld',
 };
 
+const ROLE_KEYS: Record<ShiftRole, MessageKey> = {
+  server: 'shiftRole.server',
+  busser: 'shiftRole.busser',
+  bar: 'shiftRole.bar',
+  other: 'shiftRole.other',
+};
+
+export const shiftRoleLabel = (role: ShiftRole) => t(ROLE_KEYS[role]);
 export const categoryLabel = (category: Category) => t(CATEGORY_KEYS[category]);
 export const festKindLabel = (kind: FestKind) => t(KIND_KEYS[kind]);
 export const payModelLabel = (model: PayModel) => t(PAY_MODEL_KEYS[model]);

@@ -74,37 +74,6 @@
   font-size: var(--font-size-sm);
 }
 
-.chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 40px;
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-line);
-  border-radius: 20px;
-  font-size: var(--font-size-sm);
-  cursor: pointer;
-}
-
-.chip:has(:checked) {
-  background: var(--color-text);
-  border-color: var(--color-text);
-  color: var(--color-bg);
-}
-
-.chip:has(:focus-visible) {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
 .dateInput {
   min-height: 40px;
   padding: 0 var(--space-3);
@@ -151,4 +120,39 @@
   gap: var(--space-1);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
+}
+
+.shares {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.shareList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.shareRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.shareInput {
+  width: 8em;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-align: right;
 }

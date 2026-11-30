@@ -9,6 +9,7 @@ import type { z } from 'zod';
 import {
   calculateFest,
   dailyFigures,
+  sharesOf,
   festYear,
   summarizeYears,
   type DayFigures,
@@ -28,10 +29,18 @@ import {
   type Id,
   type PayModel,
   type Shift,
+  type ShiftRole,
+  type ShiftStatus,
 } from '../domain/model.ts';
-import type { Cent } from '../domain/money.ts';
+import { sumCents, type Cent } from '../domain/money.ts';
 import { entrySchema, festSchema, shiftSchema } from '../domain/schemas.ts';
-import { toTimestamp, workdayOf, type IsoDate, type Timestamp } from '../domain/time.ts';
+import {
+  toTimestamp,
+  workdayOf,
+  type IsoDate,
+  type LocalTime,
+  type Timestamp,
+} from '../domain/time.ts';
 import type {
   Clock,
   CurrentUser,
@@ -83,6 +92,12 @@ export interface AddDayEntryInput {
   readonly note?: string | null;
 }
 
+/** Anteil einer Sammelbuchung an einem Tag (manuelle Verteilung, Regel 8). */
+export interface DayShare {
+  readonly date: IsoDate;
+  readonly amount: Cent;
+}
+
 export interface AddMultiDayEntryInput {
   readonly festId: Id;
   /** Mindestens zwei verschiedene Tage, z. B. „Sa+So zusammen“ (FA-BUC-04). */
@@ -92,6 +107,8 @@ export interface AddMultiDayEntryInput {
   readonly amount: Cent;
   readonly certainty?: Certainty;
   readonly note?: string | null;
+  /** Manuelle Anteile je Tag; ohne Angabe gleichmäßig verteilt. */
+  readonly shares?: readonly DayShare[];
 }
 
 export interface UpdateEntryInput {
@@ -101,6 +118,11 @@ export interface UpdateEntryInput {
   readonly note?: string | null;
   /** Nur bei Buchungen für genau einen Tag: verschiebt die Buchung auf dieses Datum. */
   readonly date?: IsoDate;
+  /**
+   * Nur bei Sammelbuchungen: manuelle Anteile je Tag, `null` = gleichmäßig.
+   * Wer den Betrag einer manuell verteilten Buchung ändert, gibt die Anteile mit an.
+   */
+  readonly shares?: readonly DayShare[] | null;
 }
 
 export interface EntryDetails {
@@ -108,6 +130,29 @@ export interface EntryDetails {
   readonly fest: Fest;
   /** Tage der Buchung, aufsteigend; leer bei Fest-Posten. */
   readonly dates: IsoDate[];
+  /** Anteile je Tag bei Sammelbuchungen, nach Datum; sonst leer. */
+  readonly shares: DayShare[];
+}
+
+export interface UpdateShiftInput {
+  /** Verschiebt den Tag mit allen Buchungen; an dem Datum darf es noch keinen Tag geben. */
+  readonly date?: IsoDate;
+  /** Beginn und Ende nur zusammen setzen oder leeren (FA-SCH-04). */
+  readonly start?: LocalTime | null;
+  readonly end?: LocalTime | null;
+  readonly role?: ShiftRole | null;
+  readonly roleNote?: string | null;
+  readonly status?: ShiftStatus;
+  readonly note?: string | null;
+}
+
+export interface ShiftDetails {
+  readonly shift: Shift;
+  readonly fest: Fest;
+  /** Buchungen nur für diesen Tag; sie werden beim Löschen des Tages mit gelöscht. */
+  readonly ownEntries: number;
+  /** Sammelbuchungen, die diesen Tag einschließen; sie werden beim Löschen neu verteilt. */
+  readonly sharedEntries: number;
 }
 
 export interface ImportSummary {
@@ -240,6 +285,49 @@ export function createUseCases(deps: Dependencies) {
       const shift = await shifts.get(owner(), shiftId);
       if (shift) await shifts.update(touch(shift, { deletedAt: toTimestamp(clock.now()) }));
     }
+  };
+
+  /**
+   * Manuelle Verteilung aus Anteilen je Tag (Regel 8): genau ein Anteil pro Tag der
+   * Buchung, keiner negativ, zusammen exakt der Betrag.
+   */
+  const manualDistribution = (
+    shares: readonly DayShare[],
+    dayShifts: readonly Shift[],
+    amount: Cent,
+  ) => {
+    const byDate = new Map(dayShifts.map((shift) => [shift.date, shift.id]));
+    const dates = shares.map((share) => share.date);
+    if (
+      new Set(dates).size !== dates.length ||
+      dates.length !== byDate.size ||
+      !dates.every((date) => byDate.has(date))
+    ) {
+      throw new ValidationError([
+        { path: 'shares', message: 'Gib für jeden Tag der Buchung genau einen Anteil an' },
+      ]);
+    }
+    if (shares.some((share) => !Number.isSafeInteger(share.amount) || share.amount < 0)) {
+      throw new ValidationError([{ path: 'shares', message: 'Anteile dürfen nicht negativ sein' }]);
+    }
+    if (sumCents(shares.map((share) => share.amount)) !== amount) {
+      throw new ValidationError([
+        { path: 'shares', message: 'Die Anteile müssen zusammen genau den Betrag ergeben' },
+      ]);
+    }
+    return {
+      kind: 'manual' as const,
+      shares: shares.map((share) => ({
+        shiftId: byDate.get(share.date) as Id,
+        amount: share.amount,
+      })),
+    };
+  };
+
+  const requireShift = async (shiftId: Id): Promise<Shift> => {
+    const shift = await shifts.get(owner(), shiftId);
+    if (!shift) throw new NotFoundError('Tag', shiftId);
+    return shift;
   };
 
   /** Schlüssel zum Erkennen schon vorhandener Feste: Name und erster Tag. */
@@ -403,7 +491,8 @@ export function createUseCases(deps: Dependencies) {
     },
 
     /**
-     * Sammelbuchung: ein Betrag für mehrere Tage, gleichmäßig verteilt (FA-BUC-04, Regel 8).
+     * Sammelbuchung: ein Betrag für mehrere Tage, gleichmäßig oder manuell verteilt
+     * (FA-BUC-04, Regel 8).
      * Fehlende Schichten werden angelegt; alles wird atomar gespeichert.
      */
     async addMultiDayEntry(
@@ -427,7 +516,9 @@ export function createUseCases(deps: Dependencies) {
           category: input.category ?? defaultDailyCategory(fest.payModel),
           amount: input.amount,
           certainty: input.certainty ?? 'confirmed',
-          distribution: { kind: 'even' as const },
+          distribution: input.shares
+            ? manualDistribution(input.shares, dayShifts, input.amount)
+            : { kind: 'even' as const },
           note: optional(input.note),
         });
         await entries.create(entry);
@@ -458,12 +549,18 @@ export function createUseCases(deps: Dependencies) {
       const entry = await entries.get(owner(), entryId);
       if (!entry) throw new NotFoundError('Buchung', entryId);
       const fest = await requireFest(entry.festId);
-      const entryShifts = await Promise.all(entry.shiftIds.map((id) => shifts.get(owner(), id)));
-      const dates = entryShifts
-        .filter((shift): shift is Shift => shift !== undefined)
-        .map((shift) => shift.date)
-        .sort();
-      return { entry, fest, dates };
+      const entryShifts = (
+        await Promise.all(entry.shiftIds.map((id) => shifts.get(owner(), id)))
+      ).filter((shift): shift is Shift => shift !== undefined);
+      const byId = new Map(entryShifts.map((shift) => [shift.id, shift]));
+      const dates = entryShifts.map((shift) => shift.date).sort();
+      const shares =
+        entry.shiftIds.length > 1
+          ? sharesOf(entry, byId)
+              .map(({ shiftId, amount }) => ({ date: byId.get(shiftId)?.date as IsoDate, amount }))
+              .sort((a, b) => a.date.localeCompare(b.date))
+          : [];
+      return { entry, fest, dates, shares };
     },
 
     /**
@@ -490,11 +587,33 @@ export function createUseCases(deps: Dependencies) {
           const target = await ensureShift(entry.festId, changes.date);
           if (target.id !== currentShiftId) shiftIds = [target.id];
         }
+        const amount = changes.amount ?? entry.amount;
+        let distribution = entry.distribution;
+        if (changes.shares !== undefined) {
+          if (entry.shiftIds.length < 2) {
+            throw new ValidationError([
+              { path: 'shares', message: 'Anteile gibt es nur bei Buchungen für mehrere Tage' },
+            ]);
+          }
+          const entryShifts = await Promise.all(entry.shiftIds.map(requireShift));
+          distribution =
+            changes.shares === null
+              ? { kind: 'even' }
+              : manualDistribution(changes.shares, entryShifts, amount);
+        } else if (distribution?.kind === 'manual' && amount !== entry.amount) {
+          throw new ValidationError([
+            {
+              path: 'shares',
+              message: 'Gib die Anteile neu an, wenn sich der Betrag ändert',
+            },
+          ]);
+        }
         const updated = validate(
           entrySchema,
           touch(entry, {
             shiftIds,
-            amount: changes.amount ?? entry.amount,
+            distribution,
+            amount,
             category: changes.category ?? entry.category,
             certainty: changes.certainty ?? entry.certainty,
             note: changes.note === undefined ? entry.note : optional(changes.note),
@@ -532,6 +651,87 @@ export function createUseCases(deps: Dependencies) {
           if (shift?.deletedAt) await shifts.update(touch(shift, { deletedAt: null }));
         }
       });
+    },
+
+    /** Tag mit Fest und Anzahl betroffener Buchungen, z. B. zum Bearbeiten (FA-SCH-08). */
+    async getShift(shiftId: Id): Promise<ShiftDetails> {
+      const shift = await requireShift(shiftId);
+      const fest = await requireFest(shift.festId);
+      const related = (await entries.listByFest(owner(), fest.id)).filter((entry) =>
+        entry.shiftIds.includes(shift.id),
+      );
+      return {
+        shift,
+        fest,
+        ownEntries: related.filter((entry) => entry.shiftIds.length === 1).length,
+        sharedEntries: related.filter((entry) => entry.shiftIds.length > 1).length,
+      };
+    },
+
+    /**
+     * Tag bearbeiten: Uhrzeiten, Rolle, ausgefallen, Notiz, Datum (FA-SCH-04, -06, -07, -08).
+     * Nicht übergebene Felder bleiben unverändert.
+     */
+    async updateShift(shiftId: Id, changes: UpdateShiftInput): Promise<Shift> {
+      const shift = await requireShift(shiftId);
+      return transaction.run(async () => {
+        if (changes.date !== undefined && changes.date !== shift.date) {
+          const other = await shifts.findByDate(owner(), shift.festId, changes.date);
+          if (other) {
+            throw new ValidationError([
+              {
+                path: 'date',
+                message: 'An diesem Tag gibt es bei diesem Fest schon einen Eintrag',
+              },
+            ]);
+          }
+        }
+        const pick = <K extends keyof UpdateShiftInput & keyof Shift>(key: K) =>
+          (changes[key] === undefined ? shift[key] : changes[key]) as Shift[K];
+        const updated = validate(
+          shiftSchema,
+          touch(shift, {
+            date: pick('date'),
+            start: pick('start'),
+            end: pick('end'),
+            role: pick('role'),
+            roleNote: changes.roleNote === undefined ? shift.roleNote : optional(changes.roleNote),
+            status: pick('status'),
+            note: changes.note === undefined ? shift.note : optional(changes.note),
+          }),
+        );
+        await shifts.update(updated);
+        return updated;
+      });
+    },
+
+    /**
+     * Tag löschen (FA-SCH-08): Buchungen nur für diesen Tag werden mit gelöscht,
+     * Sammelbuchungen gelten danach nur noch für die übrigen Tage und werden gleichmäßig
+     * neu verteilt; bleibt ein Tag übrig, werden sie zur Tagesbuchung.
+     */
+    async deleteShift(shiftId: Id): Promise<void> {
+      const shift = await requireShift(shiftId);
+      await transaction.run(async () => {
+        const deletedAt = toTimestamp(clock.now());
+        for (const entry of await entries.listByFest(owner(), shift.festId)) {
+          if (!entry.shiftIds.includes(shift.id)) continue;
+          const remaining = entry.shiftIds.filter((id) => id !== shift.id);
+          await entries.update(
+            remaining.length === 0
+              ? touch(entry, { deletedAt })
+              : validate(
+                  entrySchema,
+                  touch(entry, {
+                    shiftIds: remaining,
+                    distribution: remaining.length > 1 ? { kind: 'even' } : null,
+                  }),
+                ),
+          );
+        }
+        await shifts.update(touch(shift, { deletedAt }));
+      });
+      logger.info('Tag gelöscht', { shiftId: shift.id });
     },
 
     /**

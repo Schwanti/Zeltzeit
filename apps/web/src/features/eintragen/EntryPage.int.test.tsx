@@ -106,7 +106,7 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/eintragen`, app);
     await user.click(await screen.findByRole('radio', { name: 'Anderes Datum' }));
-    await tap(user, '300');
+    await tap(user, '303');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Wähle ein Datum.');
 
@@ -114,7 +114,7 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
       screen.getByLabelText('Anderes Datum', { selector: 'input[type="date"]' }),
       '2026-09-05',
     );
-    expect(screen.getByLabelText('Betrag')).toHaveValue('300');
+    expect(screen.getByLabelText('Betrag')).toHaveValue('303');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('gross');
     expect((await app.useCases.getFestDetails(fest.id)).days[0]?.date).toBe('2026-09-05');
@@ -184,6 +184,56 @@ describe('[FA-BUC-04] Lohn für mehrere Tage', () => {
       ['2026-09-06', euro(320)],
     ]);
     expect(details.figures.gross).toBe(euro(640));
+  });
+
+  it('verteilt einen Betrag manuell und prüft die Summe', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+
+    await chooseRange(user, '2026-09-05', '2026-09-06');
+    await tap(user, '444');
+    await user.click(screen.getByRole('switch', { name: 'Selbst auf die Tage verteilen' }));
+    await user.type(screen.getByLabelText('Anteil Sa 05.09.'), '303');
+    expect(screen.getByTestId('shares-open')).toHaveTextContent('Noch zu verteilen: 141,00');
+    await user.type(screen.getByLabelText('Anteil So 06.09.'), '152');
+    expect(screen.getByTestId('shares-open')).toHaveTextContent('Zu viel verteilt: 11,00');
+
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      /Die Anteile ergeben 455,00.€, der Betrag ist 444,00.€\./,
+    );
+    expect(await entriesOf(app, fest.id)).toEqual([]);
+
+    await user.clear(screen.getByLabelText('Anteil So 06.09.'));
+    await user.type(screen.getByLabelText('Anteil So 06.09.'), '141');
+    expect(screen.getByTestId('shares-open')).toHaveTextContent('vollständig verteilt');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+
+    const details = await app.useCases.getFestDetails(fest.id);
+    expect(details.days.map((d) => [d.date, d.income])).toEqual([
+      ['2026-09-05', euro(303)],
+      ['2026-09-06', euro(141)],
+    ]);
+  });
+
+  it('verlangt für jeden Tag einen Anteil, 0 ist erlaubt', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+
+    await chooseRange(user, '2026-09-05', '2026-09-06');
+    await tap(user, '232');
+    await user.click(screen.getByRole('switch', { name: 'Selbst auf die Tage verteilen' }));
+    await user.type(screen.getByLabelText('Anteil Sa 05.09.'), '232');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('So 06.09.: Gib einen Betrag ein');
+    await user.type(screen.getByLabelText('Anteil So 06.09.'), '0');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+    const [entry] = await entriesOf(app, fest.id);
+    expect(entry?.distribution?.kind).toBe('manual');
   });
 
   it('bucht einen Bereich mit nur einem Tag als normalen Tag', async () => {
