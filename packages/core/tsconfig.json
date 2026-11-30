@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    // Bewusst ohne "DOM": @zeltzeit/core darf keine Browser-APIs nutzen (ADR 0009, NFA-ERW-07).
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src"]
+}

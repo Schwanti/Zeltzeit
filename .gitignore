@@ -1,2 +1,18 @@
-# Lokale, private Daten – niemals committen
+# Lokale, private Daten – niemals committen (ADR 0007)
 private/
+
+# Abhängigkeiten und Build-Ergebnisse
+node_modules/
+dist/
+*.tsbuildinfo
+.vite/
+
+# Tests
+coverage/
+playwright-report/
+test-results/
+
+# Lokale Umgebung
+.env.local
+.env.*.local
+.DS_Store

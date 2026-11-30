@@ -6,7 +6,7 @@ Verdienst-Tracker für Festbedienungen: Einsätze auf Bierzelten, Volksfesten, H
 - Alle Daten bleiben auf dem Gerät, ohne Konto und ohne Server
 - Datensicherung per Backup-Datei und CSV-Export
 
-**Status:** Planung abgeschlossen, Umsetzung startet mit Meilenstein M0.
+**Status:** In Entwicklung, Meilenstein M0 (Fundament).
 
 ## Dokumentation
 
@@ -20,4 +20,25 @@ Verdienst-Tracker für Festbedienungen: Einsätze auf Bierzelten, Volksfesten, H
 
 ## Entwicklung
 
-Befehle zum Starten, Testen und Bauen folgen mit Meilenstein M0.
+Voraussetzung: Node.js 22 (siehe `.nvmrc`).
+
+```bash
+npm install          # Abhängigkeiten aller Pakete installieren
+npm run dev          # App lokal starten (http://localhost:5173)
+npm run build        # Produktions-Build nach apps/web/dist
+npm run preview      # Produktions-Build lokal ansehen
+npm run lint         # ESLint, bricht bei jeder Warnung ab
+npm run typecheck    # TypeScript-Prüfung aller Pakete
+npm run format       # Code mit Prettier formatieren
+npm run check        # Alles zusammen: Format, Lint, Typen, Build
+```
+
+### Aufbau
+
+```
+packages/core/   @zeltzeit/core – Domäne, Use Cases, Ports (ohne Browser-APIs)
+apps/web/        React-PWA
+docs/            Konzept, Anforderungen, Testkonzept, ADRs, Backlog
+```
+
+Details zur Architektur: [ADR 0009](docs/adr/0009-erweiterbarkeit.md).
