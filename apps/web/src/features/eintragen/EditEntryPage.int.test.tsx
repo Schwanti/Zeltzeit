@@ -26,14 +26,14 @@ describe('[FA-BUC-07] Buchung bearbeiten', () => {
     const { app, fest, entry } = await prepare();
     const { router } = renderApp(`/feste/${fest.id}/buchungen/${entry.id}`, app);
 
-    expect(await screen.findByLabelText('Betrag')).toHaveTextContent('333,50 €');
+    expect(await screen.findByLabelText('Betrag')).toHaveValue('333,50');
+    expect(screen.getByLabelText('Betrag')).not.toHaveFocus();
     expect(screen.getByRole('radio', { name: 'Tagesverdienst' })).toBeChecked();
     expect(screen.getByLabelText('Tag')).toHaveValue('2026-09-11');
     expect(screen.getByLabelText(/Notiz/)).toHaveValue('Box 7');
 
-    await user.click(screen.getByRole('button', { name: 'Letzte Ziffer löschen' }));
-    await user.click(screen.getByRole('button', { name: 'Letzte Ziffer löschen' }));
-    await user.click(screen.getByRole('button', { name: 'Letzte Ziffer löschen' }));
+    await user.clear(screen.getByLabelText('Betrag'));
+    await user.type(screen.getByLabelText('Betrag'), '333');
     await user.click(screen.getByRole('switch', { name: 'Betrag ist geschätzt' }));
     await user.clear(screen.getByLabelText('Tag'));
     await user.type(screen.getByLabelText('Tag'), '2026-09-12');
@@ -110,9 +110,7 @@ describe('[FA-FEST-06] Nachzahlung bei offenem Fest', () => {
     await app.useCases.changeFestStatus(fest.id, { type: 'end', expectsBackPayment: true });
     renderApp(`/feste/${fest.id}/posten`, app);
 
-    for (const digit of '66') {
-      await user.click(await screen.findByRole('button', { name: digit }));
-    }
+    await user.type(await screen.findByLabelText('Betrag'), '66');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     expect(await screen.findByRole('status')).toHaveTextContent('Nachzahlung gespeichert');
 

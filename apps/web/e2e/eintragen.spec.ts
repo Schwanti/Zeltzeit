@@ -8,18 +8,16 @@ async function createFest(page: Page, name: string) {
   await expect(page.getByRole('heading', { name })).toBeVisible();
 }
 
+/** Betrag ins Betragsfeld tippen (Zahlentastatur des Handys). */
 async function tap(page: Page, keys: string) {
-  const keypad = page.getByRole('group', { name: 'Zahlentastatur' });
-  for (const key of keys) {
-    await keypad.getByRole('button', { name: key === ',' ? 'Komma' : key, exact: true }).click();
-  }
+  await page.getByLabel('Betrag', { exact: true }).fill(keys);
 }
 
 test.describe('Eintragen', () => {
   test('[E2E-02] nach der Schicht: Betrag tippen und speichern', async ({ page }) => {
     await createFest(page, 'Volksfest Musterstadt');
 
-    // Tap 1: „Schicht eintragen“ – Ziffern – Tap 2: „Speichern“.
+    // Tap 1: „Schicht eintragen“ – Betrag tippen (Feld ist fokussiert) – Tap 2: „Speichern“.
     await page.getByRole('link', { name: 'Schicht eintragen' }).click();
     await tap(page, '480');
     await page.getByRole('button', { name: 'Speichern' }).click();

@@ -18,8 +18,7 @@ import {
   type Id,
   type IsoDate,
 } from '@zeltzeit/core';
-import { Delete } from 'lucide-react';
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
@@ -32,13 +31,7 @@ import { amountErrorText, formatDay } from '../../ui/format.ts';
 import { LoadState } from '../../ui/LoadState.tsx';
 import { categoryLabel } from '../feste/labels.ts';
 import styles from './EntryPage.module.css';
-import {
-  KEYPAD_LAYOUT,
-  applyKey,
-  inputFromCents,
-  keyFromKeyboard,
-  type KeypadKey,
-} from './keypad.ts';
+import { inputFromCents, sanitizeAmountInput } from './amountInput.ts';
 
 export type EntryLevel = 'day' | 'fest';
 
@@ -126,30 +119,14 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
-  const press = (key: KeypadKey) => {
-    setInput((current) => applyKey(current, key));
-    setError(undefined);
-  };
+  const amountId = useId();
+  const amountRef = useRef<HTMLInputElement>(null);
 
-  // Physische Tastatur (Desktop, Bluetooth): Ziffern, Komma, Löschen.
-  const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
-    const target = event.target as HTMLElement | null;
-    if (target?.closest('input, textarea, select')) return;
-    const key = keyFromKeyboard(event.key);
-    if (key) {
-      event.preventDefault();
-      press(key);
-    }
-  });
+  // Beim Eintragen ist der Betrag fast immer das Einzige, was getippt wird:
+  // Feld direkt fokussieren, damit die Zahlentastatur des Handys aufgeht (NFA-BED-03).
   useEffect(() => {
-    const listener = (event: KeyboardEvent) => {
-      onKeyDown(event);
-    };
-    window.addEventListener('keydown', listener);
-    return () => {
-      window.removeEventListener('keydown', listener);
-    };
-  }, []);
+    if (!original) amountRef.current?.focus();
+  }, [original]);
 
   const resolveDates = (): ResolvedDates => {
     switch (dateChoice) {
@@ -254,20 +231,43 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
     >
       <p className={styles['festName']}>{fest.name}</p>
 
-      <output
-        className={styles['amount']}
-        aria-live="polite"
-        aria-label={t('entry.amount')}
-        data-empty={input === '' ? 'true' : undefined}
-        data-invalid={error ? 'true' : undefined}
-      >
-        {t('entry.amountValue', { amount: input || '0' })}
-      </output>
-      {error ? (
-        <p role="alert" className={styles['error']}>
-          {error}
-        </p>
-      ) : null}
+      <div className={styles['amountRow']}>
+        <label htmlFor={amountId} className={styles['amountLabel']}>
+          {t('entry.amount')}
+        </label>
+        <div className={styles['amountField']} data-invalid={error ? 'true' : undefined}>
+          <input
+            ref={amountRef}
+            id={amountId}
+            className={styles['amountInput']}
+            type="text"
+            inputMode="decimal"
+            enterKeyHint="done"
+            autoComplete="off"
+            placeholder={t('entry.amountPlaceholder')}
+            value={input}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={error ? `${amountId}-error` : undefined}
+            onChange={(event) => {
+              setInput(sanitizeAmountInput(event.target.value));
+              setError(undefined);
+            }}
+          />
+          <span className={styles['currency']} aria-hidden="true">
+            {t('entry.currency')}
+          </span>
+        </div>
+        {error ? (
+          <p id={`${amountId}-error`} role="alert" className={styles['error']}>
+            {error}
+          </p>
+        ) : null}
+      </div>
+
+      {/* „Speichern“ direkt unter dem Betrag: auch bei offener Handy-Tastatur erreichbar. */}
+      <Button type="submit" variant="primary" fullWidth disabled={saving}>
+        {t('entry.save')}
+      </Button>
 
       {edit && level === 'day' && editDates.length === 1 ? (
         <label className={styles['rangeField']}>
@@ -400,31 +400,6 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
         />
       </label>
 
-      <div className={styles['keypad']} role="group" aria-label={t('entry.keypad')}>
-        {KEYPAD_LAYOUT.map((key) => (
-          <button
-            key={key}
-            type="button"
-            className={styles['key']}
-            aria-label={
-              key === 'delete'
-                ? t('entry.key.delete')
-                : key === ','
-                  ? t('entry.key.comma')
-                  : undefined
-            }
-            onClick={() => {
-              press(key);
-            }}
-          >
-            {key === 'delete' ? <Delete size={24} strokeWidth={1.75} aria-hidden="true" /> : key}
-          </button>
-        ))}
-      </div>
-
-      <Button type="submit" variant="primary" fullWidth disabled={saving}>
-        {t('entry.save')}
-      </Button>
       {original ? (
         <Button
           fullWidth

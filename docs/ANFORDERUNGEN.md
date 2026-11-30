@@ -142,7 +142,7 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 |---|---|:-:|---|
 | NFA-BED-01 | Mobile first, einhändig bedienbar; Hauptaktionen im unteren Bildschirmdrittel | M | Review auf 6,1″-Gerät |
 | NFA-BED-02 | Tagesbetrag nach Schichtende in ≤ 10 s erfasst | M | Gemessen im E2E-Szenario |
-| NFA-BED-03 | Numerische Tastatur bei Betragsfeldern | M | `inputmode="decimal"` |
+| NFA-BED-03 | Betragseingabe über die Zahlentastatur des Handys; Betragsfeld oben und beim Eintragen fokussiert, „Speichern“ direkt darunter | M | `inputmode="decimal"`; Betrag bei offener Tastatur sichtbar |
 | NFA-BED-04 | Keine Datenverluste durch Abbrechen: ungespeicherte Eingabe wird beim Schließen nachgefragt | M | — |
 | NFA-BED-05 | Fehlermeldungen sagen, was falsch ist und wie man es behebt | M | Copy-Review |
 | NFA-BED-06 | Fachsprache der Bedienungen (Provision, Nachzahlung, Abräumer) statt Buchhaltungs- oder Technikbegriffen | M | Copy-Review |

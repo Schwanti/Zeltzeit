@@ -1,11 +1,9 @@
 import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 
+/** Betrag ins Betragsfeld tippen (Zahlentastatur des Handys). */
 async function tap(page: Page, keys: string) {
-  const keypad = page.getByRole('group', { name: 'Zahlentastatur' });
-  for (const key of keys) {
-    await keypad.getByRole('button', { name: key === ',' ? 'Komma' : key, exact: true }).click();
-  }
+  await page.getByLabel('Betrag', { exact: true }).fill(keys);
 }
 
 /** Erfundenes Fest mit einem Tag zu 333 €. */
@@ -25,8 +23,7 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
     await festWithDay(page);
 
     await page.getByRole('link', { name: /Tagesverdienst/ }).click();
-    await page.getByRole('button', { name: 'Letzte Ziffer löschen' }).click();
-    await tap(page, '4');
+    await tap(page, '334');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByTestId('net')).toHaveText(/^334,00\s€$/);
 
