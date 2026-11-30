@@ -41,12 +41,13 @@ function fakeClient(initial: unknown = null) {
   };
 }
 
-function setup(initial: unknown = null, fetchImpl?: typeof fetch) {
+function setup(initial: unknown = null, fetchImpl?: typeof fetch, redirect: string | null = null) {
   const fake = fakeClient(initial);
   const env = {
     appUrl: 'https://schwanti.github.io/Zeltzeit/',
     fetch: fetchImpl ?? vi.fn(),
     cleanUrl: vi.fn(),
+    readRedirectError: vi.fn((): string | null => redirect),
   };
   const auth = createSupabaseAuth(CONFIG, fake.client as unknown as AuthClient, env);
   return { ...fake, env, auth };
@@ -88,6 +89,21 @@ describe('[FA-KON-02] Sitzung', () => {
   it('Konten ohne E-Mail haben email = null', async () => {
     const { auth } = setup({ user: { id: USER_ID } });
     expect((await auth.state()).user?.email).toBeNull();
+  });
+});
+
+describe('[FA-KON-01] Fehler beim Rücksprung von Google oder aus E-Mail-Links', () => {
+  it.each([
+    ['unexpected_failure', 'provider_failed'],
+    ['server_error', 'provider_failed'],
+    ['otp_expired', 'link_expired'],
+    ['access_denied', null],
+    [null, null],
+  ] as const)('%s → %s', async (raw, code) => {
+    const { auth, env } = setup(null, undefined, raw);
+    expect(auth.redirectError()).toBe(code);
+    await auth.state();
+    expect(env.cleanUrl).toHaveBeenCalled();
   });
 });
 
@@ -235,11 +251,28 @@ describe('browserEnvironment', () => {
     window.history.replaceState(null, '', '/Zeltzeit/?code=abc&x=1#/feste');
     const env = browserEnvironment();
     expect(env.appUrl).toBe('http://localhost:3000/Zeltzeit/');
+    expect(env.readRedirectError()).toBeNull();
     env.cleanUrl();
     expect(window.location.search).toBe('?x=1');
     expect(window.location.hash).toBe('#/feste');
     env.cleanUrl();
     expect(window.location.search).toBe('?x=1');
+  });
+
+  it('liest Fehler aus Adresse und Hash und räumt beides auf', () => {
+    window.history.replaceState(
+      null,
+      '',
+      '/Zeltzeit/?error=server_error&error_code=unexpected_failure&error_description=x#error=server_error&error_code=unexpected_failure',
+    );
+    const env = browserEnvironment();
+    expect(env.readRedirectError()).toBe('unexpected_failure');
+    env.cleanUrl();
+    expect(window.location.search).toBe('');
+    expect(window.location.hash).toBe('');
+
+    window.history.replaceState(null, '', '/Zeltzeit/#error=access_denied&sb=');
+    expect(browserEnvironment().readRedirectError()).toBe('access_denied');
   });
 
   it('nutzt fetch des Browsers', async () => {

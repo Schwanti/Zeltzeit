@@ -79,9 +79,27 @@ interface Environment {
   /** Adresse, zu der Google und E-Mail-Links zurückführen (Basis der App). */
   readonly appUrl: string;
   readonly fetch: typeof fetch;
-  /** Entfernt `?code=…` nach der Anmeldung aus der Adresse. */
+  /** Entfernt `?code=…` und Fehlerangaben nach der Anmeldung aus der Adresse. */
   readonly cleanUrl: () => void;
+  /** Fehlercode, mit dem Supabase zurückgeleitet hat (`error_code` bzw. `error`). */
+  readonly readRedirectError: () => string | null;
 }
+
+const URL_PARAMS = ['code', 'error', 'error_code', 'error_description'];
+
+/** Fehler stehen je nach Ablauf in der Abfrage (`?error=…`) oder im Hash (`#error=…`). */
+function redirectParams(): URLSearchParams[] {
+  const hash = window.location.hash.startsWith('#error') ? window.location.hash.slice(1) : '';
+  return [new URLSearchParams(window.location.search), new URLSearchParams(hash)];
+}
+
+/** Rohe Fehlercodes von Supabase; ein Abbruch durch den Nutzer ist kein Fehler. */
+const REDIRECT_CODES: Record<string, AuthErrorCode | null> = {
+  access_denied: null,
+  otp_expired: 'link_expired',
+  flow_state_expired: 'link_expired',
+  flow_state_not_found: 'link_expired',
+};
 
 export function browserEnvironment(): Environment {
   return {
@@ -89,9 +107,21 @@ export function browserEnvironment(): Environment {
     fetch: (...args) => window.fetch(...args),
     cleanUrl: () => {
       const url = new URL(window.location.href);
-      if (!url.searchParams.has('code')) return;
-      url.searchParams.delete('code');
+      const dirty =
+        URL_PARAMS.some((name) => url.searchParams.has(name)) || url.hash.startsWith('#error');
+      if (!dirty) return;
+      URL_PARAMS.forEach((name) => {
+        url.searchParams.delete(name);
+      });
+      if (url.hash.startsWith('#error')) url.hash = '';
       window.history.replaceState(window.history.state, '', url.toString());
+    },
+    readRedirectError: () => {
+      for (const params of redirectParams()) {
+        const code = params.get('error_code') ?? params.get('error');
+        if (code) return code;
+      }
+      return null;
     },
   };
 }
@@ -102,6 +132,14 @@ export function createSupabaseAuth(
   env: Environment = browserEnvironment(),
 ): AuthPort {
   let current: AuthState = { user: null, passwordRecovery: false };
+  // Vor dem Aufräumen der Adresse lesen (FA-KON-01: Fehler nicht verschlucken).
+  const rawRedirectError = env.readRedirectError();
+  const redirectError: AuthErrorCode | null =
+    rawRedirectError === null
+      ? null
+      : rawRedirectError in REDIRECT_CODES
+        ? (REDIRECT_CODES[rawRedirectError] ?? null)
+        : 'provider_failed';
   const listeners = new Set<(state: AuthState) => void>();
   const emit = (next: AuthState) => {
     current = next;
@@ -166,6 +204,7 @@ export function createSupabaseAuth(
       run(() => client.resetPasswordForEmail(email.trim(), { redirectTo: env.appUrl })),
     updatePassword: (password) => run(() => client.updateUser({ password })),
     signOut: () => run(() => client.signOut()),
+    redirectError: () => redirectError,
     async signupAllowed() {
       try {
         const response = await env.fetch(`${config.url}/auth/v1/settings`, {
@@ -198,5 +237,6 @@ export function createLocalAuth(userId: Id): AuthPort {
     updatePassword: nothing,
     signOut: nothing,
     signupAllowed: () => Promise.resolve(false),
+    redirectError: () => null,
   };
 }

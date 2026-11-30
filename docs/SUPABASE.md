@@ -49,3 +49,14 @@ Stand 30.11.2026: `20261130120000_grundschema.sql` ist im Projekt eingespielt (�
 ## 5. Öffentliche Werte für die App
 
 Projekt-URL und öffentlicher Schlüssel stehen in `apps/web/.env.production` im Repository. Sie sind dafür gedacht, im Browser zu stehen. Wird der öffentliche Schlüssel neu erzeugt, muss diese Datei angepasst werden.
+
+## Fehlersuche
+
+| Beobachtung | Ursache | Abhilfe |
+| --- | --- | --- |
+| Nach der Google-Anmeldung landet man auf `http://localhost:3000/…` | Site URL bzw. Redirect URLs fehlen; Supabase nimmt dann seine Standard-Adresse | Schritt 3: Site URL und Redirect URLs eintragen |
+| `error_description=Unable to exchange external code`, im Auth-Protokoll `invalid_client` | Clientschlüssel von Google falsch eingetragen (z. B. Leerzeichen oder Punkt am Ende) | Schlüssel in Supabase neu einfügen oder in Google Cloud einen neuen anlegen |
+| Google meldet `redirect_uri_mismatch` | Weiterleitungs-URI im Google-Client stimmt nicht | Genau `https://<projekt-id>.supabase.co/auth/v1/callback` eintragen |
+| Google meldet „Zugriff blockiert“ / App nicht verifiziert | Konto ist kein Testnutzer | In Google Cloud unter Zielgruppe als Testnutzer eintragen |
+
+Die Auth-Protokolle stehen in Supabase unter **Logs → Auth**.

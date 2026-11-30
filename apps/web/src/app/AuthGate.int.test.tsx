@@ -72,6 +72,22 @@ describe('[FA-KON-01] Anmeldeseite', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Keine Verbindung');
   });
 
+  it('zeigt einen Fehler vom Rücksprung der Google-Anmeldung', async () => {
+    const { auth, view } = setup();
+    auth.redirectErrorCode = 'provider_failed';
+    view();
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Die Anmeldung mit Google hat nicht geklappt',
+    );
+  });
+
+  it('zeigt einen abgelaufenen Link aus einer E-Mail', async () => {
+    const { auth, view } = setup();
+    auth.redirectErrorCode = 'link_expired';
+    view();
+    expect(await screen.findByRole('alert')).toHaveTextContent('Der Link ist abgelaufen');
+  });
+
   it('meldet unbekannte Fehler verständlich', async () => {
     const user = userEvent.setup();
     const { auth, view } = setup();
