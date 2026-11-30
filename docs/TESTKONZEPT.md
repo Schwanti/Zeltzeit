@@ -1,7 +1,7 @@
 # Zeltzeit – Testkonzept
 
 > Ergänzt [KONZEPT.md](KONZEPT.md) und [ANFORDERUNGEN.md](ANFORDERUNGEN.md).
-> Status: Entwurf v0.1 · Stand: 30.11.2026
+> Status: v1.0 – Planung abgeschlossen · Stand: 30.11.2026
 
 ## 1. Ziele
 

@@ -1,0 +1,84 @@
+# Zeltzeit – Backlog
+
+> Arbeitspakete pro Meilenstein mit den zugehörigen Anforderungs-IDs. Jedes Paket wird als eigener Branch mit Pull Request umgesetzt (ADR 0008).
+> Stand: 30.11.2026
+
+Ein Paket ist fertig, wenn die Definition of Done aus TESTKONZEPT.md, Abschnitt 12, erfüllt ist.
+
+## M0 – Fundament
+
+Ergebnis: lauffähiges Projektgerüst mit CI, fertig getestete Rechenlogik, leere App auf GitHub Pages.
+
+| Nr. | Paket | Anforderungen |
+|---|---|---|
+| M0-01 | Projekt-Setup: Vite, React, TypeScript strict, ESLint, Prettier, `.nvmrc`, npm-Skripte, README-Befehle | NFA-WAR-01, ADR 0006 |
+| M0-02 | CI mit GitHub Actions: Lint, Typecheck, Tests, Build | NFA-WAR-05 |
+| M0-03 | Test-Infrastruktur: Vitest-Projekte Unit/Integration mit Abdeckungsgrenzen, Playwright mit 3 Projekten und einem Smoke-Test, feste Zeitzone und Sprache | NFA-WAR-03, NFA-WAR-04 |
+| M0-04 | Importgrenzen für `src/domain/` per ESLint; `src/domain/README.md` mit Code-Namen der Fachbegriffe | NFA-WAR-02 |
+| M0-05 | Geld: Typ `Cent`, `parseAmount`, `formatAmount`, Eigenschaftstests | NFA-ZUV-01, FA-BUC-09, ADR 0002 |
+| M0-06 | Domänentypen (Fest, Schicht, Buchung, Kategorien, Status) und Zod-Schemas | Konzept Abschnitt 4 |
+| M0-07 | Rechenregeln 1–13 mit Abnahmetests T1–T7 und Eigenschaftstests | FA-AUS-01, FA-AUS-05, FA-ABR-02, FA-BUC-04 |
+| M0-08 | Zeit: Schichtstunden (Mitternacht, Zeitumstellung), Arbeitstag-Grenze 06:00 | FA-SCH-04, FA-SCH-05, ADR 0005 |
+| M0-09 | Fest-Status-Automat mit erlaubten Übergängen | FA-FEST-04, FA-FEST-08 |
+| M0-10 | Design-Tokens (Hell/Dunkel), Grundlayout mit unterer Navigation, Basis-Bausteine Button und Liste | NFA-DES-01–11, ADR 0003 |
+| M0-11 | Deployment nach GitHub Pages aus `main`, Hash-Routing | NFA-BET-01, NFA-BET-02, ADR 0004 |
+| M0-12 | Branch-Schutz für `main` mit Pflicht-CI (Einstellung in GitHub, durch Repo-Inhaber) | NFA-WAR-06, ADR 0008 |
+
+## M1 – Erfassen
+
+Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und löschen.
+
+| Nr. | Paket | Anforderungen |
+|---|---|---|
+| M1-01 | Datenbank-Schema v1 (Dexie), Repositories, Transaktionen, Migrations-Grundgerüst | FA-SCH-01, FA-SCH-02, NFA-ZUV-02, NFA-ZUV-04, NFA-ZUV-05 |
+| M1-02 | Neues Fest anlegen und bearbeiten | FA-FEST-01, FA-FEST-02, FA-FEST-10 |
+| M1-03 | Bildschirm „Heute“ inklusive leerem Zustand und mehreren laufenden Festen | FA-FEST-09, FA-APP-05 |
+| M1-04 | Eingabefenster „Schicht eintragen“: Zahlentastatur, Datum, Kategorie, geschätzt, Notiz | FA-BUC-01, FA-BUC-02, FA-BUC-05, FA-BUC-06, FA-BUC-09, FA-SCH-03, FA-SCH-05, NFA-BED-01–04 |
+| M1-05 | Fest-Posten: Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer (Info) | FA-BUC-03, FA-ABR-01, FA-ABR-02 |
+| M1-06 | Sammelbuchung über mehrere Tage | FA-BUC-04 |
+| M1-07 | Schicht: Uhrzeiten, Rolle, Status ausgefallen; bearbeiten und löschen | FA-SCH-04, FA-SCH-06, FA-SCH-07, FA-SCH-08 |
+| M1-08 | Buchung bearbeiten, löschen mit „Rückgängig“; Fest löschen mit Bestätigung | FA-BUC-07, FA-BUC-08, FA-FEST-03 |
+| M1-09 | Fest beenden, Nachzahlung offen, abschließen, wieder öffnen | FA-FEST-05, FA-FEST-08, FA-ABR-04 |
+
+## M2 – Auswerten
+
+| Nr. | Paket | Anforderungen |
+|---|---|---|
+| M2-01 | Fest-Detail mit allen Kennzahlen, Tagen und Fest-Posten | FA-AUS-01, FA-AUS-05, FA-FEST-11 |
+| M2-02 | Fest-Liste pro Jahr mit Jahressumme und Filter „Nachzahlung offen“ | FA-AUS-03, FA-ABR-04 |
+| M2-03 | Auswertung: Gesamtübersicht über alle Jahre | FA-AUS-04 |
+
+## M3 – Absichern
+
+| Nr. | Paket | Anforderungen |
+|---|---|---|
+| M3-01 | Backup exportieren und wiederherstellen (validiert, atomar, mit Migration) | FA-DAT-01, FA-DAT-02, FA-DAT-03, NFA-SIC-04 |
+| M3-02 | CSV-Export | FA-DAT-04 |
+| M3-03 | Persistenter Speicher und Backup-Erinnerung | NFA-ZUV-03, FA-DAT-06 |
+| M3-04 | Einstellungen: Standardwerte, Darstellung, Version, letztes Backup, alle Daten löschen | FA-APP-03, FA-APP-04, FA-DAT-07 |
+| M3-05 | Fehlerseite mit „Backup exportieren“ | NFA-ZUV-06 |
+
+## M4 – Bestandsdaten (nur lokal)
+
+| Nr. | Paket | Anforderungen |
+|---|---|---|
+| M4-01 | Eigene Feste 2025/2026 in `private/` als Backup-Datei aufbereiten (offene Fragen vorher im Chat klären) | FA-DAT-08, ADR 0007 |
+| M4-02 | `npm run test:private` mit erwarteten Summen; Import auf dem eigenen Handy | Testkonzept 8.3 |
+
+## M5 – PWA und Release 1.0
+
+| Nr. | Paket | Anforderungen |
+|---|---|---|
+| M5-01 | Manifest, Icons, Installierbarkeit | FA-APP-01 |
+| M5-02 | Offline-Betrieb und Update-Hinweis | NFA-KOM-04, FA-APP-02 |
+| M5-03 | Content Security Policy, Prüfung auf Fremdanfragen, Abhängigkeits-Audit | NFA-SIC-01, NFA-SIC-02, NFA-SIC-03, NFA-SIC-06 |
+| M5-04 | Barrierefreiheit und schmale Bildschirme | NFA-BAR-01–04, NFA-KOM-01–03 |
+| M5-05 | Performance-Budget und Lasttest | NFA-PER-01–04 |
+| M5-06 | Feedback zum Prototyp bzw. zur MVP-Version einarbeiten | — |
+| M5-07 | Manuelle Release-Checkliste auf iPhone und Android | Testkonzept 7 |
+| M5-08 | Endgültiger Name (Markenprüfung), Repo-Name/Domain festlegen, Impressum klären | K-02, K-03, ADR 0004 |
+| M5-09 | Version 1.0.0, CHANGELOG, Git-Tag | NFA-WAR-08 |
+
+## Nach 1.0
+
+Alle Soll- und Kann-Anforderungen, priorisiert nach dem Feedback aus der ersten Saison mit der App.
