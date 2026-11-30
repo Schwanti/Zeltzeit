@@ -80,7 +80,7 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M3-04 | Einstellungen: Standardwerte, Darstellung, Version, letztes Backup, alle Daten löschen                                                | FA-APP-03, FA-APP-04, FA-DAT-07             |
 | M3-05 | Fehlerseite mit „Backup exportieren“                                                                                                  | NFA-ZUV-06                                  |
 
-**Pull Requests:** Backup und Export (M3-01, M3-02) · Einstellungen und Absicherung (M3-03, M3-04, M3-05)
+**Pull Requests:** Backup und Export (M3-01) · CSV, Einstellungen und Absicherung (M3-02 bis M3-05; mit im PR „Schicht-Details, Auswertung und Dashboard“). Standard-Stundensatz aus FA-APP-03 entfällt, weil Lohn als Tagesbetrag erfasst wird.
 
 ## M4 – Bestandsdaten (nur lokal)
 
@@ -91,6 +91,23 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M4-02 | `npm run test:private` mit erwarteten Summen; Import auf dem eigenen Handy                        | Testkonzept 8.3     |
 
 **Pull Requests:** nur das Skript `test:private` (M4-02); die Daten selbst bleiben lokal.
+
+## M6 – Server und Konten (vor Release 1.0)
+
+Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, Frankfurt), auf allen Geräten gleich; offline eintragen mit automatischem Hochladen (ADR 0011). Vorbereitung durch den Repo-Inhaber: Supabase-Projekt und Google-Anmeldung nach [SUPABASE.md](SUPABASE.md) einrichten.
+
+| Nr.   | Paket                                                                                                                                                  | Anforderungen                              |
+| ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
+| M6-01 | Datenbank: Migrationen für `fests`, `shifts`, `entries` mit Row Level Security und `server_updated_at`; CI-Job gegen lokale Supabase mit RLS-Tests       | FA-KON-04, NFA-SRV-01, NFA-SRV-03          |
+| M6-02 | Anmeldung: Supabase-Client, Anmeldeseite mit Google, Sitzung, `CurrentUser` aus dem Konto, Abmelden; `ownerId` als UUID allgemein                      | FA-KON-01, -02, -03, -05                   |
+| M6-03 | Sync-Dienst: Port `RemoteStore`, Schema v2 mit `syncState`, Hochladen und Herunterladen, Konfliktregel, Auslöser; Tests mit Fake-Server                 | FA-SYN-01, -02, -04                        |
+| M6-04 | Übergang: lokale Daten bei der ersten Anmeldung übernehmen; neues Gerät lädt alles                                                                      | FA-KON-06, FA-SYN-05                       |
+| M6-05 | Abgleich-Status in der Oberfläche; Warnung beim Abmelden; Backup-Erinnerung auf 90 Tage                                                                | FA-SYN-03, FA-KON-03, FA-DAT-06            |
+| M6-06 | Betrieb: täglicher Keep-alive-Workflow, CSP mit Supabase-Adresse, Build-Variablen in GitHub, Secret-Scan                                               | NFA-SRV-02, NFA-SRV-04, NFA-SIC-01         |
+| M6-07 | E2E gegen lokale Supabase: zwei Browser = zwei Geräte, offline eintragen und abgleichen                                                                 | FA-SYN-02, FA-SYN-05                       |
+| M6-08 | Konto löschen; Impressum und Datenschutzerklärung (erst bevor andere Nutzer zugelassen werden)                                                         | FA-KON-07                                  |
+
+**Pull Requests:** Server-Fundament und Anmeldung (M6-01, M6-02, M6-06) · Sync und Übergang (M6-03, M6-04, M6-05, M6-07) · später: Öffnen für andere (M6-08)
 
 ## M5 – PWA und Release 1.0
 

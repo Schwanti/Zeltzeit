@@ -3,7 +3,8 @@
 Verdienst-Tracker für Festbedienungen: Einsätze auf Bierzelten, Volksfesten, Hochzeiten und Weihnachtsmärkten direkt nach der Schicht am Handy erfassen. Summen, Durchschnitte und Netto rechnet die App immer korrekt aus.
 
 - Läuft als installierbare Web-App auf iPhone, Android und PC, auch offline
-- Alle Daten bleiben auf dem Gerät, ohne Konto und ohne Server
+- Geplant (M6): Anmeldung mit Google, Daten auf allen Geräten gleich (Server in der EU); eintragen geht auch offline
+- Bis dahin bleiben alle Daten auf dem Gerät, ohne Konto und ohne Server
 - Datensicherung per Backup-Datei und CSV-Export
 
 **Status:** In Entwicklung, Meilenstein M0 (Fundament).
@@ -20,6 +21,7 @@ Verdienst-Tracker für Festbedienungen: Einsätze auf Bierzelten, Volksfesten, H
 | [Architekturentscheidungen](docs/adr/) | Getroffene technische Entscheidungen |
 | [Backlog](docs/BACKLOG.md) | Arbeitspakete pro Meilenstein |
 | [Import-Format](docs/IMPORTFORMAT.md) | Daten aus Notizen importieren, mit Anleitung für eine KI |
+| [Supabase einrichten](docs/SUPABASE.md) | Server und Google-Anmeldung einrichten (M6) |
 
 ## Entwicklung
 

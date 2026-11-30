@@ -15,16 +15,20 @@ import { FEST_KIND_OPTIONS, PAY_MODEL_OPTIONS } from './labels.ts';
 
 interface FestFormProps {
   readonly initial?: Fest;
+  /** Vorbelegung der Vergütung bei neuen Festen (FA-APP-03). */
+  readonly defaultPayModel?: PayModel;
   readonly submitLabel: string;
   readonly onSubmit: (input: CreateFestInput) => Promise<void>;
 }
 
 type Errors = Partial<Record<'name' | 'form', string>>;
 
-export function FestForm({ initial, submitLabel, onSubmit }: FestFormProps) {
+export function FestForm({ initial, defaultPayModel, submitLabel, onSubmit }: FestFormProps) {
   const [name, setName] = useState(initial?.name ?? '');
   const [kind, setKind] = useState<FestKind>(initial?.kind ?? 'folk_festival');
-  const [payModel, setPayModel] = useState<PayModel>(initial?.payModel ?? 'commission');
+  const [payModel, setPayModel] = useState<PayModel>(
+    initial?.payModel ?? defaultPayModel ?? 'commission',
+  );
   const [location, setLocation] = useState(initial?.location ?? '');
   const [organizer, setOrganizer] = useState(initial?.organizer ?? '');
   const [note, setNote] = useState(initial?.note ?? '');

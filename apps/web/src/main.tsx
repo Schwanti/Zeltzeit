@@ -10,13 +10,16 @@ import { ZeltzeitDb } from './adapters/db.ts';
 import { createDexieRepositories } from './adapters/dexieRepositories.ts';
 import {
   consoleLogger,
+  createDexieSettingsStore,
   createIdGenerator,
+  createStoragePersistence,
   loadLocalUser,
   systemClock,
 } from './adapters/environment.ts';
 import { UseCasesProvider } from './app/UseCasesContext.tsx';
 import { t } from './i18n/index.ts';
 import './ui/global.css';
+import { applyTheme } from './ui/theme.ts';
 
 async function bootstrap(rootElement: HTMLElement) {
   const db = new ZeltzeitDb();
@@ -27,7 +30,12 @@ async function bootstrap(rootElement: HTMLElement) {
     ids,
     currentUser: await loadLocalUser(db, ids),
     logger: consoleLogger,
+    settings: createDexieSettingsStore(db),
+    storage: createStoragePersistence('storage' in navigator ? navigator.storage : undefined),
   });
+  // Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt.
+  applyTheme((await useCases.getSettings()).theme);
+  void useCases.ensurePersistentStorage();
 
   createRoot(rootElement).render(
     <StrictMode>

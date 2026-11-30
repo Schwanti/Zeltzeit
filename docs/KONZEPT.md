@@ -14,16 +14,16 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 
 ### Im Scope (MVP)
 
-- Nur ein Nutzer (Eigengebrauch), keine Konten, kein Server
+- Zuerst ein Nutzer (Eigengebrauch), aber mit Konto: Anmeldung mit Google, Daten auf einem Server (Supabase, EU), auf allen Geräten gleich (ADR 0011)
 - Erfassen von Festen, Schichten, Einnahmen und Ausgaben
 - Automatische Auswertung pro Fest, pro Jahr und gesamt
-- Offline-fähig, installierbar als App (PWA)
+- Installierbar als App (PWA); Eintragen geht auch offline und wird hochgeladen, sobald wieder Netz da ist
 - Datensicherung per Export/Import (JSON) und Export als CSV
 - Übernahme der Bestandsdaten 2025 und 2026
 
 ### Bewusst nicht im MVP
 
-- Mehrere Nutzer, Cloud-Sync, Login. **Nicht gebaut, aber vorbereitet:** Architektur und Datenmodell sind so angelegt, dass sich das später ohne Neubau ergänzen lässt (ADR 0009).
+- Offene Registrierung für andere Nutzer (zunächst nur freigegebene Google-Konten), Teilen von Daten zwischen Konten. Vorbereitet über Konten und Zugriffsschutz pro Nutzer (ADR 0009, ADR 0011).
 - Erfassung von Umsatz und Provisionssatz. Erfasst werden **nur ausgezahlte Beträge**; das Datenmodell wird aber so angelegt, dass Umsatz später ergänzt werden kann.
 - Native App-Store-Apps
 - Steuerberatung (später höchstens Aufbereitung von Daten)
@@ -220,10 +220,11 @@ Abhängigkeiten zeigen immer nach innen: Die Oberfläche kennt Use Cases, Use Ca
 | **M2 – Auswerten**             | Fest-Übersicht, Jahresübersicht, Gesamtübersicht                                                                                                     |
 | **M3 – Absichern**             | JSON-Backup/-Restore, CSV-Export, Persistenz, Backup-Erinnerung                                                                                      |
 | **M4 – Bestandsdaten**         | Eigene Feste 2025/2026 lokal als Backup-Datei aufbereiten, importieren und mit `npm run test:private` gegen die erwarteten Summen prüfen (nur lokal) |
+| **M6 – Server und Konten**     | Supabase (EU), Anmeldung mit Google, Sync mit Offline-Warteschlange, Übernahme der lokalen Daten (ADR 0011); vor Release 1.0                      |
 | **M5 – PWA & Release 1.0**     | Offline, installierbar, Hosting, Feinschliff                                                                                                         |
 | später (1.x)                   | Alle Soll-Anforderungen, z. B. Soll/Ist, Vorjahresvergleich, Plausibilitätshinweise                                                                  |
 | Ideen                          | Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht                                                                       |
-| Ausbau (vorbereitet, ADR 0009) | Backend (`apps/api`), Konten, Sync zwischen Geräten, Mehrbenutzer-Funktionen                                                                         |
+| Ausbau (vorbereitet, ADR 0009) | Offene Registrierung, Konto löschen, Teilen zwischen Konten                                                                                          |
 
 Die Umsetzung jedes Meilensteins wird als GitHub-Issues mit den zugehörigen Anforderungs-IDs geplant.
 

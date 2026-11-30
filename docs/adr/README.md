@@ -4,7 +4,7 @@ Jede wichtige technische Entscheidung wird hier kurz festgehalten: Was wurde ent
 
 | Nr.                                        | Entscheidung                                                  | Status     |
 | ------------------------------------------ | ------------------------------------------------------------- | ---------- |
-| [0001](0001-pwa-local-first.md)            | Progressive Web App, Daten nur lokal                          | angenommen |
+| [0001](0001-pwa-local-first.md)            | Progressive Web App, Daten nur lokal                          | teilweise ersetzt durch 0011 |
 | [0002](0002-geld-in-cent.md)               | Geldbeträge als ganze Cent                                    | angenommen |
 | [0003](0003-styling.md)                    | Eigenes CSS mit Design-Tokens, keine UI-Bibliothek            | angenommen |
 | [0004](0004-hosting-github-pages.md)       | Hosting über GitHub Pages                                     | angenommen |
@@ -13,5 +13,7 @@ Jede wichtige technische Entscheidung wird hier kurz festgehalten: Was wurde ent
 | [0007](0007-keine-echten-daten-im-repo.md) | Keine echten Daten im Repository                              | angenommen |
 | [0008](0008-git-workflow.md)               | Git-Workflow und Releases                                     | angenommen |
 | [0009](0009-erweiterbarkeit.md)            | Erweiterbarkeit: mehrere Nutzer, Sync und Backend vorbereitet | angenommen |
+| [0010](0010-geraete-einstellungen.md)      | Einstellungen je Gerät                                        | angenommen |
+| [0011](0011-server-und-konten.md)          | Server und Konten mit Supabase, offline eintragen mit Sync    | angenommen |
 
 Neue ADRs nach [Vorlage](0000-vorlage.md), fortlaufend nummeriert.

@@ -135,6 +135,19 @@ Ein neuer Adapter gilt erst als fertig, wenn er alle Contract-Tests besteht.
 
 ---
 
+### 5.4 Server und Abgleich (ADR 0011, M6)
+
+| ID        | Prüfung                                                                                                                       | Anforderung          |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+| IT-SRV-01 | Row Level Security gegen eine lokale Supabase (CLI in Docker): Nutzer B kann Zeilen von A weder lesen, anlegen, ändern noch löschen | FA-KON-04            |
+| IT-SRV-02 | Migrationen laufen auf leerer Datenbank fehlerfrei durch; `server_updated_at` wird bei jedem Schreiben gesetzt                   | NFA-SRV-03           |
+| IT-SYN-01 | Sync-Dienst mit Fake-`RemoteStore`: Hochladen, Herunterladen, Löschungen über `deletedAt`                                         | FA-SYN-01, FA-SYN-02 |
+| IT-SYN-02 | Konfliktregel als Eigenschaftstest: beide Geräte enden mit demselben Stand, egal in welcher Reihenfolge abgeglichen wird       | FA-SYN-04            |
+| IT-SYN-03 | Netzfehler mitten im Hochladen: nichts geht verloren, nächster Versuch setzt fort                                              | FA-SYN-02            |
+| IT-SYN-04 | Übernahme lokaler Daten: `ownerId` umgeschrieben, `rev` erhöht, alles hochgeladen                                              | FA-KON-06            |
+
+Der Supabase-Adapter für `RemoteStore` besteht denselben Contract-Test-Satz wie der Fake-Server. In der CI läuft dafür ein eigener Job mit `supabase start`. Google-Anmeldung lässt sich nicht automatisieren; Tests melden sich gegen die lokale Supabase mit Test-Nutzern per E-Mail und Passwort an. Diese Anmeldeart ist nur lokal aktiv.
+
 ## 6. End-to-End-Tests
 
 **Gegenstand:** die gebaute App (`vite build` + `vite preview`) im echten Browser, mit echter IndexedDB und echtem Service Worker.
@@ -170,11 +183,13 @@ Alle Projekte laufen mit `locale: 'de-DE'`, `timezoneId: 'Europe/Berlin'` und fe
 | E2E-15 | **Alle Daten löschen** mit Eingabe „LÖSCHEN“                                                                                                                                          | FA-DAT-07                        |
 | E2E-16 | **Backup-Erinnerung** nach 30 Tagen (Uhr vorstellen)                                                                                                                                  | FA-DAT-06                        |
 | E2E-17 | **CSV-Export:** Datei herunterladen und Inhalt prüfen                                                                                                                                 | FA-DAT-04                        |
-| E2E-18 | **Keine Fremdanfragen:** Während aller Szenarien werden Netzwerkanfragen mitgeschnitten; jede Anfrage an eine fremde Domain lässt den Test scheitern                                  | NFA-SIC-01/02                    |
+| E2E-18 | **Keine Fremdanfragen:** Während aller Szenarien werden Netzwerkanfragen mitgeschnitten; jede Anfrage an eine andere Domain als die App und die (lokale) Supabase lässt den Test scheitern                                  | NFA-SIC-01/02                    |
 | E2E-19 | **Barrierefreiheit:** axe-Prüfung auf jedem Bildschirm in Hell und Dunkel                                                                                                             | NFA-BAR-01, NFA-DES-10           |
 | E2E-20 | **Schmale Bildschirme:** Hauptabläufe bei 320 px Breite ohne horizontales Scrollen; Layout bei 200 % Schriftgröße                                                                     | NFA-KOM-03, NFA-BAR-04           |
 | E2E-21 | **Tag bearbeiten:** Uhrzeiten über Mitternacht, Rolle, „ausgefallen“ setzen → Anzeige am Tag und Arbeitstage stimmen → Tag löschen mit Rückfrage                                      | FA-SCH-04/06/07/08               |
 | E2E-22 | **Dashboard:** nach dem Eintragen zeigen „Dein Jahr“ und die Auswertung dieselbe Summe; Blöcke führen zu den Details                                                                  | FA-DSH-01/02/11, FA-AUS-04       |
+| E2E-23 | **Zwei Geräte:** zwei Browser-Kontexte mit demselben Test-Nutzer; Gerät A offline eintragen → online → Gerät B zeigt den Eintrag | FA-SYN-01/02/05 |
+| E2E-24 | **Anmeldung:** ohne Sitzung nur Anmeldeseite; nach Anmeldung Übernahme lokaler Daten mit Rückfrage; Abmelden mit wartenden Änderungen fragt nach | FA-KON-01/03/06 |
 
 ### 6.3 Regeln für E2E-Tests
 

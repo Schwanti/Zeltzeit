@@ -11,8 +11,11 @@ import { FestForm } from './FestForm.tsx';
 export function NewFestPage() {
   const useCases = useUseCases();
   const navigate = useNavigate();
+  const settings = useLiveQuery((uc) => uc.getSettings());
+  if (settings.status !== 'ready') return <LoadState query={settings} />;
   return (
     <FestForm
+      defaultPayModel={settings.data.defaultPayModel}
       submitLabel={t('festForm.create')}
       onSubmit={async (input) => {
         const fest = await useCases.createFest(input);

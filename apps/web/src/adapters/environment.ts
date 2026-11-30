@@ -6,9 +6,12 @@ import {
   uuidV7,
   type Clock,
   type CurrentUser,
+  type DeviceSettings,
+  type DeviceSettingsStore,
   type Id,
   type IdGenerator,
   type Logger,
+  type StoragePersistence,
 } from '@zeltzeit/core';
 import type { ZeltzeitDb } from './db.ts';
 
@@ -37,6 +40,48 @@ export async function loadLocalUser(db: ZeltzeitDb, ids: IdGenerator): Promise<C
     return created;
   });
   return { id: () => userId };
+}
+
+/**
+ * Geräte-Einstellungen in der Tabelle `meta` (ADR 0010), je Besitzer ein Eintrag als JSON.
+ * Kaputte Werte liefert `load` als `undefined`; der Core setzt dann Standardwerte ein.
+ */
+export function createDexieSettingsStore(db: ZeltzeitDb): DeviceSettingsStore {
+  const key = (ownerId: Id) => `settings:${ownerId}`;
+  return {
+    async load(ownerId) {
+      const stored = await db.meta.get(key(ownerId));
+      if (!stored) return undefined;
+      try {
+        return JSON.parse(stored.value) as unknown;
+      } catch {
+        return undefined;
+      }
+    },
+    async save(ownerId, settings: DeviceSettings) {
+      await db.meta.put({ key: key(ownerId), value: JSON.stringify(settings) });
+    },
+  };
+}
+
+/**
+ * Bittet den Browser, die Daten nicht automatisch zu löschen (NFA-ZUV-03).
+ * Safari und Chrome entscheiden selbst; das Ergebnis zeigen die Einstellungen.
+ */
+export function createStoragePersistence(
+  storage: Pick<StorageManager, 'persist' | 'persisted'> | undefined,
+): StoragePersistence {
+  return {
+    async request() {
+      if (typeof storage?.persist !== 'function') return 'unsupported';
+      try {
+        if (await storage.persisted()) return 'persisted';
+        return (await storage.persist()) ? 'persisted' : 'not_persisted';
+      } catch {
+        return 'not_persisted';
+      }
+    },
+  };
 }
 
 /** Protokoll in die Browser-Konsole; austauschbar über den Logger-Port (NFA-ERW-13). */

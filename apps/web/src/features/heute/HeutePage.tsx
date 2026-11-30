@@ -11,6 +11,7 @@ import { EmptyState } from '../../ui/EmptyState.tsx';
 import { formatDay, formatMoney } from '../../ui/format.ts';
 import { LoadState } from '../../ui/LoadState.tsx';
 import styles from './HeutePage.module.css';
+import { BackupReminderNotice } from './BackupReminderNotice.tsx';
 import { YearDashboard } from './YearDashboard.tsx';
 
 const RECENT_DAYS = 3;
@@ -25,6 +26,7 @@ export function HeutePage() {
 
   return (
     <>
+      <BackupReminderNotice />
       {current ? (
         <CurrentFest details={current} />
       ) : (
