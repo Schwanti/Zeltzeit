@@ -1,0 +1,54 @@
+# CI: läuft bei jedem Pull Request und bei jedem Push auf main (NFA-WAR-05, ADR 0008).
+# Ein Merge nach main ist nur erlaubt, wenn dieser Workflow grün ist (Branch-Schutz, M0-12).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Bei neuen Pushes auf denselben Branch laufende Prüfungen abbrechen.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Minimale Rechte: nur lesen.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Format, Lint, Typen, Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # Actions sind auf Commit-SHAs festgelegt (Schutz vor manipulierten Tags); Dependabot aktualisiert sie.
+      - name: Code auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci --no-audit --no-fund
+
+      - name: Formatierung prüfen
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typprüfung
+        run: npm run typecheck
+
+      - name: Build
+        run: npm run build
+
+      - name: Sicherheitslücken in Abhängigkeiten prüfen
+        run: npm audit --omit=dev --audit-level=high
