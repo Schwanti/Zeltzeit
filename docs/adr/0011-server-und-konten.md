@@ -1,0 +1,67 @@
+# 0011 – Server und Konten mit Supabase, offline eintragen mit Sync
+
+- **Status:** angenommen
+- **Datum:** 2026-11-30
+- **Ersetzt:** ADR 0001 in den Punkten „Daten nur lokal“ und „keine Konten“
+
+## Kontext
+
+Die Daten sollen auf einem Server liegen und an ein Benutzerkonto gebunden sein, damit sie auf allen Geräten gleich aussehen. Offline muss nicht alles gehen, aber **Eintragen im Funkloch** muss klappen; die Einträge werden hochgeladen, sobald wieder Netz da ist. Der Betrieb soll **kostenlos** sein; es werden wenige Nutzer erwartet. Zunächst nutzt nur der Entwickler selbst die App, später sollen andere dazukommen. Anmeldung mit **Google-Konto**.
+
+Die Architektur ist darauf vorbereitet (ADR 0009): Ports und Adapter, UUIDv7, `ownerId`, `updatedAt`, `deletedAt`, `rev`.
+
+## Entscheidung
+
+### 1. Supabase im kostenlosen Tarif, Region Frankfurt
+
+- Postgres-Datenbank mit Tabellen `fests`, `shifts`, `entries`, gleiche Felder wie im Core (Spalten in `snake_case`, Umsetzung im Adapter). Datenvertrag bleiben die Zod-Schemas.
+- **Zugriffsschutz in der Datenbank (Row Level Security):** Jeder darf nur Zeilen mit `owner_id = auth.uid()` lesen, anlegen und ändern. Kein hartes Löschen über die API (Soft Delete wie bisher).
+- Ein Trigger setzt `server_updated_at` bei jedem Schreiben. Der Abgleich fragt danach („alles seit Stand X“), unabhängig von falsch gehenden Uhren auf den Geräten.
+- Datenbank-Änderungen als SQL-Migrationen im Ordner `supabase/migrations`, versioniert im Repository.
+- Kostenloser Tarif: 500 MB Datenbank, 50.000 aktive Nutzer im Monat. Für diese App reicht das für Jahre.
+- **Pause nach einer Woche ohne Zugriffe:** Ein geplanter GitHub-Workflow fragt einmal täglich eine kleine Funktion an, damit das Projekt aktiv bleibt.
+
+### 2. Anmeldung mit Google über Supabase Auth
+
+- Google-Anmeldung (OAuth mit PKCE) ist im kostenlosen Tarif enthalten; der Google-OAuth-Client für die einfache Anmeldung (Name, E-Mail) ist kostenlos. Angefragt wird nur `openid email profile`.
+- **Wer darf rein:** Die Google-App bleibt zunächst im Testmodus. Anmelden können sich nur eingetragene Test-Nutzer (bis 100). Später: Veröffentlichung der Google-App plus Impressum, Datenschutzerklärung und Konto-Löschung.
+- `ownerId` ist ab jetzt die Nutzer-ID aus Supabase. Das ist eine UUID, aber keine UUIDv7. Das Schema für `ownerId` erlaubt deshalb jede UUID; Datensatz-IDs bleiben UUIDv7.
+- Die Sitzung bleibt auf dem Gerät gespeichert, auch offline. Ohne Anmeldung zeigt die App nur die Anmeldeseite.
+- Der Port `CurrentUser` liefert den angemeldeten Nutzer. Use Cases und Oberfläche ändern sich dadurch nicht.
+
+### 3. Lokaler Speicher bleibt, dazu ein Abgleich (Sync)
+
+- Die Oberfläche liest und schreibt weiter über die Use Cases in die **lokale Datenbank (Dexie)**. Dadurch bleibt alles schnell, und Eintragen geht auch ohne Netz.
+- Ein **Sync-Dienst** im Adapter-Bereich gleicht die lokale Datenbank mit dem Server ab:
+  - **Hochladen:** Datensätze, deren lokale `rev` größer ist als die zuletzt hochgeladene, werden gesendet. Die Warteschlange ergibt sich aus einer Tabelle `syncState` (Schema-Version 2).
+  - **Herunterladen:** alles mit `server_updated_at` nach dem letzten Abgleich.
+  - **Konflikte:** Höhere `rev` gewinnt; bei gleicher `rev` gewinnt das spätere `updatedAt`. Die unterlegene Fassung wird protokolliert, nicht still verworfen.
+  - **Auslöser:** App-Start, Anmeldung, Netz wieder da (`online`), kurz nach jeder lokalen Änderung, und alle paar Minuten, solange die App offen ist.
+- Ein Port `RemoteStore` trennt den Sync-Dienst von Supabase. Getestet wird gegen einen Fake-Server im Speicher und zusätzlich gegen eine lokale Supabase.
+
+### 4. Übergang für vorhandene Daten
+
+- Nach der ersten Anmeldung erkennt die App Daten des bisherigen lokalen Nutzers und bietet an, sie in das Konto zu übernehmen. Dabei wird `ownerId` umgeschrieben und `rev` erhöht, danach werden die Daten hochgeladen.
+- Auf einem neuen Gerät lädt die App nach der Anmeldung alle Daten herunter.
+- JSON-Backup und CSV-Export bleiben. Der kostenlose Tarif von Supabase hat keine herunterladbaren Backups. Die Backup-Erinnerung bleibt deshalb, aber seltener (90 statt 30 Tage).
+
+### 5. Netzwerk und Abhängigkeiten
+
+- Erlaubt sind nur Anfragen an die eigene Supabase-Adresse und die Google-Anmeldeseite. Die Content Security Policy erlaubt genau diese Ziele.
+- Neue Abhängigkeit: `@supabase/supabase-js`. Begründung: Anmeldung inklusive Token-Erneuerung, PKCE und Datenbankzugriff aus einer gepflegten Bibliothek; selbst gebaut wäre das fehleranfällig und sicherheitskritisch. Die Bundle-Größe wird mit dem Budget aus NFA-PER-04 geprüft.
+- Adresse und öffentlicher Schlüssel (`anon key`) des Projekts kommen über die Umgebungsvariablen `VITE_SUPABASE_URL` und `VITE_SUPABASE_ANON_KEY` beim Bauen. Der öffentliche Schlüssel ist dafür gedacht, im Browser zu stehen; geschützt wird über Row Level Security. Der geheime Service-Schlüssel kommt nie in die App oder ins Repository.
+
+## Betrachtete Alternativen
+
+- **Firebase:** ebenfalls kostenlos und mit eingebautem Offline-Puffer, aber Dokumenten-Datenbank statt Tabellen, stärkere Bindung an Google, und Transaktionen gehen offline nicht. Verworfen.
+- **Cloudflare D1 und Workers:** kostenlos ohne Pause, aber die Anmeldung müsste selbst gebaut werden. Verworfen.
+- **Eigener Server auf einer Gratis-VM:** Betrieb, Updates und Sicherheit lägen beim Entwickler. Verworfen.
+- **Nur online ohne lokalen Speicher:** einfacher, aber kein Eintragen im Funkloch. Verworfen.
+- **Fertige Sync-Bibliothek (PowerSync, ElectricSQL):** würde Konflikte und Warteschlange abnehmen, kostet aber im Betrieb bzw. braucht eigenen Dienst. Bei einem Nutzer mit wenigen Geräten reicht die einfache Regel oben. Neu bewerten, wenn viele Nutzer dazukommen.
+
+## Folgen
+
+- Es gibt einen Dienst, auf den die App angewiesen ist. Ohne Netz und ohne Anmeldung startet die App nicht zum ersten Mal; danach geht Eintragen offline.
+- Verdienstdaten liegen auf Servern in der EU. Sobald andere Personen die App nutzen, sind Datenschutzerklärung, Impressum und Konto-Löschung Pflicht.
+- Bestehende Regeln werden angepasst: CLAUDE.md Regel 8, RB-01, RB-02, NFA-SIC-01, NFA-KOM-04.
+- Neue Tests: Row-Level-Security-Tests gegen eine lokale Supabase in der CI, Sync-Tests mit Fake-Server, E2E mit lokaler Supabase.
