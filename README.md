@@ -19,6 +19,7 @@ Verdienst-Tracker für Festbedienungen: Einsätze auf Bierzelten, Volksfesten, H
 | [Testkonzept](docs/TESTKONZEPT.md) | Unit-, Integrations- und E2E-Tests |
 | [Architekturentscheidungen](docs/adr/) | Getroffene technische Entscheidungen |
 | [Backlog](docs/BACKLOG.md) | Arbeitspakete pro Meilenstein |
+| [Import-Format](docs/IMPORTFORMAT.md) | Daten aus Notizen importieren, mit Anleitung für eine KI |
 
 ## Entwicklung
 

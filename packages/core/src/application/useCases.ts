@@ -45,6 +45,7 @@ import type {
 import { NotFoundError, ValidationError } from './errors.ts';
 import { BACKUP_FORMAT, parseBackup, summarizeBackup, type Backup } from '../domain/backup.ts';
 import { SCHEMA_VERSION } from '../domain/schemas.ts';
+import { firstDateOf, parseImport, type ImportedFest } from '../domain/importFormat.ts';
 
 export interface Dependencies {
   readonly fests: FestRepository;
@@ -107,6 +108,14 @@ export interface EntryDetails {
   readonly fest: Fest;
   /** Tage der Buchung, aufsteigend; leer bei Fest-Posten. */
   readonly dates: IsoDate[];
+}
+
+export interface ImportSummary {
+  /** Feste, die neu angelegt werden bzw. wurden. */
+  readonly fests: number;
+  readonly entries: number;
+  /** Namen der Feste, die es schon gibt (gleicher Name und erster Tag) und die übersprungen werden. */
+  readonly skipped: string[];
 }
 
 export interface AddFestEntryInput {
@@ -231,6 +240,81 @@ export function createUseCases(deps: Dependencies) {
       const shift = await shifts.get(owner(), shiftId);
       if (shift) await shifts.update(touch(shift, { deletedAt: toTimestamp(clock.now()) }));
     }
+  };
+
+  /** Schlüssel zum Erkennen schon vorhandener Feste: Name und erster Tag. */
+  const importKey = (name: string, firstDate: string | undefined) =>
+    `${name.trim().toLocaleLowerCase('de-DE')}|${firstDate ?? ''}`;
+
+  const splitImport = async (imported: readonly ImportedFest[]) => {
+    const existing = new Set(
+      await Promise.all(
+        (await fests.listByOwner(owner())).map(async (fest) => {
+          const dates = (await shifts.listByFest(owner(), fest.id)).map((s) => s.date).sort();
+          return importKey(fest.name, dates[0]);
+        }),
+      ),
+    );
+    const fresh: ImportedFest[] = [];
+    const skipped: string[] = [];
+    for (const data of imported) {
+      const key = importKey(data.name, firstDateOf(data));
+      if (existing.has(key)) {
+        skipped.push(data.name);
+      } else {
+        existing.add(key); // auch Doppelte innerhalb derselben Datei nur einmal
+        fresh.push(data);
+      }
+    }
+    return { fresh, skipped };
+  };
+
+  const summarizeImport = (fresh: readonly ImportedFest[], skipped: string[]): ImportSummary => ({
+    fests: fresh.length,
+    entries: fresh.reduce((sum, f) => sum + f.days.length + f.multiDays.length + f.posts.length, 0),
+    skipped,
+  });
+
+  const createImportedFest = async (data: ImportedFest): Promise<void> => {
+    const fest = validate(festSchema, {
+      ...newRecord(),
+      name: data.name,
+      kind: data.kind,
+      status: data.status,
+      payModel: data.payModel,
+      hourlyRate: null,
+      location: data.location,
+      organizer: data.organizer,
+      note: data.note,
+    });
+    await fests.create(fest);
+    const standard = defaultDailyCategory(fest.payModel);
+    const addEntry = async (
+      shiftIds: Id[],
+      input: ImportedFest['days'][number] | ImportedFest['posts'][number],
+    ) => {
+      await entries.create(
+        validate(entrySchema, {
+          ...newRecord(),
+          festId: fest.id,
+          shiftIds,
+          category: input.category ?? standard,
+          amount: input.amount,
+          certainty: input.certainty,
+          distribution: shiftIds.length > 1 ? { kind: 'even' as const } : null,
+          note: input.note,
+        }),
+      );
+    };
+    for (const day of data.days) {
+      await addEntry([(await ensureShift(fest.id, day.date)).id], day);
+    }
+    for (const multi of data.multiDays) {
+      const ids: Id[] = [];
+      for (const date of [...multi.dates].sort()) ids.push((await ensureShift(fest.id, date)).id);
+      await addEntry(ids, { ...multi, date: multi.dates[0] as IsoDate });
+    }
+    for (const post of data.posts) await addEntry([], post);
   };
 
   const loadDetails = async (fest: Fest): Promise<FestDetails> => {
@@ -552,6 +636,29 @@ export function createUseCases(deps: Dependencies) {
         await fests.replaceAll(ownerId, own(backup.fests));
       });
       logger.info('Backup wiederhergestellt', summarizeBackup(backup));
+    },
+
+    /**
+     * Prüft eine Import-Datei und nennt, was hinzukäme (FA-DAT-09). Ändert nichts.
+     * Wirft `ImportError` mit den Fundstellen.
+     */
+    async previewImport(raw: unknown): Promise<ImportSummary> {
+      const { fresh, skipped } = await splitImport(parseImport(raw));
+      return summarizeImport(fresh, skipped);
+    },
+
+    /**
+     * Fügt die Feste einer Import-Datei zu den vorhandenen Daten hinzu, atomar (FA-DAT-09).
+     * IDs, Besitzer und Zeitstempel erzeugt die App; schon vorhandene Feste werden übersprungen.
+     */
+    async importData(raw: unknown): Promise<ImportSummary> {
+      const { fresh, skipped } = await splitImport(parseImport(raw));
+      await transaction.run(async () => {
+        for (const data of fresh) await createImportedFest(data);
+      });
+      const summary = summarizeImport(fresh, skipped);
+      logger.info('Daten importiert', { fests: summary.fests, entries: summary.entries });
+      return summary;
     },
 
     /** Meldet jede Änderung an Festen, Schichten oder Buchungen (z. B. zum Neu-Laden der Ansicht). */

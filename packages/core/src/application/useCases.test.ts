@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BackupError } from '../domain/backup.ts';
+import { ImportError } from '../domain/importFormat.ts';
 import { InvalidStatusTransitionError } from '../domain/festStatus.ts';
 import type { Id } from '../domain/model.ts';
 import { cent } from '../domain/money.ts';
@@ -733,6 +734,123 @@ describe('[NFA-ERW-06] Use Cases', () => {
       ).rejects.toThrow(BackupError);
       expect(() => app.useCases.inspectBackup('kein Backup')).toThrow(BackupError);
       expect((await app.useCases.getOverview()).fests).toHaveLength(1);
+    });
+  });
+
+  describe('[FA-DAT-09] Daten importieren', () => {
+    const sampleImport = {
+      format: 'zeltzeit-import',
+      version: 1,
+      fests: [
+        {
+          name: 'Volksfest Musterstadt',
+          days: [
+            { date: '2026-09-11', amount: 333 },
+            { date: '2026-09-11', amount: 11, category: 'tip_out', note: 'Küche' },
+          ],
+          multiDays: [
+            { dates: ['2026-09-13', '2026-09-12'], amount: '888,01', certainty: 'estimated' },
+          ],
+          posts: [
+            { category: 'back_payment', amount: 66 },
+            { category: 'tax_withheld', amount: 99 },
+          ],
+        },
+        {
+          name: 'Hochzeit Familie Muster',
+          kind: 'wedding',
+          payModel: 'flat',
+          status: 'running',
+          days: [{ date: '2026-08-01', amount: 444 }],
+        },
+      ],
+    };
+
+    it('zeigt vorab, was hinzukommt, ohne etwas zu ändern', async () => {
+      const { useCases } = setup();
+      expect(await useCases.previewImport(sampleImport)).toEqual({
+        fests: 2,
+        entries: 6,
+        skipped: [],
+      });
+      expect((await useCases.getOverview()).fests).toEqual([]);
+    });
+
+    it('legt Feste, Tage und Buchungen mit allen technischen Feldern an', async () => {
+      const { useCases, logger } = setup();
+      const existing = await useCases.createFest({ name: 'Bleibt bestehen', kind: 'other' });
+
+      expect(await useCases.importData(sampleImport)).toEqual({
+        fests: 2,
+        entries: 6,
+        skipped: [],
+      });
+
+      const overview = await useCases.getOverview();
+      expect(overview.fests.map((f) => f.fest.name).sort()).toEqual([
+        'Bleibt bestehen',
+        'Hochzeit Familie Muster',
+        'Volksfest Musterstadt',
+      ]);
+      const volksfest = overview.fests.find((f) => f.fest.name === 'Volksfest Musterstadt');
+      const details = await useCases.getFestDetails(volksfest?.fest.id ?? existing.id);
+      expect(details.fest).toMatchObject({ status: 'closed', ownerId: IN_MEMORY_OWNER_ID, rev: 1 });
+      expect(details.days.map((d) => [d.date, d.income])).toEqual([
+        ['2026-09-11', euro(333)],
+        ['2026-09-12', euro(444.01)],
+        ['2026-09-13', euro(444)],
+      ]);
+      expect(details.figures).toMatchObject({
+        gross: euro(1287.01),
+        deductions: euro(11),
+        net: euro(1276.01),
+        withheldTax: euro(99),
+        hasEstimates: true,
+        workdays: 3,
+      });
+      expect(details.days[0]?.entries[0]?.category).toBe('daily_earnings');
+      const wedding = overview.fests.find((f) => f.fest.name === 'Hochzeit Familie Muster');
+      expect(wedding?.fest.status).toBe('running');
+      const weddingDetails = await useCases.getFestDetails(wedding?.fest.id ?? existing.id);
+      expect(weddingDetails.days[0]?.entries[0]?.category).toBe('wage');
+      expect(logger.records.at(-1)).toMatchObject({ message: 'Daten importiert' });
+    });
+
+    it('überspringt Feste, die es schon gibt, auch beim zweiten Import derselben Datei', async () => {
+      const { useCases } = setup();
+      await useCases.importData(sampleImport);
+      expect(await useCases.previewImport(sampleImport)).toEqual({
+        fests: 0,
+        entries: 0,
+        skipped: ['Volksfest Musterstadt', 'Hochzeit Familie Muster'],
+      });
+      await useCases.importData(sampleImport);
+      expect((await useCases.getOverview()).fests).toHaveLength(2);
+    });
+
+    it('nimmt doppelte Feste innerhalb einer Datei nur einmal', async () => {
+      const { useCases } = setup();
+      const fest = sampleImport.fests[1];
+      const summary = await useCases.importData({ ...sampleImport, fests: [fest, fest] });
+      expect(summary).toEqual({ fests: 1, entries: 1, skipped: ['Hochzeit Familie Muster'] });
+    });
+
+    it('importiert Feste ohne Tage', async () => {
+      const { useCases } = setup();
+      const summary = await useCases.importData({
+        ...sampleImport,
+        fests: [{ name: 'Nur Posten', posts: [{ category: 'bonus', amount: 55 }] }],
+      });
+      expect(summary).toEqual({ fests: 1, entries: 1, skipped: [] });
+    });
+
+    it('ändert bei einer ungültigen Datei nichts', async () => {
+      const { useCases } = setup();
+      await expect(useCases.importData({ ...sampleImport, version: 9 })).rejects.toThrow(
+        ImportError,
+      );
+      await expect(useCases.previewImport('kein Import')).rejects.toThrow(ImportError);
+      expect((await useCases.getOverview()).fests).toEqual([]);
     });
   });
 

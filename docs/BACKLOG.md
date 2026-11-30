@@ -83,7 +83,8 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 
 | Nr. | Paket | Anforderungen |
 |---|---|---|
-| M4-01 | Eigene Feste 2025/2026 in `private/` als Backup-Datei aufbereiten (offene Fragen vorher im Chat klären) | FA-DAT-08, ADR 0007 |
+| M4-01 | Eigene Feste 2025/2026 in `private/` aufbereiten (offene Fragen vorher im Chat klären) – erledigt | FA-DAT-08, ADR 0007 |
+| M4-03 | Import im einfachen Format mit Dokumentation und KI-Anleitung | FA-DAT-09 |
 | M4-02 | `npm run test:private` mit erwarteten Summen; Import auf dem eigenen Handy | Testkonzept 8.3 |
 
 **Pull Requests:** nur das Skript `test:private` (M4-02); die Daten selbst bleiben lokal.
