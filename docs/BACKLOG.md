@@ -80,7 +80,7 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M3-04 | Einstellungen: Standardwerte, Darstellung, Version, letztes Backup, alle Daten löschen                                                | FA-APP-03, FA-APP-04, FA-DAT-07             |
 | M3-05 | Fehlerseite mit „Backup exportieren“                                                                                                  | NFA-ZUV-06                                  |
 
-**Pull Requests:** Backup und Export (M3-01, M3-02) · Einstellungen und Absicherung (M3-03, M3-04, M3-05)
+**Pull Requests:** Backup und Export (M3-01) · CSV, Einstellungen und Absicherung (M3-02 bis M3-05; mit im PR „Schicht-Details, Auswertung und Dashboard“). Standard-Stundensatz aus FA-APP-03 entfällt, weil Lohn als Tagesbetrag erfasst wird.
 
 ## M4 – Bestandsdaten (nur lokal)
 

@@ -111,6 +111,9 @@ export { UUID_V7_RANDOM_BYTES, uuidV7 } from './domain/uuid.ts';
 export {
   ConflictError,
   type Clock,
+  type DeviceSettingsStore,
+  type StoragePersistence,
+  type StorageStatus,
   type CurrentUser,
   type EntryRepository,
   type FestRepository,
@@ -130,6 +133,8 @@ export {
   type AddFestEntryInput,
   type AddMultiDayEntryInput,
   type Dashboard,
+  type EntryExportRow,
+  type SettingsChanges,
   type DayShare,
   type EntryDetails,
   type ShiftDetails,
@@ -161,6 +166,21 @@ export {
   type WeekdayAverage,
   type YearComparison,
 } from './domain/stats.ts';
+
+export {
+  BACKUP_REMINDER_DAYS,
+  BACKUP_REMINDER_ENTRIES,
+  BACKUP_REMINDER_SNOOZE_DAYS,
+  DEFAULT_SETTINGS,
+  THEMES,
+  backupReminder,
+  parseSettings,
+  type BackupReminder,
+  type DeviceSettings,
+  type Theme,
+} from './domain/settings.ts';
+
+export { csvAmount, csvDate, toCsv } from './domain/csv.ts';
 
 export { NotFoundError, ValidationError, type ValidationIssue } from './application/errors.ts';
 

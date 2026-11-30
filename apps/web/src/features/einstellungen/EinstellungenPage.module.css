@@ -59,3 +59,9 @@ input:focus-visible + .fileButton,
   font-size: var(--font-size-sm);
   overflow-wrap: anywhere;
 }
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-strong);
+}

@@ -3,12 +3,14 @@
  * Referenz für das erwartete Verhalten; besteht dieselben Contract-Tests wie Dexie.
  */
 import type { BaseRecord, Entry, Fest, Id, Shift } from '../domain/model.ts';
+import type { DeviceSettings } from '../domain/settings.ts';
 import type { IsoDate } from '../domain/time.ts';
 import { uuidV7, UUID_V7_RANDOM_BYTES } from '../domain/uuid.ts';
 import {
   ConflictError,
   type Clock,
   type CurrentUser,
+  type DeviceSettingsStore,
   type EntryRepository,
   type FestRepository,
   type GetOptions,
@@ -263,6 +265,21 @@ export class MemoryLogger implements Logger {
   }
 }
 
+/** Geräte-Einstellungen im Speicher; `raw` erlaubt Tests mit kaputten Werten. */
+export class InMemoryDeviceSettingsStore implements DeviceSettingsStore {
+  readonly raw = new Map<Id, unknown>();
+
+  load(ownerId: Id): Promise<unknown> {
+    const raw = this.raw.get(ownerId);
+    return Promise.resolve(raw === undefined ? undefined : clone(raw));
+  }
+
+  save(ownerId: Id, settings: DeviceSettings): Promise<void> {
+    this.raw.set(ownerId, clone(settings));
+    return Promise.resolve();
+  }
+}
+
 export const IN_MEMORY_OWNER_ID = '01900000-0000-7000-8000-00000000beef' as Id;
 
 /** Alle Ports als In-Memory-Umsetzung mit gemeinsamem Speicher. */
@@ -279,5 +296,6 @@ export function createInMemoryAdapters(ownerId: Id = IN_MEMORY_OWNER_ID) {
     ids: new SequentialIdGenerator(clock),
     currentUser: new StaticCurrentUser(ownerId),
     logger: new MemoryLogger(),
+    settings: new InMemoryDeviceSettingsStore(),
   };
 }

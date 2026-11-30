@@ -14,6 +14,7 @@ import { ShiftPage } from '../features/feste/ShiftPage.tsx';
 import { HeutePage } from '../features/heute/HeutePage.tsx';
 import type { MessageKey } from '../i18n/index.ts';
 import { AppShell } from './AppShell.tsx';
+import { ErrorPage } from './ErrorPage.tsx';
 
 /** Zusatzangaben je Route: Titel in der Kopfzeile. */
 export interface RouteHandle {
@@ -25,6 +26,7 @@ export interface RouteHandle {
 export const routes: RouteObject[] = [
   {
     element: <AppShell />,
+    errorElement: <ErrorPage />,
     children: [
       { index: true, element: <HeutePage />, handle: { titleKey: 'today.title' } },
       { path: 'feste', element: <FestePage />, handle: { titleKey: 'fests.title' } },

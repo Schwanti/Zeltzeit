@@ -7,6 +7,7 @@
  * `testing/repositoryContract.ts` bestehen.
  */
 import type { Entry, Fest, Id, Shift, BaseRecord } from '../domain/model.ts';
+import type { DeviceSettings } from '../domain/settings.ts';
 import type { IsoDate } from '../domain/time.ts';
 
 // ---------------------------------------------------------------------------
@@ -61,6 +62,26 @@ export interface ShiftRepository extends Repository<Shift> {
 
 export interface EntryRepository extends Repository<Entry> {
   listByFest(ownerId: Id, festId: Id): Promise<Entry[]>;
+}
+
+/**
+ * Einstellungen dieses Geräts (ADR 0010): Darstellung, letztes Backup usw.
+ * Je Besitzer gespeichert, aber bewusst nicht im Backup und nicht für Sync gedacht.
+ * `load` liefert den gespeicherten Rohwert; geprüft wird er mit `parseSettings`.
+ */
+export interface DeviceSettingsStore {
+  load(ownerId: Id): Promise<unknown>;
+  save(ownerId: Id, settings: DeviceSettings): Promise<void>;
+}
+
+export type StorageStatus = 'persisted' | 'not_persisted' | 'unsupported';
+
+/**
+ * Dauerhafter Speicher (NFA-ZUV-03): bittet die Umgebung, die Daten nicht von selbst zu
+ * löschen, und meldet das Ergebnis. Ohne diesen Port gilt `unsupported`.
+ */
+export interface StoragePersistence {
+  request(): Promise<StorageStatus>;
 }
 
 /** Führt mehrere Schreibvorgänge atomar aus: alles oder nichts (NFA-ZUV-02). */
