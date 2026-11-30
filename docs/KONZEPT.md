@@ -114,6 +114,9 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 11. **Jahres-/Gesamtsumme** = Summe der Netto-Werte der Feste. Es gibt keine zweite Rechenart.
 12. **Einbehaltene Steuer** ist ein reiner Info-Posten: Sie wird im Fest-Detail und in der Jahresübersicht angezeigt, ist aber weder Einnahme noch Ausgabe und ändert Brutto und Netto nicht. Grund: Dieses Geld wurde nie ausgezahlt. Wer sie zusätzlich abzieht, zieht sie doppelt ab.
 13. **Begriffe:** *Brutto* = alles Erhaltene vor eigenen Ausgaben (Tagesbeträge + Nachzahlung + Bonus + Trinkgeld erhalten …). *Netto* = Brutto − eigene Ausgaben (Unterkunft, Trinkgeld abgegeben, Besteckgeld, Strafe …).
+14. **Zeitliche Zuordnung von Beträgen** (für Monatsverlauf und Vergleich „bis heute“): Tagesbuchungen gehören zum Datum ihres Tages, Anteile von Sammelbuchungen zu ihren jeweiligen Tagen. Fest-Posten (Nachzahlung, Unterkunft …) haben kein eigenes Datum und gehören zum **letzten Tag** des Festes; ein Fest ohne Tage zum Tag seiner Anlage.
+15. **Vorjahresvergleich „bis heute“:** Netto des laufenden Jahres bis zum heutigen Kalendertag gegen Netto des Vorjahres bis zum selben Kalendertag (29. Februar zählt im Nicht-Schaltjahr als 28. Februar), jeweils nach Regel 14. Veränderung in Euro und Prozent; Prozent nur, wenn das Vorjahr größer als 0 ist.
+16. **Wochentags-Schnitt:** Ø Tageseinnahmen (Tageswerte nach Regel 8, ohne Fest-Posten) je Wochentag, nur über gearbeitete Tage.
 
 ## 6. Anforderungen
 
@@ -127,12 +130,32 @@ Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorit
 
 | # | Bildschirm | Inhalt |
 |---|---|---|
-| 1 | **Heute** (Start) | Laufendes Fest mit Zwischenstand (Brutto bisher, Tag X, Ø/Tag) und großer Button „Schicht eintragen“. Ohne laufendes Fest: „Neues Fest“. |
+| 1 | **Heute** (Start) | Oben das laufende Fest mit Zwischenstand und großer Button „Schicht eintragen“ (ohne laufendes Fest: „Neues Fest“). Darunter das **Dashboard „Dein Jahr“** mit den interessantesten Zahlen, siehe unten. |
 | 2 | **Feste** | Liste pro Jahr: Name, Zeitraum, Brutto, Netto, Ø/Tag, Status-Badge; Filter „Nachzahlung offen“ |
 | 3 | **Fest-Detail** | Kennzahlen, Tage mit Beträgen, Posten auf Fest-Ebene, Aktionen (Eintragen, Fest beenden, Bearbeiten) |
 | 4 | **Eintragen** | Großes Betragsfeld oben mit der Zahlentastatur des Handys, direkt darunter „Speichern“ (auch bei offener Tastatur erreichbar), Tag (Standard: heute), Kategorie (Standard aus dem Vergütungsmodell), Schalter „geschätzt“, Link „+ weiterer Posten“ |
 | 5 | **Auswertung** | Jahressumme, Vorjahresvergleich, Ranking der Feste nach Ø/Tag bzw. Ø/Stunde |
 | 6 | **Einstellungen** | Backup/Wiederherstellen, CSV-Export, Standardwerte (z. B. Vergütung) |
+
+**Startseite mit Dashboard (Abschnitt „Dein Jahr“ auf „Heute“):**
+
+Die Startseite bleibt zuerst ein Werkzeug für den Festabend: Das laufende Fest und „Schicht eintragen“ stehen immer oben. Darunter folgt, ohne Umweg, der Überblick über das Jahr. Zwischen den Festen, wenn nichts läuft, ist das Dashboard der Hauptinhalt.
+
+| Block | Inhalt | Warum |
+|---|---|---|
+| **Jahr bisher** | Netto des Jahres groß, darunter Feste, Arbeitstage, Ø Netto/Tag | Die wichtigste Zahl auf einen Blick |
+| **Vergleich zum Vorjahr** | „+1.234 € (+18 %) gegenüber dem Vorjahr bis heute“ (Regel 15) | Faire Antwort auf „Läuft es besser als letztes Jahr?“ |
+| **Offene Nachzahlungen** | Anzahl und Namen, direkt antippbar | Geld, das noch aussteht |
+| **Monatsverlauf** | Schlichtes Balkendiagramm Netto je Monat, Vorjahr als feine Linie (Regel 14) | Saison im Überblick |
+| **Bestes Fest** | Fest mit dem höchsten Ø Brutto/Tag im Jahr, mit Wert | Wo lohnt es sich wieder hinzugehen |
+| **Bester Tag** | Höchster Tagesverdienst mit Datum und Fest | Persönlicher Rekord |
+| **Wochentage** | Ø pro Wochentag (Regel 16), z. B. Sa am stärksten | Hilft bei der Planung, welche Tage man arbeitet |
+| **Wohin geht Geld** | Summen der Abzüge nach Kategorie (Trinkgeld abgegeben, Unterkunft …) und einbehaltene Steuer (Info) | Transparenz über Kosten |
+| **Gesamt** | Netto über alle Jahre | Langfristiger Überblick |
+
+Gestaltung nach den Regeln aus Abschnitt 7: Zahlen im Vordergrund, Listen mit feinen Linien statt Kacheln, Diagramme schlicht in Graustufen mit der Akzentfarbe für das aktuelle Jahr, jeder Wert auch als Text lesbar (kein Wert nur im Diagramm). Jeder Block führt per Tap zur passenden Detailansicht unter „Auswertung“. Ohne Daten erscheinen die Blöcke nicht; mit wenig Daten nur die sinnvollen (z. B. kein Vorjahresvergleich im ersten Jahr).
+
+Die Seite **„Auswertung“** bleibt die ausführliche Ansicht: alle Jahre, alle Feste als sortierbare Liste, alle Kennzahlen.
 
 **Navigation:** untere Leiste mit vier Einträgen: Heute, Feste, Auswertung, Einstellungen. Fest-Detail und Eintragen öffnen sich darüber.
 

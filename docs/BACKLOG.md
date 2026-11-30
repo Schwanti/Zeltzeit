@@ -64,8 +64,11 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M2-01 | Fest-Detail mit allen Kennzahlen, Tagen und Fest-Posten (vorgezogen in „Bearbeiten, Löschen, Fest-Status“) | FA-AUS-01, FA-AUS-05, FA-FEST-11 |
 | M2-02 | Fest-Liste pro Jahr mit Jahressumme und Filter „Nachzahlung offen“ | FA-AUS-03, FA-ABR-04 |
 | M2-03 | Auswertung: Gesamtübersicht über alle Jahre | FA-AUS-04 |
+| M2-04 | Rechenregeln 14–16 im Core: zeitliche Zuordnung, Vorjahresvergleich bis heute, Wochentags-Schnitt, bester Tag, bestes Fest, Abzüge nach Kategorie | FA-DSH-02 bis -10 |
+| M2-05 | Startseite mit Dashboard „Dein Jahr“ (Blöcke ohne Diagramme) | FA-DSH-01 bis -04, -06, -07, -10 bis -12 |
+| M2-06 | Monatsverlauf, Wochentage, Abzüge nach Kategorie (Diagramme) | FA-DSH-05, -08, -09, NFA-DSH-01 |
 
-**Pull Requests:** Auswertung (M2-01, M2-02, M2-03)
+**Pull Requests:** Auswertung (M2-01, M2-02, M2-03) · Dashboard-Kennzahlen und Startseite (M2-04, M2-05) · Dashboard-Diagramme (M2-06, kann nach Release 1.0 kommen)
 
 ## M3 – Absichern
 
