@@ -129,6 +129,8 @@ export {
   type AddDayEntryInput,
   type AddFestEntryInput,
   type AddMultiDayEntryInput,
+  type EntryDetails,
+  type UpdateEntryInput,
   type CreateFestInput,
   type Dependencies,
   type FestDetails,

@@ -1,8 +1,9 @@
-import { ChartColumn, Clock, List, Settings, type LucideIcon } from 'lucide-react';
-import { NavLink, Outlet, useMatches } from 'react-router';
+import { ChartColumn, ChevronLeft, Clock, List, Settings, type LucideIcon } from 'lucide-react';
+import { NavLink, Outlet, useMatches, useNavigate } from 'react-router';
 import { t, type MessageKey } from '../i18n/index.ts';
 import styles from './AppShell.module.css';
 import type { RouteHandle } from './routes.tsx';
+import { ToastProvider } from './Toast.tsx';
 
 interface NavItem {
   readonly to: string;
@@ -27,16 +28,31 @@ export function AppShell() {
   const matches = useMatches();
   const handle = matches.map((match) => match.handle).findLast(isRouteHandle);
   const titleKey = handle?.titleKey ?? 'app.name';
+  const navigate = useNavigate();
 
   return (
     <div className={styles['shell']}>
       <header className={styles['header']}>
+        {handle?.back ? (
+          <button
+            type="button"
+            className={styles['back']}
+            aria-label={t('common.back')}
+            onClick={() => {
+              void navigate(-1);
+            }}
+          >
+            <ChevronLeft size={24} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        ) : null}
         <h1 className={styles['title']}>{t(titleKey)}</h1>
       </header>
 
-      <main className={styles['main']}>
-        <Outlet />
-      </main>
+      <ToastProvider>
+        <main className={styles['main']}>
+          <Outlet />
+        </main>
+      </ToastProvider>
 
       <nav className={styles['nav']} aria-label={t('nav.label')}>
         {NAV_ITEMS.map(({ to, labelKey, icon: Icon }) => (

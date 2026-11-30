@@ -31,7 +31,7 @@ export function FestePage() {
       <ul className={styles['list']}>
         {fests.map(({ fest, year, figures }) => (
           <li key={fest.id}>
-            <Link to={`/feste/${fest.id}/bearbeiten`} className={styles['row']}>
+            <Link to={`/feste/${fest.id}`} className={styles['row']}>
               <span className={styles['text']}>
                 <span className={styles['name']}>{fest.name}</span>
                 <span className={styles['meta']}>

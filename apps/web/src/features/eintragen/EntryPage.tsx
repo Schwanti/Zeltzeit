@@ -13,6 +13,7 @@ import {
   isIsoDate,
   parseAmount,
   type Category,
+  type EntryDetails,
   type Fest,
   type Id,
   type IsoDate,
@@ -20,6 +21,7 @@ import {
 import { Delete } from 'lucide-react';
 import { useEffect, useEffectEvent, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
+import { useToast } from '../../app/Toast.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
 import { t } from '../../i18n/index.ts';
@@ -30,7 +32,13 @@ import { amountErrorText, formatDay } from '../../ui/format.ts';
 import { LoadState } from '../../ui/LoadState.tsx';
 import { categoryLabel } from '../feste/labels.ts';
 import styles from './EntryPage.module.css';
-import { KEYPAD_LAYOUT, applyKey, keyFromKeyboard, type KeypadKey } from './keypad.ts';
+import {
+  KEYPAD_LAYOUT,
+  applyKey,
+  inputFromCents,
+  keyFromKeyboard,
+  type KeypadKey,
+} from './keypad.ts';
 
 export type EntryLevel = 'day' | 'fest';
 
@@ -57,10 +65,14 @@ const FEST_CATEGORIES: readonly Category[] = [
   'other_expense',
 ];
 
-function categoriesFor(level: EntryLevel, fest: Fest): Category[] {
-  if (level === 'fest') return [...FEST_CATEGORIES];
+function categoriesFor(level: EntryLevel, fest: Fest, current?: Category): Category[] {
   const standard = defaultDailyCategory(fest.payModel);
-  return [standard, ...DAY_CATEGORIES.filter((category) => category !== standard)];
+  const list =
+    level === 'fest'
+      ? [...FEST_CATEGORIES]
+      : [standard, ...DAY_CATEGORIES.filter((category) => category !== standard)];
+  // Beim Bearbeiten bleibt eine seltene Kategorie wählbar.
+  return current && !list.includes(current) ? [current, ...list] : list;
 }
 
 type DateChoice = 'today' | 'yesterday' | 'other' | 'range';
@@ -83,20 +95,34 @@ export function EntryPage({ level }: { readonly level: EntryLevel }) {
   return <EntryForm key={query.data.fest.id} fest={query.data.fest} level={level} />;
 }
 
-function EntryForm({ fest, level }: { readonly fest: Fest; readonly level: EntryLevel }) {
+interface EntryFormProps {
+  readonly fest: Fest;
+  readonly level: EntryLevel;
+  /** Bearbeiten statt neu anlegen (FA-BUC-07). */
+  readonly edit?: EntryDetails;
+}
+
+export function EntryForm({ fest, level, edit }: EntryFormProps) {
   const useCases = useUseCases();
   const navigate = useNavigate();
-  const categories = categoriesFor(level, fest);
+  const showToast = useToast();
+  const original = edit?.entry;
+  const categories = categoriesFor(level, fest, original?.category);
   const workday = useCases.currentWorkday();
+  const editDates = edit?.dates ?? [];
 
-  const [input, setInput] = useState('');
-  const [category, setCategory] = useState<Category>(categories[0] ?? 'other_income');
-  const [dateChoice, setDateChoice] = useState<DateChoice>('today');
-  const [otherDate, setOtherDate] = useState('');
+  const [input, setInput] = useState(original ? inputFromCents(original.amount) : '');
+  const [category, setCategory] = useState<Category>(
+    original?.category ?? categories[0] ?? 'other_income',
+  );
+  const [dateChoice, setDateChoice] = useState<DateChoice>(edit ? 'other' : 'today');
+  const [otherDate, setOtherDate] = useState<string>(
+    editDates.length === 1 ? (editDates[0] ?? '') : '',
+  );
   const [rangeFrom, setRangeFrom] = useState('');
   const [rangeTo, setRangeTo] = useState('');
-  const [estimated, setEstimated] = useState(false);
-  const [note, setNote] = useState('');
+  const [estimated, setEstimated] = useState(original?.certainty === 'estimated');
+  const [note, setNote] = useState(original?.note ?? '');
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
 
@@ -159,7 +185,9 @@ function EntryForm({ fest, level }: { readonly fest: Fest; readonly level: Entry
       setError(amountErrorText(parsed.error));
       return;
     }
-    const dates: ResolvedDates = level === 'day' ? resolveDates() : { kind: 'workday' };
+    // Beim Bearbeiten lässt sich nur das Datum einer Tagesbuchung ändern.
+    const canChooseDate = level === 'day' && (!edit || editDates.length === 1);
+    const dates: ResolvedDates = canChooseDate ? resolveDates() : { kind: 'workday' };
     if (dates.kind === 'invalid') {
       setError(dates.message);
       return;
@@ -169,15 +197,45 @@ function EntryForm({ fest, level }: { readonly fest: Fest; readonly level: Entry
       festId: fest.id,
       category,
       amount: parsed.value,
-      certainty: estimated ? ('estimated' as const) : ('confirmed' as const),
+      certainty: estimated
+        ? ('estimated' as const)
+        : original?.certainty === 'hypothetical'
+          ? ('hypothetical' as const)
+          : ('confirmed' as const),
       note,
     };
     try {
+      if (original) {
+        await useCases.updateEntry(original.id, {
+          amount: common.amount,
+          category,
+          certainty: common.certainty,
+          note,
+          ...(dates.kind === 'single' ? { date: dates.date } : {}),
+        });
+        showToast({ text: t('toast.saved') });
+        await navigate(`/feste/${fest.id}`);
+        return;
+      }
       if (level === 'fest') await useCases.addFestEntry(common);
       else if (dates.kind === 'multi')
         await useCases.addMultiDayEntry({ ...common, dates: dates.dates });
       else if (dates.kind === 'single') await useCases.addDayEntry({ ...common, date: dates.date });
       else await useCases.addDayEntry(common);
+      if (category === 'back_payment' && fest.status === 'awaiting_back_payment') {
+        // FA-FEST-06: nach der Nachzahlung das Abschließen anbieten.
+        showToast({
+          text: t('toast.backPaymentSaved'),
+          action: {
+            label: t('toast.closeFest'),
+            onSelect: () => {
+              void useCases.changeFestStatus(fest.id, { type: 'close' });
+            },
+          },
+        });
+      } else {
+        showToast({ text: t('toast.saved') });
+      }
       await navigate(`/?fest=${fest.id}`);
     } catch {
       setError(t('entry.saveError'));
@@ -211,7 +269,28 @@ function EntryForm({ fest, level }: { readonly fest: Fest; readonly level: Entry
         </p>
       ) : null}
 
-      {level === 'day' ? (
+      {edit && level === 'day' && editDates.length === 1 ? (
+        <label className={styles['rangeField']}>
+          <span>{t('entry.date')}</span>
+          <input
+            type="date"
+            className={styles['dateInput']}
+            value={otherDate}
+            max={workday}
+            onChange={(event) => {
+              setOtherDate(event.target.value);
+              setError(undefined);
+            }}
+          />
+        </label>
+      ) : null}
+      {edit && editDates.length > 1 ? (
+        <p className={styles['hint']}>
+          {t('entry.daysFixed', { dates: editDates.map(formatDay).join(', ') })}
+        </p>
+      ) : null}
+
+      {level === 'day' && !edit ? (
         <fieldset className={styles['chips']}>
           <legend className="visually-hidden">{t('entry.date')}</legend>
           <Chip
@@ -346,8 +425,32 @@ function EntryForm({ fest, level }: { readonly fest: Fest; readonly level: Entry
       <Button type="submit" variant="primary" fullWidth disabled={saving}>
         {t('entry.save')}
       </Button>
+      {original ? (
+        <Button
+          fullWidth
+          disabled={saving}
+          onClick={() => {
+            void (async () => {
+              setSaving(true);
+              await useCases.deleteEntry(original.id);
+              showToast({
+                text: t('toast.entryDeleted'),
+                action: {
+                  label: t('toast.undo'),
+                  onSelect: () => {
+                    void useCases.restoreEntry(original.id);
+                  },
+                },
+              });
+              await navigate(`/feste/${fest.id}`);
+            })();
+          }}
+        >
+          {t('entry.delete')}
+        </Button>
+      ) : null}
 
-      <details className={styles['note']}>
+      <details className={styles['note']} open={original?.note ? true : undefined}>
         <summary>{t('entry.addNote')}</summary>
         <TextField
           label={t('entry.note')}

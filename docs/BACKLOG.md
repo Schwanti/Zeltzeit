@@ -61,7 +61,7 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 
 | Nr. | Paket | Anforderungen |
 |---|---|---|
-| M2-01 | Fest-Detail mit allen Kennzahlen, Tagen und Fest-Posten | FA-AUS-01, FA-AUS-05, FA-FEST-11 |
+| M2-01 | Fest-Detail mit allen Kennzahlen, Tagen und Fest-Posten (vorgezogen in „Bearbeiten, Löschen, Fest-Status“) | FA-AUS-01, FA-AUS-05, FA-FEST-11 |
 | M2-02 | Fest-Liste pro Jahr mit Jahressumme und Filter „Nachzahlung offen“ | FA-AUS-03, FA-ABR-04 |
 | M2-03 | Auswertung: Gesamtübersicht über alle Jahre | FA-AUS-04 |
 

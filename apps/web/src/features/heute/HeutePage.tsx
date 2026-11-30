@@ -76,7 +76,11 @@ function CurrentFest({ details }: { readonly details: FestDetails }) {
   return (
     <>
       <section className={styles['hero']}>
-        <h2 className={styles['festName']}>{fest.name}</h2>
+        <h2 className={styles['festName']}>
+          <Link to={`/feste/${fest.id}`} className={styles['festLink']}>
+            {fest.name}
+          </Link>
+        </h2>
         <p className={styles['muted']}>{since ? t('today.meta', { since, workdays }) : workdays}</p>
         <p className={styles['label']}>{t('figures.grossSoFar')}</p>
         <p className={styles['hero-number']} data-testid="gross">

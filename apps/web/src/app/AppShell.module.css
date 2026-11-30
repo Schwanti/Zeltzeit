@@ -57,3 +57,16 @@
   color: var(--color-text);
   font-weight: var(--font-weight-strong);
 }
+
+.back {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  margin-left: calc(-1 * var(--space-3));
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  cursor: pointer;
+}

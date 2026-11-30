@@ -29,6 +29,6 @@ describe('Fest-Liste', () => {
     const row = await screen.findByRole('link', { name: /Kellerfest Beispielhausen/ });
     expect(within(row).getByText('2025 · Abgeschlossen')).toBeInTheDocument();
     expect(row).toHaveTextContent(/370,00/);
-    expect(row).toHaveAttribute('href', `/feste/${fest.id}/bearbeiten`);
+    expect(row).toHaveAttribute('href', `/feste/${fest.id}`);
   });
 });
