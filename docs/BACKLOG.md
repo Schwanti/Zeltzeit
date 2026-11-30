@@ -94,7 +94,7 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 
 ## M6 – Server und Konten (vor Release 1.0)
 
-Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, Frankfurt), auf allen Geräten gleich; offline eintragen mit automatischem Hochladen (ADR 0011). Vorbereitung durch den Repo-Inhaber: Supabase-Projekt und Google-Anmeldung nach [SUPABASE.md](SUPABASE.md) einrichten.
+Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen Geräten gleich; offline eintragen mit automatischem Hochladen (ADR 0011). Vorbereitung durch den Repo-Inhaber: Supabase-Projekt und Google-Anmeldung nach [SUPABASE.md](SUPABASE.md) einrichten.
 
 | Nr.   | Paket                                                                                                                                                  | Anforderungen                              |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |

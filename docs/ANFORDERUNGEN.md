@@ -148,7 +148,7 @@ ADR 0011. Umsetzung in Meilenstein M6, vor Release 1.0.
 | FA-SYN-03  | Abgleich-Status sichtbar: aktuell, „x Änderungen warten“, Fehler                                               |  M   | Anzeige in der Kopfzeile bzw. den Einstellungen                      |
 | FA-SYN-04  | Konflikte: höhere Revision gewinnt, bei Gleichstand die spätere Änderung; unterlegene Fassung wird protokolliert |  M   | Unit-Tests der Konfliktregel                                         |
 | FA-SYN-05  | Neues Gerät: nach der Anmeldung sind alle Daten da                                                             |  M   | E2E mit leerem Browser                                               |
-| NFA-SRV-01 | Server in der EU (Frankfurt)                                                                                   |  M   | Projekteinstellung                                                   |
+| NFA-SRV-01 | Server in der EU (Irland)                                                                                      |  M   | Projekteinstellung                                                   |
 | NFA-SRV-02 | Betrieb im kostenlosen Tarif; täglicher Abruf verhindert die Pause bei Inaktivität                             |  M   | Geplanter GitHub-Workflow                                            |
 | NFA-SRV-03 | Datenbank-Änderungen nur als versionierte Migrationen, getestet gegen eine lokale Supabase in der CI           |  M   | CI-Job „Datenbank“                                                   |
 | NFA-SRV-04 | Kein geheimer Schlüssel in App, Repository oder CI-Logs; im Browser nur der öffentliche Schlüssel              |  M   | Secret-Scan in der CI                                                |

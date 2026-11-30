@@ -12,7 +12,7 @@ Die Architektur ist darauf vorbereitet (ADR 0009): Ports und Adapter, UUIDv7, `o
 
 ## Entscheidung
 
-### 1. Supabase im kostenlosen Tarif, Region Frankfurt
+### 1. Supabase im kostenlosen Tarif, Region EU (Irland, eu-west-1)
 
 - Postgres-Datenbank mit Tabellen `fests`, `shifts`, `entries`, gleiche Felder wie im Core (Spalten in `snake_case`, Umsetzung im Adapter). Datenvertrag bleiben die Zod-Schemas.
 - **Zugriffsschutz in der Datenbank (Row Level Security):** Jeder darf nur Zeilen mit `owner_id = auth.uid()` lesen, anlegen und ändern. Kein hartes Löschen über die API (Soft Delete wie bisher).

@@ -10,7 +10,7 @@ Einmalige Einrichtung durch den Repo-Inhaber für Meilenstein M6 (ADR 0011). Anm
 2. **New project**:
    - Name: `zeltzeit`
    - Datenbank-Passwort: erzeugen lassen und im Passwort-Manager speichern
-   - Region: **Central EU (Frankfurt)**
+   - Region: eine EU-Region, z. B. **West EU (Ireland)** (so eingerichtet) oder **Central EU (Frankfurt)**
    - Plan: **Free**
 3. Unter **Project Settings → API** notieren:
    - Project URL, z. B. `https://abcd1234.supabase.co`
@@ -44,7 +44,7 @@ Die Tabellen mit Zugriffsschutz stehen als Migration im Repository (`supabase/mi
 2. Den Inhalt der Migrationsdatei(en) in Reihenfolge einfügen und **Run** klicken.
 3. Danach unter **Table Editor** prüfen: Es gibt `fests`, `shifts` und `entries`, jeweils mit dem Hinweis „RLS enabled“.
 
-Später spielt ein GitHub-Workflow neue Migrationen automatisch ein (Secret `SUPABASE_DB_PASSWORD`).
+Stand 30.11.2026: `20261130120000_grundschema.sql` ist im Projekt eingespielt (über die Supabase-Werkzeuge, Migration `grundschema`). Neue Migrationen spielt später ein GitHub-Workflow automatisch ein (Secret `SUPABASE_DB_PASSWORD`).
 
 ## 5. Öffentliche Werte für die App
 
