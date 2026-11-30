@@ -23,10 +23,10 @@
 
 | ID    | Randbedingung                                                                                                                                                  |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RB-01 | Version 1.x: Einzelnutzer, keine Konten, kein eigener Server. Die Architektur ist auf mehrere Nutzer, Sync und Backend vorbereitet (Abschnitt 3.10, ADR 0009). |
-| RB-02 | Alle Daten liegen ausschließlich lokal auf dem Gerät                                                                                                           |
+| RB-01 | Version 1.x: zunächst ein Nutzer, aber mit Konto (Google) und Daten auf dem Server (Supabase, EU). Weitere Nutzer nur nach Freigabe (ADR 0011).                |
+| RB-02 | Daten liegen auf dem Server und lokal als Zwischenspeicher; Eintragen geht offline und wird abgeglichen (ADR 0011)                                             |
 | RB-03 | Echte Verdienstdaten gelangen nie ins Git-Repository (auch nicht verschleiert). Testdaten sind fiktiv.                                                         |
-| RB-04 | Laufende Kosten: 0 € (kostenloses statisches Hosting)                                                                                                          |
+| RB-04 | Laufende Kosten: 0 € (GitHub Pages und kostenloser Supabase-Tarif)                                                                                             |
 | RB-05 | Umsetzung als Progressive Web App, Technik siehe Konzept, Abschnitt 8                                                                                          |
 | RB-06 | Sprache der Oberfläche: Deutsch, Anrede „du“                                                                                                                   |
 
@@ -128,6 +128,29 @@ Konzept, Abschnitt 6a „Startseite mit Dashboard“; Rechenregeln 14–16. Umse
 | FA-DSH-12  | Blöcke ohne aussagekräftige Daten werden ausgeblendet                                                                                                    |  S   | Leere App zeigt nur den leeren Zustand                                 |
 | NFA-DSH-01 | Dashboard lädt bei 10 Jahren Daten in ≤ 200 ms (wie NFA-PER-03); Diagramme ohne zusätzliche Bibliothek oder mit einer kleinen (Bundle-Budget NFA-PER-04) |  S   | Lasttest                                                               |
 
+### 2.5b Konto und Abgleich (KON, SYN)
+
+ADR 0011. Umsetzung in Meilenstein M6, vor Release 1.0.
+
+| ID         | Anforderung                                                                                                    | Prio | Abnahmekriterium                                                     |
+| ---------- | -------------------------------------------------------------------------------------------------------------- | :--: | -------------------------------------------------------------------- |
+| FA-KON-01  | Anmelden mit Google-Konto                                                                                      |  M   | Ohne Anmeldung nur die Anmeldeseite                                  |
+| FA-KON-02  | Angemeldet bleiben, auch nach Neustart und offline                                                             |  M   | Kein erneutes Anmelden bei jedem Öffnen                              |
+| FA-KON-03  | Abmelden; liegen noch nicht hochgeladene Änderungen vor, fragt die App nach                                    |  M   | Keine Änderung geht durch Abmelden verloren                          |
+| FA-KON-04  | Jeder sieht nur eigene Daten                                                                                   |  M   | Row-Level-Security-Tests: fremde Zeilen weder lesbar noch änderbar   |
+| FA-KON-05  | Nur freigegebene Google-Konten können sich anmelden (Testmodus der Google-App)                                  |  M   | Nicht eingetragenes Konto wird abgewiesen                            |
+| FA-KON-06  | Daten dieses Geräts aus der Zeit vor den Konten bei der ersten Anmeldung ins Konto übernehmen                   |  M   | Rückfrage mit Anzahl Feste/Buchungen; danach auf dem Server          |
+| FA-KON-07  | Konto und alle Daten löschen                                                                                   |  S   | Pflicht, bevor andere Nutzer zugelassen werden                       |
+| FA-SYN-01  | Änderungen erscheinen auf anderen Geräten desselben Kontos                                                     |  M   | Nach spätestens einem Abgleich (Start, Netz zurück, alle paar Minuten) |
+| FA-SYN-02  | Offline eintragen, bearbeiten, löschen; automatisch hochladen, sobald Netz da ist                              |  M   | E2E: offline eintragen → online → auf zweitem Gerät sichtbar          |
+| FA-SYN-03  | Abgleich-Status sichtbar: aktuell, „x Änderungen warten“, Fehler                                               |  M   | Anzeige in der Kopfzeile bzw. den Einstellungen                      |
+| FA-SYN-04  | Konflikte: höhere Revision gewinnt, bei Gleichstand die spätere Änderung; unterlegene Fassung wird protokolliert |  M   | Unit-Tests der Konfliktregel                                         |
+| FA-SYN-05  | Neues Gerät: nach der Anmeldung sind alle Daten da                                                             |  M   | E2E mit leerem Browser                                               |
+| NFA-SRV-01 | Server in der EU (Frankfurt)                                                                                   |  M   | Projekteinstellung                                                   |
+| NFA-SRV-02 | Betrieb im kostenlosen Tarif; täglicher Abruf verhindert die Pause bei Inaktivität                             |  M   | Geplanter GitHub-Workflow                                            |
+| NFA-SRV-03 | Datenbank-Änderungen nur als versionierte Migrationen, getestet gegen eine lokale Supabase in der CI           |  M   | CI-Job „Datenbank“                                                   |
+| NFA-SRV-04 | Kein geheimer Schlüssel in App, Repository oder CI-Logs; im Browser nur der öffentliche Schlüssel              |  M   | Secret-Scan in der CI                                                |
+
 ### 2.6 Datenhaltung (DAT)
 
 | ID        | Anforderung                                                                                                                                                                                                                                           | Prio | Abnahmekriterium                                                                                   |
@@ -137,7 +160,7 @@ Konzept, Abschnitt 6a „Startseite mit Dashboard“; Rechenregeln 14–16. Umse
 | FA-DAT-03 | Ältere Backup-Versionen werden beim Import migriert                                                                                                                                                                                                   |  M   | Test pro Schema-Version                                                                            |
 | FA-DAT-04 | CSV-Export, eine Zeile pro Buchung, Excel-tauglich (Semikolon, Dezimalkomma, UTF-8 mit BOM)                                                                                                                                                           |  M   | Datei öffnet sich in Excel und Numbers korrekt                                                     |
 | FA-DAT-05 | Backup über den Teilen-Dialog des Systems weitergeben (z. B. an iCloud Drive, Google Drive, Mail)                                                                                                                                                     |  S   | Auf iOS und Android funktionsfähig                                                                 |
-| FA-DAT-06 | Backup-Erinnerung, wenn das letzte Backup > 30 Tage zurückliegt oder seitdem > 20 Buchungen erfasst wurden                                                                                                                                            |  M   | Hinweis auf „Heute“, abweisbar                                                                     |
+| FA-DAT-06 | Backup-Erinnerung, wenn das letzte Backup > 30 Tage zurückliegt (mit Server ab M6: > 90 Tage) oder seitdem > 20 Buchungen erfasst wurden                                                                                                                                            |  M   | Hinweis auf „Heute“, abweisbar                                                                     |
 | FA-DAT-07 | Alle Daten löschen                                                                                                                                                                                                                                    |  M   | Doppelte Bestätigung (Eingabe von „LÖSCHEN“)                                                       |
 | FA-DAT-08 | Bestandsdaten 2025/2026 werden lokal als Datei aufbereitet und eingespielt                                                                                                                                                                            |  M   | Datei liegt nur lokal in `private/`, nie im Repository                                             |
 | FA-DAT-09 | Daten importieren: einfaches Format ohne technische Felder (z. B. von einer KI aus Notizen erzeugt), wird **hinzugefügt**; Feste mit gleichem Namen und erstem Tag werden übersprungen; Fehler mit Fundstelle; Format dokumentiert in IMPORTFORMAT.md |  M   | Vorschau vor dem Import; ungültige Datei ändert nichts; zweimal importieren legt nichts doppelt an |
@@ -208,7 +231,7 @@ Konzept, Abschnitt 6a „Startseite mit Dashboard“; Rechenregeln 14–16. Umse
 
 | ID         | Anforderung                                                                          | Prio | Abnahmekriterium                   |
 | ---------- | ------------------------------------------------------------------------------------ | :--: | ---------------------------------- |
-| NFA-SIC-01 | Keine Netzwerkanfragen zur Laufzeit außer zum Laden und Aktualisieren der App selbst |  M   | Keine Fremd-Domains in der CSP     |
+| NFA-SIC-01 | Netzwerkanfragen nur an die App selbst, die eigene Supabase-Adresse und die Google-Anmeldung |  M   | CSP erlaubt genau diese Ziele      |
 | NFA-SIC-02 | Keine Analyse-, Tracking- oder Werbedienste, keine Cookies                           |  M   | Abhängigkeits-Review               |
 | NFA-SIC-03 | Strikte Content Security Policy, keine Inline-Skripte                                |  M   | CSP-Header bzw. Meta-Tag           |
 | NFA-SIC-04 | Hinweis beim Backup: Die Datei ist unverschlüsselt und enthält Verdienstdaten        |  M   | Text im Export-Dialog              |
@@ -231,7 +254,7 @@ Konzept, Abschnitt 6a „Startseite mit Dashboard“; Rechenregeln 14–16. Umse
 | NFA-KOM-01 | iOS Safari ≥ 17, Android Chrome (aktuelle zwei Hauptversionen)         |  M   |
 | NFA-KOM-02 | Desktop: aktuelle Chrome, Firefox, Safari, Edge (für Auswertung am PC) |  S   |
 | NFA-KOM-03 | Bildschirmbreite ab 320 px ohne horizontales Scrollen                  |  M   |
-| NFA-KOM-04 | Vollständig offline nutzbar nach dem ersten Laden                      |  M   |
+| NFA-KOM-04 | Nach der ersten Anmeldung offline startbar; Eintragen und Ansehen gehen offline, Abgleich folgt |  M   |
 
 ### 3.8 Wartbarkeit und Qualität (WAR)
 

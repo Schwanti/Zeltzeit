@@ -1,6 +1,6 @@
 # Zeltzeit – Hinweise für Claude
 
-Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Volksfest, Hochzeit, Weihnachtsmarkt) ihre Einsätze, Einnahmen und Ausgaben erfasst. Einzelnutzer, Daten nur lokal auf dem Gerät.
+Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Volksfest, Hochzeit, Weihnachtsmarkt) ihre Einsätze, Einnahmen und Ausgaben erfasst. Daten liegen auf einem Server (Supabase, EU) und gehören zu einem Konto (Anmeldung mit Google); eingetragen wird lokal, auch offline, und automatisch abgeglichen (ADR 0011).
 
 ## Pflichtlektüre vor Änderungen
 
@@ -21,7 +21,8 @@ Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Vol
 5. **Tests gehören zu jeder Änderung**, auf der passenden Stufe (Unit, Integration, E2E). Anforderungs-ID im Testnamen: `it('[FA-BUC-04] …')`. Bugfix = zuerst ein Test, der den Fehler zeigt.
 6. **Gestaltung ohne „AI-Look“** (ANFORDERUNGEN.md, Abschnitt 3.2): Zahlen im Vordergrund, Listen statt Kacheln, Graustufen plus eine Akzentfarbe, Systemschrift, keine Verläufe, keine Emojis, keine Marketing-Texte, Werte nur über Design-Tokens.
 7. **Oberfläche, Kommentare, Commits und Doku auf Deutsch**, Anrede „du“. Bezeichner im Code auf Englisch (Domänenbegriffe siehe `packages/core/src/domain/README.md`).
-8. **Keine Netzwerkanfragen zur Laufzeit**, keine Tracker, keine neuen Abhängigkeiten ohne Begründung.
+8. **Netzwerk nur zur eigenen Supabase-Adresse und zur Google-Anmeldung**, keine Tracker, keine neuen Abhängigkeiten ohne Begründung. Geheime Schlüssel (Service-Key) nie in App oder Repository.
+8a. **Zugriffsschutz in der Datenbank:** Jede Tabelle hat Row Level Security (`owner_id = auth.uid()`), jede Datenbank-Änderung ist eine Migration in `supabase/migrations` mit Test.
 9. **Workflow:** Branch + Pull Request nach `main`, Merge nur bei grüner CI. Kleine, zusammenhängende Pakete in einem Pull Request bündeln (Bündel im Backlog). Siehe ADR 0008.
 
 ## Sprache der Domäne

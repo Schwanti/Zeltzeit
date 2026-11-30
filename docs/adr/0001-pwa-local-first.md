@@ -1,6 +1,6 @@
 # 0001 – Progressive Web App, Daten nur lokal
 
-- **Status:** angenommen
+- **Status:** teilweise ersetzt durch [ADR 0011](0011-server-und-konten.md) (Daten auf dem Server, Konten); PWA und lokaler Speicher als Zwischenspeicher gelten weiter
 - **Datum:** 2026-11-30
 
 ## Kontext

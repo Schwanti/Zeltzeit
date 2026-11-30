@@ -1,6 +1,7 @@
-# ADR 0010: Einstellungen je Gerät
+# 0010 – Einstellungen je Gerät
 
-**Status:** angenommen · **Datum:** 30.11.2026
+- **Status:** angenommen
+- **Datum:** 2026-11-30
 
 ## Kontext
 
@@ -15,4 +16,4 @@ M3 braucht Einstellungen: Vergütung bei neuen Festen, Darstellung, Zeitpunkt de
 
 ## Folgen
 
-- Mit Konten und Server (siehe Planung Server-Speicherung) wandert `defaultPayModel` in ein Nutzerprofil auf dem Server. Darstellung und Backup-Zeitpunkte bleiben je Gerät.
+- Mit Konten und Server (ADR 0011) wandert `defaultPayModel` in ein Nutzerprofil auf dem Server. Darstellung und Backup-Zeitpunkte bleiben je Gerät.
