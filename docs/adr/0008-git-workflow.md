@@ -11,6 +11,7 @@
 - Merge per **Squash**, damit `main` eine lesbare Historie mit einem Commit pro Änderung hat.
 - **Commit-Nachrichten** auf Deutsch im Imperativ („Rechenregel für Sammelbuchungen ergänzen“), betroffene Anforderungs-IDs im Text.
 - **Versionen** nach SemVer. 1.0.0 = Abschluss von M5. Änderungen im `CHANGELOG.md`, Release als Git-Tag `v1.0.0`.
+- **Kleine, zusammenhängende Arbeitspakete werden in einem Pull Request gebündelt**, wenn sie fachlich zusammengehören. Ein Pull Request bleibt dabei bei einem Thema und in einer Sitzung prüfbar. Die Bündel stehen im Backlog.
 - Ein Pull Request beschreibt: was, warum, welche Anforderungs-IDs, wie getestet.
 
 ## Begründung

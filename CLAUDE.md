@@ -22,7 +22,7 @@ Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Vol
 6. **Gestaltung ohne „AI-Look“** (ANFORDERUNGEN.md, Abschnitt 3.2): Zahlen im Vordergrund, Listen statt Kacheln, Graustufen plus eine Akzentfarbe, Systemschrift, keine Verläufe, keine Emojis, keine Marketing-Texte, Werte nur über Design-Tokens.
 7. **Oberfläche, Kommentare, Commits und Doku auf Deutsch**, Anrede „du“. Bezeichner im Code auf Englisch (Domänenbegriffe siehe `packages/core/src/domain/README.md`).
 8. **Keine Netzwerkanfragen zur Laufzeit**, keine Tracker, keine neuen Abhängigkeiten ohne Begründung.
-9. **Workflow:** Branch + Pull Request nach `main`, Merge nur bei grüner CI. Siehe ADR 0008.
+9. **Workflow:** Branch + Pull Request nach `main`, Merge nur bei grüner CI. Kleine, zusammenhängende Pakete in einem Pull Request bündeln (Bündel im Backlog). Siehe ADR 0008.
 
 ## Sprache der Domäne
 
