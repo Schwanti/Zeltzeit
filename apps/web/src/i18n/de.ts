@@ -7,6 +7,8 @@
  */
 export const de = {
   'app.name': 'Zeltzeit',
+  'app.startError':
+    'Zeltzeit konnte nicht starten, weil der Browser keinen lokalen Speicher erlaubt. Prüfe, ob du im privaten Modus bist.',
 
   'nav.label': 'Hauptnavigation',
   'nav.today': 'Heute',
