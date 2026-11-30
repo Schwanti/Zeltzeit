@@ -1,6 +1,6 @@
 # Zeltzeit – Backlog
 
-> Arbeitspakete pro Meilenstein mit den zugehörigen Anforderungs-IDs. Jedes Paket wird als eigener Branch mit Pull Request umgesetzt (ADR 0008).
+> Arbeitspakete pro Meilenstein mit den zugehörigen Anforderungs-IDs. Zusammengehörige kleine Pakete werden in einem Pull Request gebündelt (ADR 0008); die Bündel stehen unter jedem Meilenstein.
 > Stand: 30.11.2026
 
 Ein Paket ist fertig, wenn die Definition of Done aus TESTKONZEPT.md, Abschnitt 12, erfüllt ist.
@@ -26,6 +26,19 @@ Ergebnis: lauffähiges Projektgerüst mit CI, fertig getestete Rechenlogik, leer
 | M0-14 | Sprachkatalog `de` und Lint-Regel gegen Textliterale in der Oberfläche | NFA-ERW-10 |
 | M0-12 | Branch-Schutz für `main` mit Pflicht-CI (Einstellung in GitHub, durch Repo-Inhaber) | NFA-WAR-06, ADR 0008 |
 
+**Pull Requests:**
+
+| PR | Pakete | Stand |
+|---|---|---|
+| Projekt-Setup | M0-01 | gemergt |
+| CI | M0-02 | gemergt |
+| Test-Infrastruktur | M0-03 | gemergt |
+| Importgrenzen und Geld | M0-04, M0-05 | offen |
+| Domäne | M0-06, M0-07, M0-08, M0-09 | |
+| Ports und Use Cases | M0-13 | |
+| Oberflächen-Fundament | M0-10, M0-14, M0-11 | |
+| – | M0-12 (Einstellung durch den Repo-Inhaber) | |
+
 ## M1 – Erfassen
 
 Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und löschen.
@@ -42,6 +55,8 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M1-08 | Buchung bearbeiten, löschen mit „Rückgängig“; Fest löschen mit Bestätigung | FA-BUC-07, FA-BUC-08, FA-FEST-03 |
 | M1-09 | Fest beenden, Nachzahlung offen, abschließen, wieder öffnen | FA-FEST-05, FA-FEST-08, FA-ABR-04 |
 
+**Pull Requests:** Datenbank (M1-01) · Fest anlegen und Heute (M1-02, M1-03) · Eintragen (M1-04, M1-05) · Sammelbuchung und Schicht-Details (M1-06, M1-07) · Bearbeiten, Löschen, Fest-Status (M1-08, M1-09)
+
 ## M2 – Auswerten
 
 | Nr. | Paket | Anforderungen |
@@ -49,6 +64,8 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M2-01 | Fest-Detail mit allen Kennzahlen, Tagen und Fest-Posten | FA-AUS-01, FA-AUS-05, FA-FEST-11 |
 | M2-02 | Fest-Liste pro Jahr mit Jahressumme und Filter „Nachzahlung offen“ | FA-AUS-03, FA-ABR-04 |
 | M2-03 | Auswertung: Gesamtübersicht über alle Jahre | FA-AUS-04 |
+
+**Pull Requests:** Auswertung (M2-01, M2-02, M2-03)
 
 ## M3 – Absichern
 
@@ -60,12 +77,16 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M3-04 | Einstellungen: Standardwerte, Darstellung, Version, letztes Backup, alle Daten löschen | FA-APP-03, FA-APP-04, FA-DAT-07 |
 | M3-05 | Fehlerseite mit „Backup exportieren“ | NFA-ZUV-06 |
 
+**Pull Requests:** Backup und Export (M3-01, M3-02) · Einstellungen und Absicherung (M3-03, M3-04, M3-05)
+
 ## M4 – Bestandsdaten (nur lokal)
 
 | Nr. | Paket | Anforderungen |
 |---|---|---|
 | M4-01 | Eigene Feste 2025/2026 in `private/` als Backup-Datei aufbereiten (offene Fragen vorher im Chat klären) | FA-DAT-08, ADR 0007 |
 | M4-02 | `npm run test:private` mit erwarteten Summen; Import auf dem eigenen Handy | Testkonzept 8.3 |
+
+**Pull Requests:** nur das Skript `test:private` (M4-02); die Daten selbst bleiben lokal.
 
 ## M5 – PWA und Release 1.0
 
@@ -80,6 +101,8 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M5-07 | Manuelle Release-Checkliste auf iPhone und Android | Testkonzept 7 |
 | M5-08 | Endgültiger Name (Markenprüfung), Repo-Name/Domain festlegen, Impressum klären | K-02, K-03, ADR 0004 |
 | M5-09 | Version 1.0.0, CHANGELOG, Git-Tag | NFA-WAR-08 |
+
+**Pull Requests:** PWA (M5-01, M5-02) · Härtung (M5-03, M5-04, M5-05) · Release (M5-06 bis M5-09)
 
 ## Nach 1.0
 

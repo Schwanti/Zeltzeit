@@ -19,6 +19,7 @@ export default defineConfig({
           root: './packages/core',
           include: ['src/**/*.test.ts'],
           environment: 'node',
+          setupFiles: ['./src/test-setup.ts'],
         },
       },
       {
@@ -39,6 +40,7 @@ export default defineConfig({
         '**/*.test.{ts,tsx}',
         '**/*.d.ts',
         '**/test/**',
+        '**/test-setup.ts',
         // Composition Root: wird durch die E2E-Tests abgedeckt.
         'apps/web/src/main.tsx',
       ],

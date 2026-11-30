@@ -107,7 +107,7 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 5. **Arbeitstage** = Anzahl Schichten mit Status GEARBEITET.
 6. **Ø pro Tag** wird als Ø Brutto/Tag (**Standardanzeige**) und Ø Netto/Tag (im Detail) ausgewiesen. Nachzahlungen und Abzüge auf Fest-Ebene fließen ein, weil sie zum Fest gehören.
 7. **Ø pro Stunde** = Brutto (Standard) bzw. Netto / Summe der Arbeitsstunden. Wird nur angezeigt, wenn für alle gearbeiteten Schichten Uhrzeiten vorliegen.
-8. **Sammelbuchung:** Zählt für Fest-Summen einmal voll. Für Tageswerte wird sie verteilt: gleichmäßig (Rest-Cent auf die erste Schicht) oder manuell mit Anteilen, die exakt den Gesamtbetrag ergeben müssen.
+8. **Sammelbuchung:** Zählt für Fest-Summen einmal voll. Für Tageswerte wird sie verteilt: gleichmäßig (Rest-Cents nacheinander auf die zeitlich ersten Schichten, kein Anteil weicht mehr als 1 Cent ab) oder manuell mit Anteilen, die exakt den Gesamtbetrag ergeben müssen.
 9. **Soll/Ist:** Bei Stundenlohn ist Soll = Σ (Stunden × Stundensatz) über alle Schichten und Ist = Σ Lohn-Einnahmen. Die Differenz wird angezeigt, aber nicht gebucht.
 10. **Jahreszuordnung:** Ein Fest gehört zum Jahr seiner ersten Schicht; ohne Schichten zum Jahr, in dem es angelegt wurde.
 11. **Jahres-/Gesamtsumme** = Summe der Netto-Werte der Feste. Es gibt keine zweite Rechenart.
