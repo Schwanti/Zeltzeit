@@ -31,7 +31,7 @@ import {
 } from '../domain/model.ts';
 import type { Cent } from '../domain/money.ts';
 import { entrySchema, festSchema, shiftSchema } from '../domain/schemas.ts';
-import { toTimestamp, workdayOf, type IsoDate } from '../domain/time.ts';
+import { toTimestamp, workdayOf, type IsoDate, type Timestamp } from '../domain/time.ts';
 import type {
   Clock,
   CurrentUser,
@@ -95,6 +95,19 @@ export interface FestDetails {
   readonly days: DayFigures[];
   /** Buchungen auf Fest-Ebene (Nachzahlung, Unterkunft, Steuer …). */
   readonly festEntries: Entry[];
+  /** Zeitpunkt der letzten Eintragung, ohne Eintragungen der Anlage des Festes. */
+  readonly lastActivityAt: Timestamp;
+}
+
+export type UpdateFestInput = Partial<CreateFestInput>;
+
+export interface Today {
+  /** Laufendes Fest mit dem jüngsten Eintrag oder das gewählte (FA-FEST-09). */
+  readonly current: FestDetails | null;
+  /** Weitere laufende Feste, zum Wechseln mit einem Tap. */
+  readonly otherRunning: Fest[];
+  /** Anzahl der Feste mit offener Nachzahlung (FA-ABR-04). */
+  readonly awaitingBackPayment: number;
 }
 
 export interface FestListItem {
@@ -171,6 +184,9 @@ export function createUseCases(deps: Dependencies) {
       figures: calculateFest(fest, festShifts, festEntries),
       days: dailyFigures(fest, festShifts, festEntries),
       festEntries: festEntries.filter((entry) => entry.shiftIds.length === 0),
+      lastActivityAt: festEntries
+        .map((entry) => entry.createdAt)
+        .reduce((latest, at) => (at > latest ? at : latest), fest.createdAt),
     };
   };
 
@@ -191,6 +207,25 @@ export function createUseCases(deps: Dependencies) {
       await fests.create(fest);
       logger.info('Fest angelegt', { festId: fest.id });
       return fest;
+    },
+
+    /** Fest bearbeiten; nicht übergebene Felder bleiben unverändert (FA-FEST-02). */
+    async updateFest(festId: Id, changes: UpdateFestInput): Promise<Fest> {
+      const fest = await requireFest(festId);
+      const updated = validate(
+        festSchema,
+        touch(fest, {
+          name: changes.name?.trim() ?? fest.name,
+          kind: changes.kind ?? fest.kind,
+          payModel: changes.payModel ?? fest.payModel,
+          hourlyRate: changes.hourlyRate === undefined ? fest.hourlyRate : changes.hourlyRate,
+          location: changes.location === undefined ? fest.location : optional(changes.location),
+          organizer: changes.organizer === undefined ? fest.organizer : optional(changes.organizer),
+          note: changes.note === undefined ? fest.note : optional(changes.note),
+        }),
+      );
+      await fests.update(updated);
+      return updated;
     },
 
     /**
@@ -275,6 +310,25 @@ export function createUseCases(deps: Dependencies) {
     /** Fest mit Kennzahlen, Tagen und Fest-Posten (FA-AUS-01). */
     async getFestDetails(festId: Id): Promise<FestDetails> {
       return loadDetails(await requireFest(festId));
+    },
+
+    /**
+     * Startbildschirm „Heute“ (FA-FEST-09): das laufende Fest mit dem jüngsten Eintrag,
+     * oder das ausdrücklich gewählte, dazu die übrigen laufenden Feste.
+     */
+    async getToday(preferredFestId?: Id): Promise<Today> {
+      const all = await fests.listByOwner(owner());
+      const running = await Promise.all(
+        all.filter((fest) => fest.status === 'running').map(loadDetails),
+      );
+      running.sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
+      const current =
+        running.find((details) => details.fest.id === preferredFestId) ?? running[0] ?? null;
+      return {
+        current,
+        otherRunning: running.filter((details) => details !== current).map((d) => d.fest),
+        awaitingBackPayment: all.filter((fest) => fest.status === 'awaiting_back_payment').length,
+      };
     },
 
     /** Alle Feste mit Kennzahlen, Jahres- und Gesamtsummen (FA-AUS-03, FA-AUS-04). */

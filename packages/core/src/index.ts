@@ -131,6 +131,8 @@ export {
   type FestDetails,
   type FestListItem,
   type Overview,
+  type Today,
+  type UpdateFestInput,
   type UseCases,
 } from './application/useCases.ts';
 

@@ -191,7 +191,7 @@ export default defineConfig(
   },
   {
     // Tests der Web-App dürfen die Test-Hilfen und Contract-Tests aus dem Core nutzen.
-    files: ['apps/web/src/**/*.test.{ts,tsx}'],
+    files: ['apps/web/src/**/*.test.{ts,tsx}', 'apps/web/src/test/**/*.{ts,tsx}'],
     rules: { 'no-restricted-imports': restrict([ONLY_CORE_ENTRY]) },
   },
 
