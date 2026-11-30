@@ -146,7 +146,7 @@ Ein neuer Adapter gilt erst als fertig, wenn er alle Contract-Tests besteht.
 | IT-SYN-03 | Netzfehler mitten im Hochladen: nichts geht verloren, nächster Versuch setzt fort                                              | FA-SYN-02            |
 | IT-SYN-04 | Übernahme lokaler Daten: `ownerId` umgeschrieben, `rev` erhöht, alles hochgeladen                                              | FA-KON-06            |
 
-Der Supabase-Adapter für `RemoteStore` besteht denselben Contract-Test-Satz wie der Fake-Server. In der CI läuft dafür ein eigener Job mit `supabase start`. Google-Anmeldung lässt sich nicht automatisieren; Tests melden sich gegen die lokale Supabase mit Test-Nutzern per E-Mail und Passwort an. Diese Anmeldeart ist nur lokal aktiv.
+Der Supabase-Adapter für `RemoteStore` besteht denselben Contract-Test-Satz wie der Fake-Server. Migrationen und Row Level Security werden gegen einen echten Postgres getestet, in dem der benötigte Teil von Supabase nachgebildet ist (Schema `auth`, `auth.uid()`, Rollen `anon` und `authenticated`; `supabase/tests/auth-stub.sql`). Lokal: `npm run test:db` mit `DATABASE_URL`; in der CI ein eigener Job mit Postgres-Dienst. Google-Anmeldung lässt sich nicht automatisieren; Tests melden sich gegen die lokale Supabase mit Test-Nutzern per E-Mail und Passwort an. Diese Anmeldeart ist nur lokal aktiv.
 
 ## 6. End-to-End-Tests
 

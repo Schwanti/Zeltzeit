@@ -18,6 +18,7 @@ import {
   type Theme,
 } from '@zeltzeit/core';
 import { useId, useState } from 'react';
+import { useAuth } from '../../app/AuthContext.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useNavigate } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
@@ -203,6 +204,8 @@ export function EinstellungenPage() {
         </div>
       ) : null}
 
+      <AccountSection />
+
       <section className={styles['section']} aria-labelledby="backup-title">
         <h2 id="backup-title" className={styles['title']}>
           {t('settings.backupTitle')}
@@ -374,6 +377,30 @@ function Defaults({ settings }: { readonly settings: DeviceSettings }) {
           />
         ))}
       </ChipGroup>
+    </section>
+  );
+}
+
+/** Konto und Abmelden (FA-KON-03); im lokalen Modus ohne Konto nur ein Hinweis. */
+function AccountSection() {
+  const session = useAuth();
+  if (!session) return null;
+  const { auth, user } = session;
+  return (
+    <section className={styles['section']} aria-labelledby="account-title">
+      <h2 id="account-title" className={styles['title']}>
+        {t('settings.accountTitle')}
+      </h2>
+      {user.email === null ? (
+        <p className={styles['text']}>{t('settings.localOnly')}</p>
+      ) : (
+        <>
+          <p className={styles['text']}>{t('settings.signedInAs', { email: user.email })}</p>
+          <Button fullWidth onClick={() => void auth.signOut()}>
+            {t('settings.signOut')}
+          </Button>
+        </>
+      )}
     </section>
   );
 }

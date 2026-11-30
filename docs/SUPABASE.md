@@ -1,6 +1,6 @@
 # Supabase und Google-Anmeldung einrichten
 
-Einmalige Einrichtung durch den Repo-Inhaber für Meilenstein M6 (ADR 0011). Alles im kostenlosen Tarif. Dauer etwa 20 Minuten.
+Einmalige Einrichtung durch den Repo-Inhaber für Meilenstein M6 (ADR 0011). Anmeldung mit Google oder mit E-Mail und Passwort. Alles im kostenlosen Tarif. Dauer etwa 20 Minuten.
 
 **Wichtig:** Der „service_role“-Schlüssel und das Datenbank-Passwort sind geheim. Sie kommen nie in den Chat, ins Repository oder in die App. In die App kommen nur die Projekt-URL und der öffentliche Schlüssel („anon“ bzw. „publishable“).
 
@@ -10,7 +10,7 @@ Einmalige Einrichtung durch den Repo-Inhaber für Meilenstein M6 (ADR 0011). All
 2. **New project**:
    - Name: `zeltzeit`
    - Datenbank-Passwort: erzeugen lassen und im Passwort-Manager speichern
-   - Region: **Central EU (Frankfurt)**
+   - Region: eine EU-Region, z. B. **West EU (Ireland)** (so eingerichtet) oder **Central EU (Frankfurt)**
    - Plan: **Free**
 3. Unter **Project Settings → API** notieren:
    - Project URL, z. B. `https://abcd1234.supabase.co`
@@ -33,17 +33,19 @@ Einmalige Einrichtung durch den Repo-Inhaber für Meilenstein M6 (ADR 0011). All
 2. **Authentication → URL Configuration**:
    - Site URL: `https://schwanti.github.io/Zeltzeit/`
    - Redirect URLs: `https://schwanti.github.io/Zeltzeit/**` und `http://localhost:5173/**`
-3. **E-Mail-Anmeldung** unter Providers ausschalten, damit nur Google möglich ist.
+3. **Email** unter Providers eingeschaltet lassen, mit **Confirm email** an. Mindestlänge für Passwörter: 10 Zeichen.
+4. **Eigenes Konto anlegen:** einmal in der App registrieren (oder in Supabase unter Authentication → Users → Add user). Danach unter **Authentication → Sign In / Providers → User Signups** „Allow new users to sign up“ **ausschalten**. Bestehende Konten können sich weiter mit Google und E-Mail anmelden, neue Konten gibt es erst wieder, wenn du das einschaltest.
 
-## 4. Werte an GitHub geben
+## 4. Datenbank-Tabellen einspielen
 
-Im Repository **Settings → Secrets and variables → Actions → Variables** (Variablen, keine Secrets, weil beide Werte öffentlich sind):
+Die Tabellen mit Zugriffsschutz stehen als Migration im Repository (`supabase/migrations/`).
 
-| Name                     | Wert                       |
-| ------------------------ | -------------------------- |
-| `VITE_SUPABASE_URL`      | Project URL aus Schritt 1  |
-| `VITE_SUPABASE_ANON_KEY` | öffentlicher Schlüssel     |
+1. Supabase → **SQL Editor → New query**.
+2. Den Inhalt der Migrationsdatei(en) in Reihenfolge einfügen und **Run** klicken.
+3. Danach unter **Table Editor** prüfen: Es gibt `fests`, `shifts` und `entries`, jeweils mit dem Hinweis „RLS enabled“.
 
-Für die Datenbank-Migrationen aus der CI kommen später zwei **Secrets** dazu (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`). Die Anleitung dafür folgt mit Paket M6-01.
+Stand 30.11.2026: `20261130120000_grundschema.sql` ist im Projekt eingespielt (über die Supabase-Werkzeuge, Migration `grundschema`). Neue Migrationen spielt später ein GitHub-Workflow automatisch ein (Secret `SUPABASE_DB_PASSWORD`).
 
-Danach im Chat Bescheid geben, dass die Variablen gesetzt sind. Die Werte selbst nicht in den Chat schreiben.
+## 5. Öffentliche Werte für die App
+
+Projekt-URL und öffentlicher Schlüssel stehen in `apps/web/.env.production` im Repository. Sie sind dafür gedacht, im Browser zu stehen. Wird der öffentliche Schlüssel neu erzeugt, muss diese Datei angepasst werden.

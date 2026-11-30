@@ -18,6 +18,7 @@ describe('[FA-APP-03] parseSettings', () => {
         theme: 'neon',
         lastBackupAt: at('2026-09-01'),
         backupReminderDismissedAt: 'gestern',
+        localDataAdoption: 'adopted',
         unbekannt: 1,
       }),
     ).toEqual({
@@ -25,6 +26,7 @@ describe('[FA-APP-03] parseSettings', () => {
       theme: 'system',
       lastBackupAt: at('2026-09-01'),
       backupReminderDismissedAt: null,
+      localDataAdoption: 'adopted',
     });
   });
 });

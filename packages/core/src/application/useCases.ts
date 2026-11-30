@@ -1022,6 +1022,67 @@ export function createUseCases(deps: Dependencies) {
     },
 
     /**
+     * Daten aus der Zeit vor den Konten auf diesem Gerät (FA-KON-06): Anzahl Feste und
+     * Buchungen des früheren lokalen Nutzers, wenn noch nicht entschieden wurde.
+     * `null`, wenn es nichts zu übernehmen gibt.
+     */
+    async inspectLocalData(fromOwnerId: Id): Promise<{ fests: number; entries: number } | null> {
+      if (fromOwnerId === owner()) return null;
+      if ((await loadSettings()).localDataAdoption !== null) return null;
+      const [oldFests, oldEntries] = await Promise.all([
+        fests.listByOwner(fromOwnerId),
+        entries.listAll(fromOwnerId),
+      ]);
+      if (oldFests.length === 0) return null;
+      return {
+        fests: oldFests.length,
+        entries: oldEntries.filter((entry) => entry.deletedAt === null).length,
+      };
+    },
+
+    /**
+     * Übernimmt alle Datensätze des früheren lokalen Nutzers in das Konto, atomar
+     * (FA-KON-06). IDs bleiben, `ownerId` wechselt, `rev` steigt, damit der Abgleich sie
+     * als Änderung hochlädt.
+     */
+    async adoptLocalData(fromOwnerId: Id): Promise<void> {
+      const to = owner();
+      if (fromOwnerId === to) return;
+      const now = toTimestamp(clock.now());
+      const move = async <T extends BaseRecord>(repository: {
+        listAll(ownerId: Id): Promise<T[]>;
+        replaceAll(ownerId: Id, records: readonly T[]): Promise<void>;
+      }) => {
+        const moving = await repository.listAll(fromOwnerId);
+        if (moving.length === 0) return 0;
+        const existing = await repository.listAll(to);
+        await repository.replaceAll(fromOwnerId, []);
+        await repository.replaceAll(to, [
+          ...existing,
+          ...moving.map((record) => ({
+            ...record,
+            ownerId: to,
+            rev: record.rev + 1,
+            updatedAt: now,
+          })),
+        ]);
+        return moving.length;
+      };
+      const moved = await transaction.run(async () => ({
+        entries: await move(entries),
+        shifts: await move(shifts),
+        fests: await move(fests),
+      }));
+      await saveSettings({ localDataAdoption: 'adopted' });
+      logger.info('Lokale Daten ins Konto übernommen', moved);
+    },
+
+    /** Lokale Daten bewusst nicht übernehmen; die App fragt dann nicht mehr. */
+    async declineLocalData(): Promise<void> {
+      await saveSettings({ localDataAdoption: 'declined' });
+    },
+
+    /**
      * Alle eigenen Daten endgültig löschen (FA-DAT-07). Die Oberfläche verlangt vorher
      * die Eingabe „LÖSCHEN“. Einstellungen des Geräts bleiben erhalten.
      */

@@ -41,6 +41,10 @@ interface TextFieldProps {
   readonly maxLength?: number;
   /** `decimal` öffnet am Handy die Zahlentastatur (NFA-BED-03). */
   readonly inputMode?: 'text' | 'decimal';
+  /** Art des Feldes; E-Mail und Passwort für die Anmeldung. */
+  readonly type?: 'text' | 'email' | 'password';
+  /** Hinweis für Passwort-Manager, z. B. `current-password`. */
+  readonly autoComplete?: string;
 }
 
 export function TextField({
@@ -52,6 +56,8 @@ export function TextField({
   multiline = false,
   maxLength,
   inputMode = 'text',
+  type = 'text',
+  autoComplete = 'off',
 }: TextFieldProps) {
   const id = useId();
   const shared = {
@@ -75,9 +81,9 @@ export function TextField({
       ) : (
         <input
           {...shared}
-          type="text"
-          inputMode={inputMode}
-          autoComplete="off"
+          type={type}
+          inputMode={type === 'text' ? inputMode : undefined}
+          autoComplete={autoComplete}
           onChange={(event) => {
             onChange(event.target.value);
           }}

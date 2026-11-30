@@ -94,12 +94,12 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 
 ## M6 – Server und Konten (vor Release 1.0)
 
-Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, Frankfurt), auf allen Geräten gleich; offline eintragen mit automatischem Hochladen (ADR 0011). Vorbereitung durch den Repo-Inhaber: Supabase-Projekt und Google-Anmeldung nach [SUPABASE.md](SUPABASE.md) einrichten.
+Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen Geräten gleich; offline eintragen mit automatischem Hochladen (ADR 0011). Vorbereitung durch den Repo-Inhaber: Supabase-Projekt und Google-Anmeldung nach [SUPABASE.md](SUPABASE.md) einrichten.
 
 | Nr.   | Paket                                                                                                                                                  | Anforderungen                              |
 | ----- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------ |
 | M6-01 | Datenbank: Migrationen für `fests`, `shifts`, `entries` mit Row Level Security und `server_updated_at`; CI-Job gegen lokale Supabase mit RLS-Tests       | FA-KON-04, NFA-SRV-01, NFA-SRV-03          |
-| M6-02 | Anmeldung: Supabase-Client, Anmeldeseite mit Google, Sitzung, `CurrentUser` aus dem Konto, Abmelden; `ownerId` als UUID allgemein                      | FA-KON-01, -02, -03, -05                   |
+| M6-02 | Anmeldung: Supabase-Client, Anmeldeseite mit Google und E-Mail/Passwort, Passwort vergessen, Sitzung, `CurrentUser` aus dem Konto, Abmelden; `ownerId` als UUID allgemein | FA-KON-01, -02, -03, -05, -08, -09 |
 | M6-03 | Sync-Dienst: Port `RemoteStore`, Schema v2 mit `syncState`, Hochladen und Herunterladen, Konfliktregel, Auslöser; Tests mit Fake-Server                 | FA-SYN-01, -02, -04                        |
 | M6-04 | Übergang: lokale Daten bei der ersten Anmeldung übernehmen; neues Gerät lädt alles                                                                      | FA-KON-06, FA-SYN-05                       |
 | M6-05 | Abgleich-Status in der Oberfläche; Warnung beim Abmelden; Backup-Erinnerung auf 90 Tage                                                                | FA-SYN-03, FA-KON-03, FA-DAT-06            |
@@ -107,7 +107,9 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, Frankfurt), auf 
 | M6-07 | E2E gegen lokale Supabase: zwei Browser = zwei Geräte, offline eintragen und abgleichen                                                                 | FA-SYN-02, FA-SYN-05                       |
 | M6-08 | Konto löschen; Impressum und Datenschutzerklärung (erst bevor andere Nutzer zugelassen werden)                                                         | FA-KON-07                                  |
 
-**Pull Requests:** Server-Fundament und Anmeldung (M6-01, M6-02, M6-06) · Sync und Übergang (M6-03, M6-04, M6-05, M6-07) · später: Öffnen für andere (M6-08)
+**Stand:** M6-01, M6-02, M6-04 und M6-06 umgesetzt (Branch `feat/m6-server-anmeldung`); Schema am 30.11.2026 in Supabase eingespielt.
+
+**Pull Requests:** Server-Fundament und Anmeldung (M6-01, M6-02, M6-04, M6-06; die Übernahme der lokalen Daten muss mit der Anmeldung kommen, sonst wären vorhandene Daten nach dem Anmelden nicht sichtbar) · Sync (M6-03, M6-05, M6-07) · später: Öffnen für andere (M6-08)
 
 ## M5 – PWA und Release 1.0
 
@@ -117,7 +119,7 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, Frankfurt), auf 
 | M5-02 | Offline-Betrieb und Update-Hinweis                                                                                               | NFA-KOM-04, FA-APP-02                          |
 | M5-03 | Content Security Policy, Prüfung auf Fremdanfragen, Abhängigkeits-Audit                                                          | NFA-SIC-01, NFA-SIC-02, NFA-SIC-03, NFA-SIC-06 |
 | M5-04 | Barrierefreiheit und schmale Bildschirme                                                                                         | NFA-BAR-01–04, NFA-KOM-01–03                   |
-| M5-05 | Performance-Budget und Lasttest; prüfen: `zod/mini` statt `zod` (Stand M1-01: 164 KB gzip, Zod ist nach React der größte Anteil) | NFA-PER-01–04                                  |
+| M5-05 | Performance-Budget und Lasttest; prüfen: `zod/mini` statt `zod` (Stand M1-01: 164 KB gzip; mit Anmeldung, M6-02: 215 KB, über dem Budget von 200 KB) | NFA-PER-01–04                                  |
 | M5-06 | Feedback zum Prototyp bzw. zur MVP-Version einarbeiten                                                                           | —                                              |
 | M5-07 | Manuelle Release-Checkliste auf iPhone und Android                                                                               | Testkonzept 7                                  |
 | M5-08 | Endgültiger Name (Markenprüfung), Repo-Name/Domain festlegen, Impressum klären                                                   | K-02, K-03, ADR 0004                           |

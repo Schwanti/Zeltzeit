@@ -1,0 +1,32 @@
+# Hält das Supabase-Projekt im kostenlosen Tarif aktiv: Projekte ohne Zugriffe werden nach
+# einer Woche pausiert (ADR 0011, NFA-SRV-02). Ruft einmal täglich die öffentliche
+# Funktion `ping` auf; dafür reicht der öffentliche Schlüssel aus apps/web/.env.production.
+name: Supabase wach halten
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    name: Lebenszeichen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Funktion ping aufrufen
+        run: |
+          set -a; . apps/web/.env.production; set +a
+          curl --fail --silent --show-error --retry 3 --retry-delay 10 \
+            -X POST "$VITE_SUPABASE_URL/rest/v1/rpc/ping" \
+            -H "apikey: $VITE_SUPABASE_ANON_KEY" \
+            -H "Content-Type: application/json" \
+            -d '{}'

@@ -45,6 +45,7 @@ npm test                 # Unit- und Integrationstests im Watch-Modus
 npm run test:unit        # Nur Unit-Tests (@zeltzeit/core, Node)
 npm run test:int         # Nur Integrationstests (apps/web, jsdom)
 npm run test:coverage    # Alle Vitest-Tests mit Abdeckungsgrenzen
+npm run test:db          # Migrationen und Zugriffsschutz gegen Postgres (DATABASE_URL)
 npm run test:e2e         # E2E-Tests mit Playwright (baut die App vorher)
 ```
 
@@ -60,6 +61,7 @@ Vor dem ersten lokalen E2E-Lauf die Browser installieren: `cd apps/web && npx pl
 
 ```
 packages/core/   @zeltzeit/core – Domäne, Use Cases, Ports (ohne Browser-APIs)
+supabase/        Datenbank-Migrationen und Tests für Zugriffsschutz
 apps/web/        React-PWA
 docs/            Konzept, Anforderungen, Testkonzept, ADRs, Backlog
 ```

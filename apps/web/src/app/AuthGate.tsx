@@ -1,0 +1,135 @@
+/**
+ * Anmeldung vor der App (ADR 0011, FA-KON-01/02/06): Ohne Sitzung nur die Anmeldeseite.
+ * Mit Sitzung entstehen die Use Cases für genau dieses Konto (`CurrentUser`); vorher
+ * wird einmal gefragt, ob Daten aus der Zeit vor den Konten übernommen werden sollen.
+ */
+import type { AuthPort, AuthState, AuthUser, Id, UseCases } from '@zeltzeit/core';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { LoginPage, NewPasswordPage } from '../features/konto/LoginPage.tsx';
+import { plural, t } from '../i18n/index.ts';
+import { Button } from '../ui/Button.tsx';
+import { AuthProvider } from './AuthContext.tsx';
+import styles from './AuthGate.module.css';
+import { UseCasesProvider } from './UseCasesContext.tsx';
+
+interface AuthGateProps {
+  readonly auth: AuthPort;
+  readonly createUseCases: (user: AuthUser) => UseCases;
+  /** Besitzer der Daten aus der Zeit vor den Konten; `null` im lokalen Modus. */
+  readonly legacyOwnerId: Id | null;
+  readonly children: ReactNode;
+}
+
+export function AuthGate({ auth, createUseCases, legacyOwnerId, children }: AuthGateProps) {
+  const [state, setState] = useState<AuthState | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const unsubscribe = auth.onChange((next) => {
+      setState(next);
+    });
+    void auth.state().then((initial) => {
+      if (active) setState((current) => current ?? initial);
+    });
+    return () => {
+      active = false;
+      unsubscribe();
+    };
+  }, [auth]);
+
+  if (state === null) {
+    return (
+      <main className={styles['page']}>
+        <p className={styles['muted']}>{t('auth.loading')}</p>
+      </main>
+    );
+  }
+  if (state.passwordRecovery) return <NewPasswordPage auth={auth} />;
+  if (state.user === null) return <LoginPage auth={auth} />;
+  return (
+    <SignedIn
+      key={state.user.id}
+      auth={auth}
+      user={state.user}
+      createUseCases={createUseCases}
+      legacyOwnerId={legacyOwnerId}
+    >
+      {children}
+    </SignedIn>
+  );
+}
+
+interface SignedInProps extends Omit<AuthGateProps, 'auth'> {
+  readonly auth: AuthPort;
+  readonly user: AuthUser;
+}
+
+type Adoption = 'checking' | 'none' | { fests: number; entries: number };
+
+function SignedIn({ auth, user, createUseCases, legacyOwnerId, children }: SignedInProps) {
+  const useCases = useMemo(() => createUseCases(user), [createUseCases, user]);
+  const [adoption, setAdoption] = useState<Adoption>(legacyOwnerId ? 'checking' : 'none');
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    void useCases.ensurePersistentStorage();
+    if (!legacyOwnerId) return;
+    void useCases.inspectLocalData(legacyOwnerId).then((found) => {
+      setAdoption(found ?? 'none');
+    });
+  }, [useCases, legacyOwnerId]);
+
+  if (adoption === 'checking') {
+    return (
+      <main className={styles['page']}>
+        <p className={styles['muted']}>{t('common.loading')}</p>
+      </main>
+    );
+  }
+
+  if (adoption !== 'none' && legacyOwnerId) {
+    const decide = (work: () => Promise<void>) => {
+      setBusy(true);
+      void work().then(() => {
+        setAdoption('none');
+      });
+    };
+    return (
+      <main className={styles['page']}>
+        <h1 className={styles['title']}>{t('adoption.title')}</h1>
+        <p>
+          {t('adoption.question', {
+            fests: plural('count.fests', adoption.fests),
+            entries: plural('count.entries', adoption.entries),
+          })}
+        </p>
+        <Button
+          variant="primary"
+          fullWidth
+          disabled={busy}
+          onClick={() => {
+            decide(() => useCases.adoptLocalData(legacyOwnerId));
+          }}
+        >
+          {t('adoption.accept')}
+        </Button>
+        <Button
+          fullWidth
+          disabled={busy}
+          onClick={() => {
+            decide(() => useCases.declineLocalData());
+          }}
+        >
+          {t('adoption.decline')}
+        </Button>
+        <p className={styles['muted']}>{t('adoption.declineHint')}</p>
+      </main>
+    );
+  }
+
+  return (
+    <AuthProvider value={{ auth, user }}>
+      <UseCasesProvider useCases={useCases}>{children}</UseCasesProvider>
+    </AuthProvider>
+  );
+}

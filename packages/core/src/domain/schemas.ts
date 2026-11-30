@@ -39,6 +39,16 @@ export const idSchema = z.custom<Id>(
   (value) => typeof value === 'string' && UUID_V7.test(value),
   'Keine gültige UUIDv7',
 );
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+/**
+ * Besitzer: die Nutzer-ID des Kontos (ADR 0011). Supabase vergibt UUIDv4, der frühere
+ * lokale Nutzer hatte UUIDv7; beides ist gültig.
+ */
+export const ownerIdSchema = z.custom<Id>(
+  (value) => typeof value === 'string' && UUID.test(value),
+  'Keine gültige UUID',
+);
 export const isoDateSchema = z.custom<IsoDate>(isIsoDate, 'Kein gültiges Datum (JJJJ-MM-TT)');
 export const localTimeSchema = z.custom<LocalTime>(isLocalTime, 'Keine gültige Uhrzeit (HH:MM)');
 export const timestampSchema = z.custom<Timestamp>(isTimestamp, 'Kein gültiger Zeitstempel');
@@ -57,7 +67,7 @@ const optionalText = (max: number) => text(max).nullable();
 
 const baseFields = {
   id: idSchema,
-  ownerId: idSchema,
+  ownerId: ownerIdSchema,
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
   deletedAt: timestampSchema.nullable(),
