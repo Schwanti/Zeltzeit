@@ -57,6 +57,9 @@ import {
 import type {
   Clock,
   CurrentUser,
+  DeviceSettingsStore,
+  StoragePersistence,
+  StorageStatus,
   EntryRepository,
   FestRepository,
   IdGenerator,
@@ -68,6 +71,12 @@ import { NotFoundError, ValidationError } from './errors.ts';
 import { BACKUP_FORMAT, parseBackup, summarizeBackup, type Backup } from '../domain/backup.ts';
 import { SCHEMA_VERSION } from '../domain/schemas.ts';
 import { firstDateOf, parseImport, type ImportedFest } from '../domain/importFormat.ts';
+import {
+  backupReminder,
+  parseSettings,
+  type BackupReminder,
+  type DeviceSettings,
+} from '../domain/settings.ts';
 
 export interface Dependencies {
   readonly fests: FestRepository;
@@ -78,6 +87,9 @@ export interface Dependencies {
   readonly ids: IdGenerator;
   readonly currentUser: CurrentUser;
   readonly logger: Logger;
+  readonly settings: DeviceSettingsStore;
+  /** Optional: Browser bitten, die Daten dauerhaft zu behalten (NFA-ZUV-03). */
+  readonly storage?: StoragePersistence;
 }
 
 // ---------------------------------------------------------------------------
@@ -239,6 +251,18 @@ export interface Dashboard {
   readonly total: PeriodSummary | null;
 }
 
+/** Eine Buchung als Zeile für den CSV-Export (FA-DAT-04); Texte setzt die Oberfläche ein. */
+export interface EntryExportRow {
+  readonly fest: Fest;
+  readonly year: number;
+  /** Tage der Buchung, aufsteigend; leer bei Fest-Posten. */
+  readonly dates: IsoDate[];
+  readonly entry: Entry;
+}
+
+/** Änderbare Einstellungen; Backup-Zeitpunkte setzt die App selbst. */
+export type SettingsChanges = Partial<Pick<DeviceSettings, 'defaultPayModel' | 'theme'>>;
+
 export interface Overview {
   readonly fests: FestListItem[];
   readonly years: YearSummary[];
@@ -266,9 +290,22 @@ function validate<T>(schema: z.ZodType<T>, value: T): T {
 }
 
 export function createUseCases(deps: Dependencies) {
-  const { fests, shifts, entries, transaction, clock, ids, currentUser, logger } = deps;
+  const { fests, shifts, entries, transaction, clock, ids, currentUser, logger, settings } = deps;
 
   const owner = () => currentUser.id();
+
+  /** Geräte-Einstellungen melden ihre Änderungen nicht selbst; das übernehmen die Use Cases. */
+  const settingsListeners = new Set<() => void>();
+  const loadSettings = async (): Promise<DeviceSettings> =>
+    parseSettings(await settings.load(owner()));
+  const saveSettings = async (changes: Partial<DeviceSettings>): Promise<DeviceSettings> => {
+    const updated = { ...(await loadSettings()), ...changes };
+    await settings.save(owner(), updated);
+    settingsListeners.forEach((listener) => {
+      listener();
+    });
+    return updated;
+  };
 
   const newRecord = (): BaseRecord => {
     const now = toTimestamp(clock.now());
@@ -896,21 +933,105 @@ export function createUseCases(deps: Dependencies) {
       };
     },
 
-    /** Vollständiges Backup aller eigenen Datensätze, auch gelöschter (FA-DAT-01). */
+    /**
+     * Vollständiges Backup aller eigenen Datensätze, auch gelöschter (FA-DAT-01).
+     * Merkt sich den Zeitpunkt für Erinnerung und Anzeige (FA-DAT-06, FA-APP-04).
+     */
     async exportBackup(): Promise<Backup> {
       const [allFests, allShifts, allEntries] = await Promise.all([
         fests.listAll(owner()),
         shifts.listAll(owner()),
         entries.listAll(owner()),
       ]);
+      const exportedAt = toTimestamp(clock.now());
+      await saveSettings({ lastBackupAt: exportedAt, backupReminderDismissedAt: null });
       return {
         format: BACKUP_FORMAT,
         schemaVersion: SCHEMA_VERSION,
-        exportedAt: toTimestamp(clock.now()),
+        exportedAt,
         fests: allFests,
         shifts: allShifts,
         entries: allEntries,
       };
+    },
+
+    /** Einstellungen dieses Geräts, mit Standardwerten ergänzt (FA-APP-03, FA-APP-04). */
+    getSettings(): Promise<DeviceSettings> {
+      return loadSettings();
+    },
+
+    async updateSettings(changes: SettingsChanges): Promise<DeviceSettings> {
+      return saveSettings(changes);
+    },
+
+    /** Dauerhaften Speicher anfordern bzw. den Status abfragen (NFA-ZUV-03). */
+    async ensurePersistentStorage(): Promise<StorageStatus> {
+      const status = (await deps.storage?.request()) ?? 'unsupported';
+      if (status === 'not_persisted') logger.warn('Speicher nicht dauerhaft');
+      return status;
+    },
+
+    /** Backup-Erinnerung, falls fällig (FA-DAT-06). */
+    async getBackupReminder(): Promise<BackupReminder | null> {
+      const current = await loadSettings();
+      const all = await entries.listAll(owner());
+      return backupReminder({
+        lastBackupAt: current.lastBackupAt,
+        dismissedAt: current.backupReminderDismissedAt,
+        entryCreatedAts: all.filter((e) => e.deletedAt === null).map((e) => e.createdAt),
+        now: clock.now(),
+      });
+    },
+
+    /** Erinnerung wegklicken; sie ruht dann 7 Tage. */
+    async dismissBackupReminder(): Promise<void> {
+      await saveSettings({ backupReminderDismissedAt: toTimestamp(clock.now()) });
+    },
+
+    /**
+     * Alle Buchungen als Zeilen für den CSV-Export (FA-DAT-04): Feste nach ihrem ersten
+     * Tag, darin Tagesbuchungen nach Datum, Fest-Posten zuletzt.
+     */
+    async exportEntryRows(): Promise<EntryExportRow[]> {
+      const loaded = await Promise.all((await fests.listByOwner(owner())).map(loadWithRecords));
+      const firstDate = (item: (typeof loaded)[number]) => item.details.days[0]?.date ?? '9999';
+      return loaded
+        .sort(
+          (a, b) =>
+            firstDate(a).localeCompare(firstDate(b)) ||
+            a.details.fest.createdAt.localeCompare(b.details.fest.createdAt),
+        )
+        .flatMap(({ details, festShifts, festEntries }) => {
+          const dateOf = new Map(festShifts.map((shift) => [shift.id, shift.date]));
+          return festEntries
+            .map((entry) => ({
+              fest: details.fest,
+              year: details.year,
+              entry,
+              dates: entry.shiftIds
+                .map((id) => dateOf.get(id))
+                .filter((date): date is IsoDate => date !== undefined)
+                .sort(),
+            }))
+            .sort(
+              (a, b) =>
+                (a.dates[0] ?? '9999').localeCompare(b.dates[0] ?? '9999') ||
+                a.entry.createdAt.localeCompare(b.entry.createdAt),
+            );
+        });
+    },
+
+    /**
+     * Alle eigenen Daten endgültig löschen (FA-DAT-07). Die Oberfläche verlangt vorher
+     * die Eingabe „LÖSCHEN“. Einstellungen des Geräts bleiben erhalten.
+     */
+    async deleteAllData(): Promise<void> {
+      await transaction.run(async () => {
+        await entries.replaceAll(owner(), []);
+        await shifts.replaceAll(owner(), []);
+        await fests.replaceAll(owner(), []);
+      });
+      logger.info('Alle Daten gelöscht');
     },
 
     /**
@@ -962,13 +1083,17 @@ export function createUseCases(deps: Dependencies) {
       return summary;
     },
 
-    /** Meldet jede Änderung an Festen, Schichten oder Buchungen (z. B. zum Neu-Laden der Ansicht). */
+    /** Meldet jede Änderung an Festen, Schichten, Buchungen oder Einstellungen (z. B. zum Neu-Laden der Ansicht). */
     subscribe(listener: () => void): () => void {
       const unsubscribers = [fests, shifts, entries].map((repository) =>
         repository.subscribe((change) => {
           if (change.ownerId === owner()) listener();
         }),
       );
+      settingsListeners.add(listener);
+      unsubscribers.push(() => {
+        settingsListeners.delete(listener);
+      });
       return () => {
         unsubscribers.forEach((unsubscribe) => {
           unsubscribe();

@@ -4,6 +4,9 @@ import { t, type MessageKey } from '../i18n/index.ts';
 import styles from './AppShell.module.css';
 import type { RouteHandle } from './routes.tsx';
 import { ToastProvider } from './Toast.tsx';
+import { useEffect } from 'react';
+import { applyTheme } from '../ui/theme.ts';
+import { useLiveQuery } from './useLiveQuery.ts';
 
 interface NavItem {
   readonly to: string;
@@ -29,6 +32,11 @@ export function AppShell() {
   const handle = matches.map((match) => match.handle).findLast(isRouteHandle);
   const titleKey = handle?.titleKey ?? 'app.name';
   const navigate = useNavigate();
+  const settings = useLiveQuery((uc) => uc.getSettings());
+  const theme = settings.status === 'ready' ? settings.data.theme : undefined;
+  useEffect(() => {
+    if (theme) applyTheme(theme);
+  }, [theme]);
 
   return (
     <div className={styles['shell']}>

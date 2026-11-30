@@ -8,6 +8,7 @@ describe('[FA-FEST-01] Neues Fest', () => {
   it('legt ein Fest mit Name und Art an und zeigt es auf „Heute“', async () => {
     const user = userEvent.setup();
     const { router, fests } = renderApp('/feste/neu');
+    await screen.findByLabelText('Name');
 
     expect(screen.getByRole('heading', { level: 1, name: 'Neues Fest' })).toBeInTheDocument();
     await user.type(screen.getByLabelText('Name'), 'Kellerfest Beispielhausen');
@@ -30,6 +31,7 @@ describe('[FA-FEST-01] Neues Fest', () => {
   it('verlangt einen Namen und zeigt den Fehler am Feld', async () => {
     const user = userEvent.setup();
     renderApp('/feste/neu');
+    await screen.findByLabelText('Name');
     await user.click(screen.getByRole('button', { name: 'Fest anlegen' }));
 
     const name = screen.getByLabelText('Name');
@@ -40,6 +42,7 @@ describe('[FA-FEST-01] Neues Fest', () => {
   it('fragt keinen Stundensatz ab und speichert optionale Angaben', async () => {
     const user = userEvent.setup();
     const { fests } = renderApp('/feste/neu');
+    await screen.findByLabelText('Name');
     await user.type(screen.getByLabelText('Name'), 'Weihnachtsmarkt Musterstadt');
     await user.selectOptions(screen.getByLabelText('Vergütung'), 'Lohn');
     expect(screen.queryByLabelText(/Stundensatz/)).not.toBeInTheDocument();
@@ -57,11 +60,19 @@ describe('[FA-FEST-01] Neues Fest', () => {
     });
   });
 
-  it('[FA-BUC-01] bietet „Endbetrag (Provision und Trinkgeld)“ als Standard an', () => {
+  it('[FA-BUC-01] bietet „Endbetrag (Provision und Trinkgeld)“ als Standard an', async () => {
     renderApp('/feste/neu');
+    await screen.findByLabelText('Name');
     expect(screen.getByLabelText('Vergütung')).toHaveDisplayValue(
       'Endbetrag (Provision und Trinkgeld)',
     );
+  });
+
+  it('[FA-APP-03] belegt die Vergütung aus den Einstellungen vor', async () => {
+    const app = setupApp();
+    await app.useCases.updateSettings({ defaultPayModel: 'flat' });
+    renderApp('/feste/neu', app);
+    expect(await screen.findByLabelText('Vergütung')).toHaveDisplayValue('Pauschale');
   });
 
   it('zeigt eine Meldung, wenn das Speichern scheitert', async () => {
@@ -69,6 +80,7 @@ describe('[FA-FEST-01] Neues Fest', () => {
     const app = setupApp();
     vi.spyOn(app.useCases, 'createFest').mockRejectedValue(new Error('Speicher voll'));
     renderApp('/feste/neu', app);
+    await screen.findByLabelText('Name');
     await user.type(screen.getByLabelText('Name'), 'Fest');
     await user.click(screen.getByRole('button', { name: 'Fest anlegen' }));
     expect(await screen.findByRole('alert')).toHaveTextContent('Speichern hat nicht geklappt');
@@ -78,6 +90,7 @@ describe('[FA-FEST-01] Neues Fest', () => {
   it('bricht mit „Abbrechen“ ab', async () => {
     const user = userEvent.setup();
     const { router } = renderApp('/feste/neu');
+    await screen.findByLabelText('Name');
     await user.click(screen.getByRole('link', { name: 'Abbrechen' }));
     expect(router.state.location.pathname).toBe('/');
   });

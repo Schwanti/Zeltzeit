@@ -4,7 +4,12 @@ import { FixedClock, MemoryLogger, describeRepositoryContract, euro } from '@zel
 import { afterEach, describe, expect, it } from 'vitest';
 import { SCHEMA_V1, ZeltzeitDb } from './db.ts';
 import { createDexieRepositories } from './dexieRepositories.ts';
-import { createIdGenerator, loadLocalUser, systemClock } from './environment.ts';
+import {
+  createDexieSettingsStore,
+  createIdGenerator,
+  loadLocalUser,
+  systemClock,
+} from './environment.ts';
 
 const openDatabases: ZeltzeitDb[] = [];
 let counter = 0;
@@ -66,6 +71,7 @@ describe('Dexie-Datenbank', () => {
       ids,
       currentUser: await loadLocalUser(db, ids),
       logger: new MemoryLogger(),
+      settings: createDexieSettingsStore(db),
     });
 
     const fest = await useCases.createFest({

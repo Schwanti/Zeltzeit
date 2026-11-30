@@ -1,5 +1,12 @@
+import 'fake-indexeddb/auto';
+import { DEFAULT_SETTINGS, type Id } from '@zeltzeit/core';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { consoleLogger } from './environment.ts';
+import { ZeltzeitDb } from './db.ts';
+import {
+  consoleLogger,
+  createDexieSettingsStore,
+  createStoragePersistence,
+} from './environment.ts';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -14,5 +21,46 @@ describe('[NFA-ERW-13] consoleLogger', () => {
       ['Meldung', { festId: 'x' }],
       ['Ohne Details', ''],
     ]);
+  });
+});
+
+describe('[NFA-ZUV-03] createStoragePersistence', () => {
+  const storage = (persisted: boolean | Error, persist: boolean) => ({
+    persisted: () =>
+      persisted instanceof Error ? Promise.reject(persisted) : Promise.resolve(persisted),
+    persist: () => Promise.resolve(persist),
+  });
+
+  it('meldet bereits dauerhaften Speicher', async () => {
+    expect(await createStoragePersistence(storage(true, false)).request()).toBe('persisted');
+  });
+
+  it('fragt an und meldet das Ergebnis', async () => {
+    expect(await createStoragePersistence(storage(false, true)).request()).toBe('persisted');
+    expect(await createStoragePersistence(storage(false, false)).request()).toBe('not_persisted');
+  });
+
+  it('ohne Storage-API oder bei Fehlern', async () => {
+    expect(await createStoragePersistence(undefined).request()).toBe('unsupported');
+    expect(await createStoragePersistence(storage(new Error('x'), true)).request()).toBe(
+      'not_persisted',
+    );
+  });
+});
+
+describe('[FA-APP-03] createDexieSettingsStore', () => {
+  it('speichert je Besitzer und verträgt kaputte Einträge', async () => {
+    const db = new ZeltzeitDb(`settings-${String(Math.random())}`);
+    const store = createDexieSettingsStore(db);
+    const owner = '01900000-0000-7000-8000-000000000001' as Id;
+    expect(await store.load(owner)).toBeUndefined();
+
+    await store.save(owner, { ...DEFAULT_SETTINGS, theme: 'dark' });
+    expect(await store.load(owner)).toMatchObject({ theme: 'dark' });
+    expect(await store.load('01900000-0000-7000-8000-000000000002' as Id)).toBeUndefined();
+
+    await db.meta.put({ key: `settings:${owner}`, value: '{kaputt' });
+    expect(await store.load(owner)).toBeUndefined();
+    await db.delete();
   });
 });

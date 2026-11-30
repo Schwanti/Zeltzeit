@@ -1,20 +1,36 @@
 /**
  * Einstellungen:
+ * - Datensicherung: Backup exportieren und wiederherstellen, ersetzt alles (FA-DAT-01, -02),
+ *   letztes Backup (FA-APP-04); CSV-Export (FA-DAT-04)
  * - Daten importieren: fügt Feste aus einer einfachen Import-Datei hinzu (FA-DAT-09)
- * - Datensicherung: Backup exportieren und wiederherstellen, ersetzt alles (FA-DAT-01, -02)
- * Standardwerte, Darstellung und Backup-Erinnerung folgen mit M3.
+ * - Vorgaben und Darstellung (FA-APP-03), Speicherstatus (NFA-ZUV-03), Version (FA-APP-04)
+ * - Alle Daten löschen mit Eingabe „LÖSCHEN“ (FA-DAT-07)
  */
-import { BackupError, ImportError, isoDate, toIsoDate, type BackupErrorCode } from '@zeltzeit/core';
+import {
+  BackupError,
+  ImportError,
+  THEMES,
+  isoDate,
+  toIsoDate,
+  type BackupErrorCode,
+  type DeviceSettings,
+  type StorageStatus,
+  type Theme,
+} from '@zeltzeit/core';
 import { useId, useState } from 'react';
+import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useNavigate } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
 import { plural, t, type MessageKey } from '../../i18n/index.ts';
 import { Button } from '../../ui/Button.tsx';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
-import { downloadText } from '../../ui/download.ts';
+import { Chip, ChipGroup } from '../../ui/Chip.tsx';
+import { SelectField, TextField } from '../../ui/Field.tsx';
 import { formatDay } from '../../ui/format.ts';
+import { PAY_MODEL_OPTIONS } from '../feste/labels.ts';
 import styles from './EinstellungenPage.module.css';
+import { useExports } from './useExports.ts';
 
 /** Öffentliche Beschreibung des Import-Formats (Dokumentation im Repository). */
 export const IMPORT_FORMAT_URL =
@@ -26,6 +42,18 @@ const ERROR_KEYS: Record<BackupErrorCode | 'unreadable', MessageKey> = {
   invalid: 'settings.error.invalid',
   inconsistent: 'settings.error.inconsistent',
   unreadable: 'settings.error.unreadable',
+};
+
+const THEME_KEYS: Record<Theme, MessageKey> = {
+  system: 'settings.theme.system',
+  light: 'settings.theme.light',
+  dark: 'settings.theme.dark',
+};
+
+const STORAGE_KEYS: Record<StorageStatus, MessageKey> = {
+  persisted: 'settings.storage.persisted',
+  not_persisted: 'settings.storage.not_persisted',
+  unsupported: 'settings.storage.unsupported',
 };
 
 interface Pending {
@@ -53,6 +81,11 @@ export function EinstellungenPage() {
   const importInputId = useId();
   const [problem, setProblem] = useState<Problem>();
   const [pending, setPending] = useState<Pending | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteWord, setDeleteWord] = useState('');
+  const exports = useExports();
+  const settings = useLiveQuery((uc) => uc.getSettings());
+  const storage = useLiveQuery((uc) => uc.ensurePersistentStorage());
 
   const describe = (caught: unknown): Problem => {
     if (caught instanceof ImportError) {
@@ -63,14 +96,21 @@ export function EinstellungenPage() {
   };
 
   async function exportBackup() {
-    const backup = await useCases.exportBackup();
-    const date = toIsoDate(new Date(backup.exportedAt));
-    downloadText(
-      `zeltzeit-backup-${date}.json`,
-      JSON.stringify(backup, null, 2),
-      'application/json',
-    );
+    await exports.backup();
     showToast({ text: t('settings.exported') });
+  }
+
+  async function exportCsv() {
+    await exports.csv();
+    showToast({ text: t('settings.csvExported') });
+  }
+
+  async function deleteAll() {
+    setConfirmDelete(false);
+    setDeleteWord('');
+    await useCases.deleteAllData();
+    showToast({ text: t('settings.deleted') });
+    await navigate('/');
   }
 
   async function chooseBackup(file: File) {
@@ -163,6 +203,34 @@ export function EinstellungenPage() {
         </div>
       ) : null}
 
+      <section className={styles['section']} aria-labelledby="backup-title">
+        <h2 id="backup-title" className={styles['title']}>
+          {t('settings.backupTitle')}
+        </h2>
+        <p className={styles['text']}>{t('settings.backupHint')}</p>
+        {settings.status === 'ready' ? <LastBackup settings={settings.data} /> : null}
+        <p className={styles['muted']}>{t('settings.backupPrivacy')}</p>
+
+        <Button variant="primary" fullWidth onClick={() => void exportBackup()}>
+          {t('settings.export')}
+        </Button>
+
+        <label htmlFor={restoreInputId} className={styles['fileButton']}>
+          {t('settings.import')}
+        </label>
+        {fileInput(restoreInputId, chooseBackup)}
+      </section>
+
+      <section className={styles['section']} aria-labelledby="csv-title">
+        <h2 id="csv-title" className={styles['title']}>
+          {t('settings.csvTitle')}
+        </h2>
+        <p className={styles['text']}>{t('settings.csvHint')}</p>
+        <Button fullWidth onClick={() => void exportCsv()}>
+          {t('settings.csv')}
+        </Button>
+      </section>
+
       <section className={styles['section']} aria-labelledby="import-title">
         <h2 id="import-title" className={styles['title']}>
           {t('settings.importTitle')}
@@ -177,22 +245,65 @@ export function EinstellungenPage() {
         {fileInput(importInputId, chooseImport)}
       </section>
 
-      <section className={styles['section']} aria-labelledby="backup-title">
-        <h2 id="backup-title" className={styles['title']}>
-          {t('settings.backupTitle')}
+      {settings.status === 'ready' ? <Defaults settings={settings.data} /> : null}
+
+      <section className={styles['section']} aria-labelledby="storage-title">
+        <h2 id="storage-title" className={styles['title']}>
+          {t('settings.storageTitle')}
         </h2>
-        <p className={styles['text']}>{t('settings.backupHint')}</p>
-        <p className={styles['muted']}>{t('settings.backupPrivacy')}</p>
-
-        <Button variant="primary" fullWidth onClick={() => void exportBackup()}>
-          {t('settings.export')}
-        </Button>
-
-        <label htmlFor={restoreInputId} className={styles['fileButton']}>
-          {t('settings.import')}
-        </label>
-        {fileInput(restoreInputId, chooseBackup)}
+        {storage.status === 'ready' ? (
+          <p className={styles['text']} data-testid="storage-status">
+            {t(STORAGE_KEYS[storage.data])}
+          </p>
+        ) : null}
       </section>
+
+      <section className={styles['section']} aria-labelledby="about-title">
+        <h2 id="about-title" className={styles['title']}>
+          {t('settings.aboutTitle')}
+        </h2>
+        <p className={styles['text']}>{t('settings.version', { version: __APP_VERSION__ })}</p>
+      </section>
+
+      <section className={styles['section']} aria-labelledby="delete-title">
+        <h2 id="delete-title" className={styles['title']}>
+          {t('settings.deleteTitle')}
+        </h2>
+        <p className={styles['text']}>{t('settings.deleteHint')}</p>
+        <Button
+          fullWidth
+          onClick={() => {
+            setConfirmDelete(true);
+          }}
+        >
+          {t('settings.deleteButton')}
+        </Button>
+      </section>
+
+      {confirmDelete ? (
+        <ConfirmDialog
+          title={t('settings.deleteTitle')}
+          message={t('settings.deleteQuestion')}
+          actions={[
+            {
+              label: t('settings.deleteConfirm'),
+              disabled: deleteWord.trim() !== t('settings.deleteWord'),
+              onSelect: () => void deleteAll(),
+            },
+          ]}
+          onCancel={() => {
+            setConfirmDelete(false);
+            setDeleteWord('');
+          }}
+        >
+          <TextField
+            label={t('settings.deleteInput')}
+            value={deleteWord}
+            onChange={setDeleteWord}
+            maxLength={20}
+          />
+        </ConfirmDialog>
+      ) : null}
 
       {pending ? (
         <ConfirmDialog
@@ -221,5 +332,48 @@ export function EinstellungenPage() {
         />
       ) : null}
     </>
+  );
+}
+
+function LastBackup({ settings }: { readonly settings: DeviceSettings }) {
+  const { lastBackupAt } = settings;
+  return (
+    <p className={styles['text']} data-testid="last-backup">
+      {lastBackupAt === null
+        ? t('settings.lastBackupNever')
+        : t('settings.lastBackup', { date: formatDay(toIsoDate(new Date(lastBackupAt))) })}
+    </p>
+  );
+}
+
+/** Vorgaben für neue Feste und Darstellung (FA-APP-03). */
+function Defaults({ settings }: { readonly settings: DeviceSettings }) {
+  const useCases = useUseCases();
+  return (
+    <section className={styles['section']} aria-labelledby="defaults-title">
+      <h2 id="defaults-title" className={styles['title']}>
+        {t('settings.defaultsTitle')}
+      </h2>
+      <SelectField
+        label={t('settings.defaultPayModel')}
+        value={settings.defaultPayModel}
+        options={PAY_MODEL_OPTIONS}
+        onChange={(defaultPayModel) => void useCases.updateSettings({ defaultPayModel })}
+      />
+      <p className={styles['label']} aria-hidden="true">
+        {t('settings.theme')}
+      </p>
+      <ChipGroup legend={t('settings.theme')}>
+        {THEMES.map((theme) => (
+          <Chip
+            key={theme}
+            name="theme"
+            checked={settings.theme === theme}
+            onChange={() => void useCases.updateSettings({ theme })}
+            label={t(THEME_KEYS[theme])}
+          />
+        ))}
+      </ChipGroup>
+    </section>
   );
 }
