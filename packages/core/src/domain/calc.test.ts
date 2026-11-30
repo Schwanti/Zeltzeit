@@ -58,7 +58,7 @@ describe('[Regel 8] distributeEvenly', () => {
 
 describe('[Regel 8] manuelle Verteilung', () => {
   const { entries } = aFest()
-    .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 605, { shares: [300, 305] })
+    .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 640, { shares: [300, 340] })
     .build();
   const manual = entries[0] as Entry;
 
@@ -78,7 +78,7 @@ describe('[Regel 8] manuelle Verteilung', () => {
         shares: shares.map((s) => ({ ...s, amount: cent(s.amount) })),
       },
     });
-    expect(isValidManualDistribution(withShares([{ shiftId: first, amount: 60_500 }]))).toBe(false);
+    expect(isValidManualDistribution(withShares([{ shiftId: first, amount: 64_000 }]))).toBe(false);
     expect(
       isValidManualDistribution(
         withShares([
@@ -91,7 +91,7 @@ describe('[Regel 8] manuelle Verteilung', () => {
       isValidManualDistribution(
         withShares([
           { shiftId: first, amount: 30_000 },
-          { shiftId: first, amount: 30_500 },
+          { shiftId: first, amount: 34_000 },
         ]),
       ),
     ).toBe(false);
@@ -99,14 +99,14 @@ describe('[Regel 8] manuelle Verteilung', () => {
       isValidManualDistribution(
         withShares([
           { shiftId: first, amount: 30_000 },
-          { shiftId: testId(), amount: 30_500 },
+          { shiftId: testId(), amount: 34_000 },
         ]),
       ),
     ).toBe(false);
     expect(
       isValidManualDistribution(
         withShares([
-          { shiftId: first, amount: 70_500 },
+          { shiftId: first, amount: 74_000 },
           { shiftId: second, amount: -10_000 },
         ]),
       ),
@@ -119,7 +119,7 @@ describe('[Regel 8] manuelle Verteilung', () => {
   });
 
   it('sharesOf liefert die manuellen Anteile', () => {
-    expect(sharesOf(manual, new Map()).map((s) => s.amount)).toEqual([euro(300), euro(305)]);
+    expect(sharesOf(manual, new Map()).map((s) => s.amount)).toEqual([euro(300), euro(340)]);
   });
 });
 
@@ -169,7 +169,7 @@ describe('dailyFigures', () => {
 
   it('markiert Anteile aus Sammelbuchungen', () => {
     const { fest, shifts, entries } = aFest()
-      .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 605)
+      .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 640)
       .build();
     const days = dailyFigures(fest, shifts, entries);
     expect(days.every((day) => day.entries[0]?.isShared)).toBe(true);
@@ -259,12 +259,12 @@ describe('calculateFest', () => {
     it('rechnet bei gemischter Vergütung nur Lohn als Ist', () => {
       const figures = aFest({ payModel: 'mixed', hourlyRate: euro(17) })
         .day('2026-09-11', 68, { ...timed, category: 'wage' })
-        .shiftEntry('2026-09-11', 'commission', 134.95)
+        .shiftEntry('2026-09-11', 'commission', 115.5)
         .figures();
       expect(figures.expected).toBe(euro(68));
       expect(figures.actual).toBe(euro(68));
       expect(figures.expectedDifference).toBe(0);
-      expect(figures.gross).toBe(euro(202.95));
+      expect(figures.gross).toBe(euro(183.5));
     });
   });
 
@@ -286,11 +286,11 @@ describe('calculateFest', () => {
 
   it('Reihenfolge der Buchungen ändert kein Ergebnis', () => {
     const { fest, shifts, entries } = aFest()
-      .day('2026-09-11', 410)
+      .day('2026-09-11', 350)
       .day('2026-09-12', 560)
       .shiftEntry('2026-09-12', 'tip_out', 20)
-      .multiEntry(['2026-09-13', '2026-09-14'], 'commission', 605.01)
-      .festEntry('back_payment', 121)
+      .multiEntry(['2026-09-13', '2026-09-14'], 'commission', 640.01)
+      .festEntry('back_payment', 95)
       .festEntry('tax_withheld', 200)
       .build();
     const expected = calculateFest(fest, shifts, entries);

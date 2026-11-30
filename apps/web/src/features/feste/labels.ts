@@ -2,6 +2,7 @@
 import {
   FEST_KINDS,
   PAY_MODELS,
+  type Category,
   type FestKind,
   type FestStatus,
   type PayModel,
@@ -31,6 +32,24 @@ const STATUS_KEYS: Record<FestStatus, MessageKey> = {
   closed: 'festStatus.closed',
 };
 
+const CATEGORY_KEYS: Record<Category, MessageKey> = {
+  daily_earnings: 'category.daily_earnings',
+  commission: 'category.commission',
+  wage: 'category.wage',
+  tip_received: 'category.tip_received',
+  back_payment: 'category.back_payment',
+  bonus: 'category.bonus',
+  other_income: 'category.other_income',
+  tip_out: 'category.tip_out',
+  cutlery_fee: 'category.cutlery_fee',
+  penalty: 'category.penalty',
+  accommodation: 'category.accommodation',
+  travel: 'category.travel',
+  other_expense: 'category.other_expense',
+  tax_withheld: 'category.tax_withheld',
+};
+
+export const categoryLabel = (category: Category) => t(CATEGORY_KEYS[category]);
 export const festKindLabel = (kind: FestKind) => t(KIND_KEYS[kind]);
 export const payModelLabel = (model: PayModel) => t(PAY_MODEL_KEYS[model]);
 export const festStatusLabel = (status: FestStatus) => t(STATUS_KEYS[status]);
@@ -43,6 +62,3 @@ export const PAY_MODEL_OPTIONS = PAY_MODELS.map((value) => ({
   value,
   label: payModelLabel(value),
 }));
-
-/** Vergütungsmodelle mit Stundensatz. */
-export const usesHourlyRate = (model: PayModel) => model === 'hourly' || model === 'mixed';

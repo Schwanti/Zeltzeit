@@ -74,21 +74,30 @@ describe('[NFA-ERW-06] Use Cases', () => {
   });
 
   describe('[FA-BUC-01] addDayEntry', () => {
-    it('legt Schicht und Buchung für den aktuellen Arbeitstag an', async () => {
+    it('legt Schicht und Buchung als Tagesverdienst für den aktuellen Arbeitstag an', async () => {
       const { useCases } = setup();
       const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
 
-      const { shift, entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(590) });
+      const { shift, entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(480) });
 
       expect(shift).toMatchObject({ festId: fest.id, date: '2026-09-11', status: 'worked' });
       expect(entry).toMatchObject({
         shiftIds: [shift.id],
-        category: 'commission',
-        amount: euro(590),
+        category: 'daily_earnings',
+        amount: euro(480),
         certainty: 'confirmed',
         distribution: null,
         note: null,
       });
+    });
+
+    it('[FA-SCH-05] currentWorkday folgt der Uhr und endet um 06:00', () => {
+      const { useCases, clock } = setup();
+      expect(useCases.currentWorkday()).toBe('2026-09-11');
+      clock.set(new Date('2026-09-12T03:59:00Z')); // 05:59 Uhr in Berlin
+      expect(useCases.currentWorkday()).toBe('2026-09-11');
+      clock.set(new Date('2026-09-12T04:00:00Z')); // 06:00 Uhr in Berlin
+      expect(useCases.currentWorkday()).toBe('2026-09-12');
     });
 
     it('[FA-SCH-05] ordnet einen Eintrag um 01:15 Uhr dem Vortag zu', async () => {
@@ -128,7 +137,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       const { shift, entry } = await useCases.addDayEntry({
         festId: fest.id,
         date: isoDate('2026-08-22'),
-        amount: euro(212.5),
+        amount: euro(187.5),
       });
       expect(shift.date).toBe('2026-08-22');
       expect(entry.category).toBe('wage');
@@ -149,6 +158,90 @@ describe('[NFA-ERW-06] Use Cases', () => {
       await expect(useCases.addDayEntry({ festId: UNKNOWN_ID, amount: euro(1) })).rejects.toThrow(
         NotFoundError,
       );
+    });
+  });
+
+  describe('[FA-BUC-04] addMultiDayEntry', () => {
+    it('verteilt einen Betrag gleichmäßig auf mehrere Tage und nutzt vorhandene Schichten', async () => {
+      const { useCases, shifts } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const sat = await useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-09-12'),
+        amount: euro(20),
+        category: 'tip_out',
+      });
+
+      const { shifts: dayShifts, entry } = await useCases.addMultiDayEntry({
+        festId: fest.id,
+        dates: [isoDate('2026-09-13'), isoDate('2026-09-12'), isoDate('2026-09-13')],
+        amount: euro(640.01),
+        note: 'Sa+So zusammen',
+      });
+
+      expect(dayShifts.map((s) => s.date)).toEqual(['2026-09-12', '2026-09-13']);
+      expect(dayShifts[0]?.id).toBe(sat.shift.id);
+      expect(entry).toMatchObject({
+        category: 'daily_earnings',
+        distribution: { kind: 'even' },
+        note: 'Sa+So zusammen',
+      });
+      expect(await shifts.listByFest(IN_MEMORY_OWNER_ID, fest.id)).toHaveLength(2);
+
+      const details = await useCases.getFestDetails(fest.id);
+      expect(details.days.map((d) => d.income)).toEqual([euro(320.01), euro(320)]);
+      expect(details.figures.gross).toBe(euro(640.01));
+      expect(details.figures.workdays).toBe(2);
+    });
+
+    it('übernimmt Kategorie und Schätzung', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'wedding', payModel: 'flat' });
+      const { entry } = await useCases.addMultiDayEntry({
+        festId: fest.id,
+        dates: [isoDate('2026-08-21'), isoDate('2026-08-22')],
+        amount: euro(440),
+        certainty: 'estimated',
+      });
+      expect(entry).toMatchObject({ category: 'wage', certainty: 'estimated' });
+    });
+
+    it('verlangt mindestens zwei verschiedene Tage', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const error = await useCases
+        .addMultiDayEntry({
+          festId: fest.id,
+          dates: [isoDate('2026-09-12'), isoDate('2026-09-12')],
+          amount: euro(100),
+        })
+        .catch((e: unknown) => e);
+      expect(error).toBeInstanceOf(ValidationError);
+      expect((error as ValidationError).issues[0]?.path).toBe('dates');
+    });
+
+    it('[NFA-ZUV-02] legt bei ungültigem Betrag keine Schichten an', async () => {
+      const { useCases, shifts } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      await expect(
+        useCases.addMultiDayEntry({
+          festId: fest.id,
+          dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+          amount: cent(0),
+        }),
+      ).rejects.toThrow(ValidationError);
+      expect(await shifts.listByFest(IN_MEMORY_OWNER_ID, fest.id)).toEqual([]);
+    });
+
+    it('meldet ein unbekanntes Fest', async () => {
+      const { useCases } = setup();
+      await expect(
+        useCases.addMultiDayEntry({
+          festId: UNKNOWN_ID,
+          dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+          amount: euro(1),
+        }),
+      ).rejects.toThrow(NotFoundError);
     });
   });
 
@@ -182,7 +275,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
     it('löscht weich und stellt wieder her', async () => {
       const { useCases, entries } = setup();
       const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
-      const { entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(410) });
+      const { entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(350) });
 
       await useCases.deleteEntry(entry.id);
       expect((await useCases.getFestDetails(fest.id)).figures.gross).toBe(0);
@@ -191,7 +284,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       expect(deleted?.deletedAt).not.toBeNull();
 
       await useCases.restoreEntry(entry.id);
-      expect((await useCases.getFestDetails(fest.id)).figures.gross).toBe(euro(410));
+      expect((await useCases.getFestDetails(fest.id)).figures.gross).toBe(euro(350));
       expect(await entries.get(IN_MEMORY_OWNER_ID, entry.id)).toMatchObject({
         rev: 3,
         deletedAt: null,
@@ -342,14 +435,14 @@ describe('[NFA-ERW-06] Use Cases', () => {
       await useCases.addDayEntry({
         festId: fest.id,
         date: isoDate('2026-09-11'),
-        amount: euro(410),
+        amount: euro(350),
       });
       await useCases.addDayEntry({
         festId: fest.id,
         date: isoDate('2026-09-12'),
         amount: euro(560),
       });
-      await useCases.addFestEntry({ festId: fest.id, category: 'back_payment', amount: euro(121) });
+      await useCases.addFestEntry({ festId: fest.id, category: 'back_payment', amount: euro(95) });
       await useCases.addFestEntry({
         festId: fest.id,
         category: 'accommodation',
@@ -360,12 +453,12 @@ describe('[NFA-ERW-06] Use Cases', () => {
 
       expect(details.year).toBe(2026);
       expect(details.figures).toMatchObject({
-        gross: euro(1091),
+        gross: euro(1005),
         deductions: euro(200),
-        net: euro(891),
+        net: euro(805),
         workdays: 2,
       });
-      expect(details.days.map((d) => d.income)).toEqual([euro(410), euro(560)]);
+      expect(details.days.map((d) => d.income)).toEqual([euro(350), euro(560)]);
       expect(details.festEntries.map((e) => e.category)).toEqual(['back_payment', 'accommodation']);
     });
 
@@ -375,14 +468,14 @@ describe('[NFA-ERW-06] Use Cases', () => {
       await useCases.addDayEntry({
         festId: old.id,
         date: isoDate('2025-07-18'),
-        amount: euro(420),
+        amount: euro(370),
       });
       clock.advance(1000);
       const a = await useCases.createFest({ name: 'Fest A', kind: 'folk_festival' });
       await useCases.addDayEntry({ festId: a.id, date: isoDate('2026-05-01'), amount: euro(300) });
       clock.advance(1000);
       const b = await useCases.createFest({ name: 'Fest B', kind: 'wedding' });
-      await useCases.addDayEntry({ festId: b.id, date: isoDate('2026-08-22'), amount: euro(233) });
+      await useCases.addDayEntry({ festId: b.id, date: isoDate('2026-08-22'), amount: euro(210) });
 
       const overview = await useCases.getOverview();
 
@@ -392,10 +485,10 @@ describe('[NFA-ERW-06] Use Cases', () => {
         ['Kellerfest 2025', 2025],
       ]);
       expect(overview.years.map((y) => [y.year, y.net])).toEqual([
-        [2026, euro(533)],
-        [2025, euro(420)],
+        [2026, euro(510)],
+        [2025, euro(370)],
       ]);
-      expect(overview.total.net).toBe(euro(953));
+      expect(overview.total.net).toBe(euro(880));
     });
 
     it('meldet ein unbekanntes Fest', async () => {

@@ -11,7 +11,7 @@ Das Repository ist öffentlich. Die Entwicklung startet mit echten Verdienstdate
 
 - Echte Verdienstdaten, Festnamen und Beträge gelangen **nie** ins Repository: weder in Code, Tests, Fixtures, Dokumentation, Commit-Nachrichten noch in Issues oder Pull Requests. Auch nicht verschleiert oder kodiert.
 - Echte Daten liegen nur lokal im Ordner `private/`, der in `.gitignore` steht.
-- Alle Testdaten sind erfunden („Musterstadt“, „Beispielhausen“).
+- Alle Testdaten sind erfunden („Musterstadt“, „Beispielhausen“). Das gilt auch für **einzelne Beträge, Daten und Rechenbeispiele**: Sie werden frei erfunden und nie aus den Notizen der Nutzerin bzw. des Nutzers übernommen, auch nicht ohne Festnamen. Vor jedem Commit werden neue Testwerte gegen diese Regel geprüft.
 - `npm run test:private` prüft echte Daten nur lokal und läuft nie in der CI.
 
 ## Begründung

@@ -90,6 +90,25 @@ export function addDays(date: IsoDate, days: number): IsoDate {
   return toIsoDate(local);
 }
 
+/** Höchstens so viele Tage umfasst ein Datumsbereich (Schutz vor Tippfehlern im Jahr). */
+export const MAX_RANGE_DAYS = 62;
+
+/**
+ * Alle Kalenderdaten von `from` bis `to` (einschließlich), aufsteigend.
+ * Wirft bei umgekehrter Reihenfolge oder mehr als MAX_RANGE_DAYS Tagen.
+ */
+export function datesBetween(from: IsoDate, to: IsoDate): IsoDate[] {
+  if (to < from) throw new RangeError('Das Ende liegt vor dem Anfang');
+  const dates: IsoDate[] = [from];
+  while ((dates.at(-1) as IsoDate) < to) {
+    if (dates.length >= MAX_RANGE_DAYS) {
+      throw new RangeError(`Höchstens ${String(MAX_RANGE_DAYS)} Tage`);
+    }
+    dates.push(addDays(dates.at(-1) as IsoDate, 1));
+  }
+  return dates;
+}
+
 /** Jahr eines Kalenderdatums. */
 export function yearOf(date: IsoDate): number {
   return Number(date.slice(0, 4));

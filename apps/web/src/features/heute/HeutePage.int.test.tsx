@@ -27,11 +27,11 @@ describe('Heute', () => {
         amount: euro(amount),
         ...extra,
       });
-    await add('2026-09-11', 410);
+    await add('2026-09-11', 350);
     await add('2026-09-12', 560);
     await add('2026-09-12', 20, { category: 'tip_out' });
-    await add('2026-09-13', 380, { certainty: 'estimated' });
-    await add('2026-09-14', 290);
+    await add('2026-09-13', 360, { certainty: 'estimated' });
+    await add('2026-09-14', 255);
 
     renderApp('/', app);
 
@@ -39,15 +39,15 @@ describe('Heute', () => {
       await screen.findByRole('heading', { name: 'Volksfest Musterstadt' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Läuft seit Fr 11.09. · 4 Arbeitstage')).toBeInTheDocument();
-    expect(screen.getByTestId('gross')).toHaveTextContent(/^≈ 1\.640,00\s€$/);
+    expect(screen.getByTestId('gross')).toHaveTextContent(/^≈ 1\.525,00\s€$/);
     expect(screen.getByText('enthält Schätzungen')).toBeInTheDocument();
-    expect(screen.getByText('Ø Brutto/Tag').nextSibling).toHaveTextContent(/410,00/);
-    expect(screen.getByText('Netto').nextSibling).toHaveTextContent(/1\.620,00/);
+    expect(screen.getByText('Ø Brutto/Tag').nextSibling).toHaveTextContent(/381,25/);
+    expect(screen.getByText('Netto').nextSibling).toHaveTextContent(/1\.505,00/);
     expect(screen.getByText('Abzüge').nextSibling).toHaveTextContent(/−20,00/);
 
     const recent = within(screen.getByRole('region', { name: 'Letzte Tage' }));
     expect(recent.getAllByRole('listitem').map((li) => li.textContent.replace(/\s/g, ' '))).toEqual(
-      ['Mo 14.09.290,00 €', 'So 13.09.≈ 380,00 €', 'Sa 12.09.560,00 €'],
+      ['Mo 14.09.255,00 €', 'So 13.09.≈ 360,00 €', 'Sa 12.09.560,00 €'],
     );
   });
 
@@ -96,9 +96,9 @@ describe('Heute', () => {
     renderApp('/', app);
     expect(await screen.findByTestId('gross')).toHaveTextContent(/^0,00/);
 
-    await act(() => app.useCases.addDayEntry({ festId: fest.id, amount: euro(590) }));
+    await act(() => app.useCases.addDayEntry({ festId: fest.id, amount: euro(480) }));
     expect(
-      await screen.findByText(/^590,00/, { selector: '[data-testid="gross"]' }),
+      await screen.findByText(/^480,00/, { selector: '[data-testid="gross"]' }),
     ).toBeInTheDocument();
   });
 });

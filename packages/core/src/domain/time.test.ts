@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  MAX_RANGE_DAYS,
   addDays,
+  datesBetween,
   isIsoDate,
   isLocalTime,
   isTimestamp,
@@ -46,6 +48,24 @@ describe('Kalenderdaten', () => {
   it('bildet das lokale Datum eines Zeitpunkts', () => {
     // 23:30 UTC am 11.09. ist in Berlin bereits der 12.09.
     expect(toIsoDate(new Date('2026-09-11T23:30:00Z'))).toBe('2026-09-12');
+  });
+});
+
+describe('[FA-BUC-04] datesBetween', () => {
+  it('liefert alle Tage einschließlich Anfang und Ende', () => {
+    expect(datesBetween(d('2026-09-12'), d('2026-09-14'))).toEqual([
+      '2026-09-12',
+      '2026-09-13',
+      '2026-09-14',
+    ]);
+    expect(datesBetween(d('2026-09-12'), d('2026-09-12'))).toEqual(['2026-09-12']);
+    expect(datesBetween(d('2026-10-24'), d('2026-10-26'))).toHaveLength(3); // Zeitumstellung
+  });
+
+  it('lehnt umgekehrte und zu lange Bereiche ab', () => {
+    expect(() => datesBetween(d('2026-09-14'), d('2026-09-12'))).toThrow(RangeError);
+    expect(datesBetween(d('2026-01-01'), d('2026-03-03'))).toHaveLength(MAX_RANGE_DAYS);
+    expect(() => datesBetween(d('2026-01-01'), d('2026-03-04'))).toThrow(RangeError);
   });
 });
 

@@ -51,17 +51,17 @@ describe('Abnahmefälle der Rechenregeln (Konzept, Anhang A)', () => {
   });
 
   it('[T4] Soll/Ist bei Stundenlohn, Rundung auf Cent', () => {
-    const figures = aFest({ payModel: 'hourly', hourlyRate: euro(15) })
-      .shift('2026-12-06', { start: '16:00', end: '20:45' })
-      .shift('2026-12-07', { start: '16:00', end: '20:45' })
-      .shift('2026-12-13', { start: '16:00', end: '20:45' })
+    const figures = aFest({ payModel: 'hourly', hourlyRate: euro(16) })
+      .shift('2026-12-04', { start: '16:00', end: '20:30' })
+      .shift('2026-12-05', { start: '16:00', end: '20:30' })
+      .shift('2026-12-11', { start: '16:00', end: '20:30' })
       .festEntry('wage', 220)
       .figures();
 
     expect(figures.net).toBe(euro(220));
-    expect(figures.expected).toBe(euro(213.75));
+    expect(figures.expected).toBe(euro(216));
     expect(figures.actual).toBe(euro(220));
-    expect(figures.expectedDifference).toBe(euro(6.25));
+    expect(figures.expectedDifference).toBe(euro(4));
   });
 
   it('[T5] Theoretische Beträge zählen nicht, ausgefallene Tage sind keine Arbeitstage', () => {

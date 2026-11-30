@@ -128,3 +128,22 @@
   border: 1px solid var(--color-line);
   color: var(--color-text);
 }
+
+.secondaryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.primaryAction {
+  position: sticky;
+  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  padding: var(--space-4);
+  background: var(--color-bg);
+}
+
+.primaryAction .primaryLink {
+  width: 100%;
+  min-height: 56px;
+  font-size: var(--font-size-lg);
+}

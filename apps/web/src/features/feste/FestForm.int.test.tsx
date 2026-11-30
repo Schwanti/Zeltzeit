@@ -37,20 +37,12 @@ describe('[FA-FEST-01] Neues Fest', () => {
     expect(name).toHaveAccessibleDescription('Gib einen Namen ein.');
   });
 
-  it('zeigt den Stundensatz nur bei Stundenlohn und prüft den Betrag', async () => {
+  it('fragt keinen Stundensatz ab und speichert optionale Angaben', async () => {
     const user = userEvent.setup();
     const { fests } = renderApp('/feste/neu');
     await user.type(screen.getByLabelText('Name'), 'Weihnachtsmarkt Musterstadt');
+    await user.selectOptions(screen.getByLabelText('Vergütung'), 'Lohn');
     expect(screen.queryByLabelText(/Stundensatz/)).not.toBeInTheDocument();
-
-    await user.selectOptions(screen.getByLabelText('Vergütung'), 'Stundenlohn');
-    const rate = screen.getByLabelText(/Stundensatz/);
-    await user.type(rate, '15,555');
-    await user.click(screen.getByRole('button', { name: 'Fest anlegen' }));
-    expect(rate).toHaveAccessibleDescription('Höchstens zwei Stellen nach dem Komma.');
-
-    await user.clear(rate);
-    await user.type(rate, '15');
     await user.type(screen.getByLabelText(/Ort/), 'Musterstadt');
     await user.type(screen.getByLabelText(/Notiz/), 'Glühweinstand');
     await user.click(screen.getByRole('button', { name: 'Fest anlegen' }));
@@ -59,9 +51,17 @@ describe('[FA-FEST-01] Neues Fest', () => {
     const [saved] = await fests.listByOwner(IN_MEMORY_OWNER_ID);
     expect(saved).toMatchObject({
       payModel: 'hourly',
-      hourlyRate: euro(15),
+      hourlyRate: null,
       location: 'Musterstadt',
+      note: 'Glühweinstand',
     });
+  });
+
+  it('[FA-BUC-01] bietet „Endbetrag (Provision und Trinkgeld)“ als Standard an', () => {
+    renderApp('/feste/neu');
+    expect(screen.getByLabelText('Vergütung')).toHaveDisplayValue(
+      'Endbetrag (Provision und Trinkgeld)',
+    );
   });
 
   it('zeigt eine Meldung, wenn das Speichern scheitert', async () => {
@@ -99,7 +99,6 @@ describe('[FA-FEST-02] Fest bearbeiten', () => {
     const name = await screen.findByLabelText('Name');
     expect(name).toHaveValue('Fest');
     expect(screen.getByLabelText('Art')).toHaveValue('christmas_market');
-    expect(screen.getByLabelText(/Stundensatz/)).toHaveValue('15,00');
     expect(screen.getByLabelText(/Notiz/)).toHaveValue('Glühweinstand');
 
     await user.clear(name);
@@ -111,7 +110,8 @@ describe('[FA-FEST-02] Fest bearbeiten', () => {
       await screen.findByRole('heading', { name: 'Weihnachtsmarkt Musterstadt' }),
     ).toBeInTheDocument();
     expect(await app.useCases.getFestDetails(fest.id)).toMatchObject({
-      fest: { payModel: 'flat', hourlyRate: null, rev: 2 },
+      // Ein früher gespeicherter Stundensatz bleibt unangetastet.
+      fest: { payModel: 'flat', hourlyRate: euro(15), rev: 2 },
     });
   });
 

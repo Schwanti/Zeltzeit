@@ -124,11 +124,21 @@ function CurrentFest({ details }: { readonly details: FestDetails }) {
         )}
       </section>
 
-      <section className={styles['section']}>
+      <section className={`${String(styles['section'])} ${String(styles['secondaryActions'])}`}>
+        <Link to={`/feste/${fest.id}/posten`} className={styles['secondaryLink']}>
+          {t('today.addFestEntry')}
+        </Link>
         <Link to={`/feste/${fest.id}/bearbeiten`} className={styles['secondaryLink']}>
           {t('today.editFest')}
         </Link>
       </section>
+
+      {/* Hauptaktion unten, mit dem Daumen erreichbar (NFA-BED-01, FA-BUC-01). */}
+      <div className={styles['primaryAction']}>
+        <Link to={`/feste/${fest.id}/eintragen`} className={styles['primaryLink']}>
+          {t('today.addShift')}
+        </Link>
+      </div>
     </>
   );
 }

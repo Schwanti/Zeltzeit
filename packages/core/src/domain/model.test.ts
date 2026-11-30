@@ -5,15 +5,16 @@ import type { Timestamp } from './time.ts';
 
 describe('Kategorien', () => {
   it('[NFA-ERW-09] haben stabile Schlüssel mit fester Richtung', () => {
+    expect(directionOf('daily_earnings')).toBe('income');
     expect(directionOf('commission')).toBe('income');
     expect(directionOf('back_payment')).toBe('income');
     expect(directionOf('tip_out')).toBe('expense');
     expect(directionOf('tax_withheld')).toBe('info');
-    expect(CATEGORIES).toHaveLength(13);
+    expect(CATEGORIES).toHaveLength(14);
   });
 
   it('[FA-BUC-01] Standard-Kategorie für den Tagesbetrag folgt dem Vergütungsmodell', () => {
-    expect(defaultDailyCategory('commission')).toBe('commission');
+    expect(defaultDailyCategory('commission')).toBe('daily_earnings');
     expect(defaultDailyCategory('hourly')).toBe('wage');
     expect(defaultDailyCategory('flat')).toBe('wage');
     expect(defaultDailyCategory('mixed')).toBe('wage');

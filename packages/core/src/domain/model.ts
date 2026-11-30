@@ -91,6 +91,8 @@ export interface Shift extends BaseRecord {
 // ---------------------------------------------------------------------------
 
 export const CATEGORY_DIRECTIONS = {
+  /** Endbetrag des Tages: Provision und Trinkgeld zusammen (Standard). */
+  daily_earnings: 'income',
   commission: 'income',
   wage: 'income',
   tip_received: 'income',
@@ -115,9 +117,12 @@ export function directionOf(category: Category): Direction {
   return CATEGORY_DIRECTIONS[category];
 }
 
-/** Standard-Kategorie für den Tagesbetrag je Vergütungsmodell (FA-BUC-01). */
+/**
+ * Standard-Kategorie für den Tagesbetrag je Vergütungsmodell (FA-BUC-01).
+ * Bei Provision ist das der Tagesverdienst: der Endbetrag aus Provision und Trinkgeld.
+ */
 export function defaultDailyCategory(payModel: PayModel): Category {
-  return payModel === 'commission' ? 'commission' : 'wage';
+  return payModel === 'commission' ? 'daily_earnings' : 'wage';
 }
 
 export const CERTAINTIES = ['confirmed', 'estimated', 'hypothetical'] as const;
