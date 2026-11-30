@@ -93,6 +93,7 @@ export interface DayEntryShare {
   readonly amount: Cent;
   /** Teil einer Sammelbuchung über mehrere Schichten. */
   readonly isShared: boolean;
+  readonly note: string | null;
 }
 
 export interface DayFigures {
@@ -128,6 +129,7 @@ export function dailyFigures(
           certainty: entry.certainty,
           amount,
           isShared: entry.shiftIds.length > 1,
+          note: entry.note,
         },
       })),
     );

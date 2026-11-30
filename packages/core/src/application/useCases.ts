@@ -91,6 +91,22 @@ export interface AddMultiDayEntryInput {
   readonly note?: string | null;
 }
 
+export interface UpdateEntryInput {
+  readonly amount?: Cent;
+  readonly category?: Category;
+  readonly certainty?: Certainty;
+  readonly note?: string | null;
+  /** Nur bei Buchungen für genau einen Tag: verschiebt die Buchung auf dieses Datum. */
+  readonly date?: IsoDate;
+}
+
+export interface EntryDetails {
+  readonly entry: Entry;
+  readonly fest: Fest;
+  /** Tage der Buchung, aufsteigend; leer bei Fest-Posten. */
+  readonly dates: IsoDate[];
+}
+
 export interface AddFestEntryInput {
   readonly festId: Id;
   readonly category: Category;
@@ -203,6 +219,16 @@ export function createUseCases(deps: Dependencies) {
     });
     await shifts.create(shift);
     return shift;
+  };
+
+  /** Entfernt Tage, an denen keine aktive Buchung mehr steht (nach Löschen oder Verschieben). */
+  const removeEmptyShifts = async (festId: Id, shiftIds: readonly Id[]): Promise<void> => {
+    const remaining = await entries.listByFest(owner(), festId);
+    for (const shiftId of shiftIds) {
+      if (remaining.some((entry) => entry.shiftIds.includes(shiftId))) continue;
+      const shift = await shifts.get(owner(), shiftId);
+      if (shift) await shifts.update(touch(shift, { deletedAt: toTimestamp(clock.now()) }));
+    }
   };
 
   const loadDetails = async (fest: Fest): Promise<FestDetails> => {
@@ -341,16 +367,104 @@ export function createUseCases(deps: Dependencies) {
     },
 
     /** Soft Delete einer Buchung; mit `restoreEntry` rückgängig zu machen (FA-BUC-08). */
+    /** Buchung mit ihrem Fest und ihren Tagen, z. B. zum Bearbeiten (FA-BUC-07). */
+    async getEntry(entryId: Id): Promise<EntryDetails> {
+      const entry = await entries.get(owner(), entryId);
+      if (!entry) throw new NotFoundError('Buchung', entryId);
+      const fest = await requireFest(entry.festId);
+      const entryShifts = await Promise.all(entry.shiftIds.map((id) => shifts.get(owner(), id)));
+      const dates = entryShifts
+        .filter((shift): shift is Shift => shift !== undefined)
+        .map((shift) => shift.date)
+        .sort();
+      return { entry, fest, dates };
+    },
+
+    /**
+     * Buchung bearbeiten (FA-BUC-07). Nicht übergebene Felder bleiben unverändert.
+     * Eine Tagesbuchung kann auf ein anderes Datum verschoben werden; ein dadurch leerer
+     * Tag wird entfernt.
+     */
+    async updateEntry(entryId: Id, changes: UpdateEntryInput): Promise<Entry> {
+      const entry = await entries.get(owner(), entryId);
+      if (!entry) throw new NotFoundError('Buchung', entryId);
+
+      return transaction.run(async () => {
+        let shiftIds = entry.shiftIds;
+        if (changes.date !== undefined) {
+          const [currentShiftId, ...others] = entry.shiftIds;
+          if (currentShiftId === undefined || others.length > 0) {
+            throw new ValidationError([
+              {
+                path: 'date',
+                message: 'Das Datum lässt sich nur bei Buchungen für einen Tag ändern',
+              },
+            ]);
+          }
+          const target = await ensureShift(entry.festId, changes.date);
+          if (target.id !== currentShiftId) shiftIds = [target.id];
+        }
+        const updated = validate(
+          entrySchema,
+          touch(entry, {
+            shiftIds,
+            amount: changes.amount ?? entry.amount,
+            category: changes.category ?? entry.category,
+            certainty: changes.certainty ?? entry.certainty,
+            note: changes.note === undefined ? entry.note : optional(changes.note),
+          }),
+        );
+        await entries.update(updated);
+        if (shiftIds !== entry.shiftIds) {
+          await removeEmptyShifts(entry.festId, entry.shiftIds);
+        }
+        return updated;
+      });
+    },
+
+    /**
+     * Soft Delete einer Buchung; mit `restoreEntry` rückgängig zu machen (FA-BUC-08).
+     * Tage, an denen danach keine Buchung mehr steht, werden mit entfernt.
+     */
     async deleteEntry(entryId: Id): Promise<void> {
       const entry = await entries.get(owner(), entryId);
       if (!entry) throw new NotFoundError('Buchung', entryId);
-      await entries.update(touch(entry, { deletedAt: toTimestamp(clock.now()) }));
+      await transaction.run(async () => {
+        await entries.update(touch(entry, { deletedAt: toTimestamp(clock.now()) }));
+        await removeEmptyShifts(entry.festId, entry.shiftIds);
+      });
     },
 
+    /** Stellt eine gelöschte Buchung wieder her, samt mit entfernten Tagen. */
     async restoreEntry(entryId: Id): Promise<void> {
       const entry = await entries.get(owner(), entryId, { includeDeleted: true });
       if (!entry?.deletedAt) throw new NotFoundError('Gelöschte Buchung', entryId);
-      await entries.update(touch(entry, { deletedAt: null }));
+      await transaction.run(async () => {
+        await entries.update(touch(entry, { deletedAt: null }));
+        for (const shiftId of entry.shiftIds) {
+          const shift = await shifts.get(owner(), shiftId, { includeDeleted: true });
+          if (shift?.deletedAt) await shifts.update(touch(shift, { deletedAt: null }));
+        }
+      });
+    },
+
+    /**
+     * Fest mit allen Tagen und Buchungen löschen (FA-FEST-03). Die Oberfläche fragt vorher
+     * mit der Anzahl der betroffenen Tage und Buchungen nach.
+     */
+    async deleteFest(festId: Id): Promise<void> {
+      const fest = await requireFest(festId);
+      await transaction.run(async () => {
+        const deletedAt = toTimestamp(clock.now());
+        for (const entry of await entries.listByFest(owner(), fest.id)) {
+          await entries.update(touch(entry, { deletedAt }));
+        }
+        for (const shift of await shifts.listByFest(owner(), fest.id)) {
+          await shifts.update(touch(shift, { deletedAt }));
+        }
+        await fests.update(touch(fest, { deletedAt }));
+      });
+      logger.info('Fest gelöscht', { festId: fest.id });
     },
 
     /** Fest beenden, abschließen oder wieder öffnen (FA-FEST-04, -05, -08). */

@@ -42,3 +42,10 @@ export function keyFromKeyboard(key: string): KeypadKey | undefined {
   if (key === 'Backspace') return 'delete';
   return undefined;
 }
+
+/** Betrag in Cent als Eingabetext der Tastatur, z. B. 48050 → „480,50“, 48000 → „480“. */
+export function inputFromCents(cents: number): string {
+  const euros = Math.floor(cents / 100);
+  const rest = cents % 100;
+  return rest === 0 ? String(euros) : `${String(euros)},${String(rest).padStart(2, '0')}`;
+}

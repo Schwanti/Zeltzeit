@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
 import { renderApp } from '../test/renderApp.tsx';
@@ -39,6 +39,15 @@ describe('Grundlayout und Navigation', () => {
     await user.click(within(nav).getByRole('link', { name }));
     expect(screen.getByRole('heading', { level: 1, name })).toBeInTheDocument();
     expect(await screen.findByText(emptyText)).toBeInTheDocument();
+  });
+
+  it('zeigt auf Unterseiten „Zurück“', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/');
+    expect(screen.queryByRole('button', { name: 'Zurück' })).not.toBeInTheDocument();
+    await act(() => router.navigate('/feste/neu'));
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+    expect(router.state.location.pathname).toBe('/');
   });
 
   it('leitet unbekannte Adressen auf „Heute“ um', () => {

@@ -61,7 +61,7 @@ test.describe('Eintragen', () => {
     await page.getByRole('button', { name: 'Speichern' }).click();
     await page.getByRole('link', { name: 'Fest-Posten hinzufügen' }).click();
     await page.getByRole('radio', { name: 'Einbehaltene Steuer' }).check({ force: true });
-    await tap(page, '140');
+    await tap(page, '123');
     await page.getByRole('button', { name: 'Speichern' }).click();
 
     // 250 + 600 + 37,50 = 887,50 brutto; −15 Abzug; Steuer zählt nicht.

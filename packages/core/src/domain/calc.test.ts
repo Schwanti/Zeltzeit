@@ -173,6 +173,7 @@ describe('dailyFigures', () => {
       .build();
     const days = dailyFigures(fest, shifts, entries);
     expect(days.every((day) => day.entries[0]?.isShared)).toBe(true);
+    expect(days[0]?.entries[0]?.note).toBeNull();
   });
 
   it('ignoriert gelöschte Schichten, gelöschte Buchungen und fremde Feste', () => {

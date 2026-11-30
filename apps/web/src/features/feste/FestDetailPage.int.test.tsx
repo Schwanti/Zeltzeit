@@ -1,0 +1,130 @@
+import { screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { isoDate } from '@zeltzeit/core';
+import { euro } from '@zeltzeit/core/testing';
+import { describe, expect, it } from 'vitest';
+import { renderApp, setupApp } from '../../test/renderApp.tsx';
+
+/** Erfundenes Fest mit Tagen, Sammelbuchung, Abzug, Steuer-Info und theoretischem Tag. */
+async function sampleFest() {
+  const app = setupApp();
+  const uc = app.useCases;
+  const fest = await uc.createFest({ name: 'Volksfest Musterstadt', kind: 'folk_festival' });
+  const day = (date: string, amount: number, extra: object = {}) =>
+    uc.addDayEntry({ festId: fest.id, date: isoDate(date), amount: euro(amount), ...extra });
+  await day('2026-09-11', 333);
+  await day('2026-09-11', 11, { category: 'tip_out', note: 'Küche' });
+  await uc.addMultiDayEntry({
+    festId: fest.id,
+    dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+    amount: euro(888),
+    certainty: 'estimated',
+  });
+  await day('2026-09-14', 666.66, { certainty: 'hypothetical' });
+  await uc.addFestEntry({ festId: fest.id, category: 'tax_withheld', amount: euro(99) });
+  return { app, fest };
+}
+
+describe('[FA-AUS-01] Fest-Detail', () => {
+  it('zeigt Kennzahlen, Tage mit Buchungen und Fest-Posten', async () => {
+    const { app, fest } = await sampleFest();
+    renderApp(`/feste/${fest.id}`, app);
+
+    expect(
+      await screen.findByRole('heading', { level: 2, name: 'Volksfest Musterstadt' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Läuft · Volksfest / Bierzelt')).toBeInTheDocument();
+    // 333 + 888 = 1.221 brutto, −11 Abzug, theoretisch und Steuer zählen nicht.
+    expect(screen.getByTestId('net')).toHaveTextContent(/^≈ 1\.210,00\s€$/);
+    expect(screen.getByText('Einbehaltene Steuer (Info)').nextSibling).toHaveTextContent(/99,00/);
+    expect(screen.getByText('Arbeitstage').nextSibling).toHaveTextContent('4');
+
+    const days = within(screen.getByRole('region', { name: 'Tage' }));
+    expect(days.getByText('Fr 11.09.')).toBeInTheDocument();
+    expect(days.getByRole('link', { name: /Trinkgeld abgegeben.*Küche/ })).toHaveTextContent(
+      /−11,00/,
+    );
+    expect(days.getAllByText('Anteil mehrerer Tage')).toHaveLength(2);
+    const hypothetical = days.getByRole('link', { name: /theoretisch, zählt nicht/ });
+    expect(within(hypothetical).getByText(/666,66/)).toHaveAttribute('data-hypothetical', 'true');
+
+    const posts = within(screen.getByRole('region', { name: 'Fest-Posten' }));
+    expect(posts.getByRole('link', { name: /Einbehaltene Steuer/ })).toBeInTheDocument();
+  });
+
+  it('[FA-FEST-05] beendet ein Fest mit erwarteter Nachzahlung', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await sampleFest();
+    renderApp(`/feste/${fest.id}`, app);
+
+    await user.click(await screen.findByRole('button', { name: 'Fest beenden' }));
+    const dialog = screen.getByRole('dialog', { name: 'Fest beenden' });
+    expect(dialog).toHaveTextContent('Kommt für „Volksfest Musterstadt“ noch eine Nachzahlung?');
+    await user.click(within(dialog).getByRole('button', { name: 'Ja, Nachzahlung kommt noch' }));
+
+    expect(await screen.findByText('Nachzahlung offen · Volksfest / Bierzelt')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Fest wartet auf die Nachzahlung');
+    expect(screen.getByRole('link', { name: /Nachzahlung eintragen/ })).toHaveAttribute(
+      'href',
+      `/feste/${fest.id}/posten`,
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Ohne Nachzahlung abschließen' }));
+    expect(await screen.findByText('Abgeschlossen · Volksfest / Bierzelt')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Wieder öffnen' }));
+    expect(await screen.findByText('Läuft · Volksfest / Bierzelt')).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveTextContent('Fest wieder geöffnet');
+  });
+
+  it('[FA-FEST-05] schließt ohne Nachzahlung direkt ab, Abbrechen ändert nichts', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await sampleFest();
+    renderApp(`/feste/${fest.id}`, app);
+
+    await user.click(await screen.findByRole('button', { name: 'Fest beenden' }));
+    await user.click(screen.getByRole('button', { name: 'Abbrechen' }));
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Fest beenden' }));
+    await user.click(screen.getByRole('button', { name: 'Nein, Fest abschließen' }));
+    expect(await screen.findByText('Abgeschlossen · Volksfest / Bierzelt')).toBeInTheDocument();
+  });
+
+  it('[FA-FEST-03] löscht ein Fest nach Rückfrage mit Anzahl der Tage und Buchungen', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await sampleFest();
+    const { router } = renderApp(`/feste/${fest.id}`, app);
+
+    await user.click(await screen.findByRole('button', { name: 'Fest löschen' }));
+    const dialog = screen.getByRole('dialog', { name: 'Fest löschen' });
+    expect(dialog).toHaveTextContent('mit 4 Tagen und 5 Buchungen gelöscht');
+    await user.click(within(dialog).getByRole('button', { name: 'Abbrechen' }));
+    expect(router.state.location.pathname).toBe(`/feste/${fest.id}`);
+
+    await user.click(screen.getByRole('button', { name: 'Fest löschen' }));
+    await user.click(screen.getByRole('button', { name: 'Endgültig löschen' }));
+    expect(await screen.findByText('Noch keine Feste.')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/feste');
+    expect(screen.getByRole('status')).toHaveTextContent('Fest gelöscht');
+  });
+
+  it('meldet ein unbekanntes Fest', async () => {
+    renderApp('/feste/01900000-0000-7000-8000-00000000dead');
+    expect(await screen.findByText('Dieses Fest gibt es nicht.')).toBeInTheDocument();
+  });
+
+  it('zeigt für ein leeres Fest Hinweise und „1 Tag“ in der Rückfrage', async () => {
+    const user = userEvent.setup();
+    const app = setupApp();
+    const fest = await app.useCases.createFest({
+      name: 'Hochzeit Familie Muster',
+      kind: 'wedding',
+    });
+    await app.useCases.addDayEntry({ festId: fest.id, amount: euro(444) });
+    renderApp(`/feste/${fest.id}`, app);
+    expect(await screen.findByText('Keine Fest-Posten.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Fest löschen' }));
+    expect(screen.getByRole('dialog')).toHaveTextContent('mit 1 Tag und 1 Buchung gelöscht');
+  });
+});
