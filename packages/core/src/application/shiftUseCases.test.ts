@@ -102,15 +102,15 @@ describe('[FA-BUC-04] Manuelle Verteilung', () => {
     [
       'fremder Tag',
       [
-        { date: SAT, amount: euro(244) },
-        { date: MON, amount: euro(200) },
+        { date: SAT, amount: euro(240) },
+        { date: MON, amount: euro(204) },
       ],
     ],
     [
       'doppelter Tag',
       [
-        { date: SAT, amount: euro(244) },
-        { date: SAT, amount: euro(200) },
+        { date: SAT, amount: euro(240) },
+        { date: SAT, amount: euro(204) },
       ],
     ],
     [

@@ -16,6 +16,18 @@ export function formatMoney(amount: Cent, estimated = false): string {
   return `${estimated ? '≈ ' : ''}${formatAmount(amount)}`;
 }
 
+/** Differenz mit Vorzeichen, z. B. „+963,00 €“ oder „−12,00 €“. */
+export function formatDifference(amount: Cent): string {
+  return formatAmount(amount, { signDisplay: 'exceptZero' });
+}
+
+const PERCENT = new Intl.NumberFormat('de-DE', { signDisplay: 'exceptZero' });
+
+/** Ganze Prozent mit Vorzeichen, z. B. „+18 %“ (Wert kommt gerundet aus dem Core). */
+export function formatPercent(percent: number): string {
+  return `${PERCENT.format(percent).replace('-', '\u2212')}\u00a0%`;
+}
+
 const AMOUNT_ERROR_KEYS: Record<AmountParseError, MessageKey> = {
   empty: 'amount.error.empty',
   invalid_format: 'amount.error.invalid_format',

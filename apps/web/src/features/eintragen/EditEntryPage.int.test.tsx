@@ -86,18 +86,18 @@ describe('[FA-BUC-07] Buchung bearbeiten', () => {
     expect(screen.getByLabelText('Anteil So 13.09.')).toHaveValue('44');
 
     await user.clear(screen.getByLabelText('Betrag'));
-    await user.type(screen.getByLabelText('Betrag'), '466');
+    await user.type(screen.getByLabelText('Betrag'), '468');
     await user.clear(screen.getByLabelText('Anteil So 13.09.'));
-    await user.type(screen.getByLabelText('Anteil So 13.09.'), '66');
+    await user.type(screen.getByLabelText('Anteil So 13.09.'), '68');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('net');
     let details = await app.useCases.getEntry(entry.id);
-    expect(details.shares.map((s) => s.amount)).toEqual([euro(400), euro(66)]);
+    expect(details.shares.map((s) => s.amount)).toEqual([euro(400), euro(68)]);
 
     // Zurück auf gleichmäßig.
     await app.useCases.updateEntry(entry.id, { shares: null });
     details = await app.useCases.getEntry(entry.id);
-    expect(details.shares.map((s) => s.amount)).toEqual([euro(233), euro(233)]);
+    expect(details.shares.map((s) => s.amount)).toEqual([euro(234), euro(234)]);
   });
 
   it('[FA-BUC-04] stellt eine manuelle Verteilung auf gleichmäßig zurück', async () => {

@@ -65,7 +65,13 @@ test.describe('Eintragen', () => {
     // 250 + 600 + 37,50 = 887,50 brutto; −15 Abzug; Steuer zählt nicht.
     await expect(page.getByTestId('gross')).toHaveText(/^≈ 887,50\s€$/);
     await expect(page.getByText('Läuft seit Fr 05.06. · 3 Arbeitstage')).toBeVisible();
-    await expect(page.getByText('Netto').locator('..')).toContainText('872,50');
+    await expect(page.getByText('Netto', { exact: true }).locator('..')).toContainText('872,50');
+
+    // [E2E-22] Dashboard „Dein Jahr“ und Auswertung zeigen dieselbe Summe.
+    await expect(page.getByTestId('dashboard-net')).toHaveText(/872,50/);
+    await page.getByRole('link', { name: 'Alle Zahlen in der Auswertung' }).click();
+    await expect(page.getByTestId('reports-total')).toHaveText(/872,50/);
+    await page.goBack();
 
     await page.reload();
     await expect(page.getByTestId('gross')).toHaveText(/^≈ 887,50\s€$/);

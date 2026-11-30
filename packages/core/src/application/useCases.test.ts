@@ -118,7 +118,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       const first = await useCases.addDayEntry({ festId: fest.id, amount: euro(560) });
       const second = await useCases.addDayEntry({
         festId: fest.id,
-        amount: euro(20),
+        amount: euro(22),
         category: 'tip_out',
         certainty: 'estimated',
         note: 'Küche',
@@ -170,7 +170,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       const sat = await useCases.addDayEntry({
         festId: fest.id,
         date: isoDate('2026-09-12'),
-        amount: euro(20),
+        amount: euro(22),
         category: 'tip_out',
       });
 
@@ -202,7 +202,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       const { entry } = await useCases.addMultiDayEntry({
         festId: fest.id,
         dates: [isoDate('2026-08-21'), isoDate('2026-08-22')],
-        amount: euro(440),
+        amount: euro(444),
         certainty: 'estimated',
       });
       expect(entry).toMatchObject({ category: 'wage', certainty: 'estimated' });
@@ -255,7 +255,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       const entry = await useCases.addFestEntry({
         festId: fest.id,
         category: 'tax_withheld',
-        amount: euro(200),
+        amount: euro(202),
       });
 
       expect(entry).toMatchObject({
@@ -615,7 +615,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       await useCases.addFestEntry({
         festId: fest.id,
         category: 'accommodation',
-        amount: euro(200),
+        amount: euro(202),
       });
 
       const details = await useCases.getFestDetails(fest.id);
@@ -623,8 +623,8 @@ describe('[NFA-ERW-06] Use Cases', () => {
       expect(details.year).toBe(2026);
       expect(details.figures).toMatchObject({
         gross: euro(1005),
-        deductions: euro(200),
-        net: euro(805),
+        deductions: euro(202),
+        net: euro(803),
         workdays: 2,
       });
       expect(details.days.map((d) => d.income)).toEqual([euro(350), euro(560)]);
@@ -866,7 +866,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       await useCases.addDayEntry({ festId: fest.id, amount: euro(100) }); // Schicht + Buchung
       await fests.create(aFest().build().fest); // anderer Besitzer
       unsubscribe();
-      await useCases.addFestEntry({ festId: fest.id, category: 'bonus', amount: euro(10) });
+      await useCases.addFestEntry({ festId: fest.id, category: 'bonus', amount: euro(11) });
 
       expect(calls).toBe(3);
     });

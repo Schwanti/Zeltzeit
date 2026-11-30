@@ -1,0 +1,100 @@
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-5) var(--space-4) var(--space-2);
+}
+
+.label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.net {
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-strong);
+}
+
+.muted {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: var(--space-3) var(--space-4) 0;
+  border-block: 1px solid var(--color-line);
+}
+
+.figures > div {
+  padding: var(--space-3) 0;
+}
+
+.figures > div + div {
+  padding-left: var(--space-3);
+  border-left: 1px solid var(--color-line);
+}
+
+.figures dt {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+}
+
+.figures dd {
+  margin: 0;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-strong);
+  overflow-wrap: anywhere;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4) 0;
+}
+
+.yearHead {
+  display: flex;
+  justify-content: space-between;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-strong);
+}
+
+.list {
+  margin: var(--space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  border-top: 1px solid var(--color-line);
+}
+
+.list > li:last-child {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
+  padding: var(--space-2) 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.amount {
+  flex-shrink: 0;
+  font-weight: var(--font-weight-strong);
+  text-align: right;
+}

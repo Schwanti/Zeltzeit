@@ -14,7 +14,7 @@ async function festWithDay(page: Page) {
   await page.getByRole('link', { name: 'Schicht eintragen' }).click();
   await tap(page, '333');
   await page.getByRole('button', { name: 'Speichern' }).click();
-  await page.getByRole('link', { name: 'Volksfest Musterstadt' }).click();
+  await page.getByRole('link', { name: 'Volksfest Musterstadt', exact: true }).click();
   await expect(page.getByTestId('net')).toHaveText(/^333,00\s€$/);
 }
 
@@ -76,7 +76,9 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
       .getByRole('link', { name: 'Heute' })
       .click();
     await expect(
-      page.getByRole('link', { name: '1 Fest wartet auf die Nachzahlung' }),
+      page
+        .getByRole('list', { name: '1 Fest wartet auf die Nachzahlung' })
+        .getByRole('link', { name: 'Volksfest Musterstadt' }),
     ).toBeVisible();
     await page.goBack();
 

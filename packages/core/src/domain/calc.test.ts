@@ -58,7 +58,7 @@ describe('[Regel 8] distributeEvenly', () => {
 
 describe('[Regel 8] manuelle Verteilung', () => {
   const { entries } = aFest()
-    .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 640, { shares: [300, 340] })
+    .multiEntry(['2026-09-12', '2026-09-13'], 'commission', 640, { shares: [303, 337] })
     .build();
   const manual = entries[0] as Entry;
 
@@ -82,24 +82,24 @@ describe('[Regel 8] manuelle Verteilung', () => {
     expect(
       isValidManualDistribution(
         withShares([
-          { shiftId: first, amount: 30_000 },
-          { shiftId: second, amount: 30_000 },
+          { shiftId: first, amount: 33_000 },
+          { shiftId: second, amount: 33_000 },
         ]),
       ),
     ).toBe(false);
     expect(
       isValidManualDistribution(
         withShares([
-          { shiftId: first, amount: 30_000 },
-          { shiftId: first, amount: 34_000 },
+          { shiftId: first, amount: 30_300 },
+          { shiftId: first, amount: 33_700 },
         ]),
       ),
     ).toBe(false);
     expect(
       isValidManualDistribution(
         withShares([
-          { shiftId: first, amount: 30_000 },
-          { shiftId: testId(), amount: 34_000 },
+          { shiftId: first, amount: 30_300 },
+          { shiftId: testId(), amount: 33_700 },
         ]),
       ),
     ).toBe(false);
@@ -119,7 +119,7 @@ describe('[Regel 8] manuelle Verteilung', () => {
   });
 
   it('sharesOf liefert die manuellen Anteile', () => {
-    expect(sharesOf(manual, new Map()).map((s) => s.amount)).toEqual([euro(300), euro(340)]);
+    expect(sharesOf(manual, new Map()).map((s) => s.amount)).toEqual([euro(303), euro(337)]);
   });
 });
 
@@ -155,12 +155,12 @@ describe('dailyFigures', () => {
   it('trennt Einnahmen und Ausgaben und markiert Schätzungen', () => {
     const { fest, shifts, entries } = aFest()
       .day('2026-09-12', 560)
-      .shiftEntry('2026-09-12', 'tip_out', 20, { certainty: 'estimated' })
+      .shiftEntry('2026-09-12', 'tip_out', 22, { certainty: 'estimated' })
       .shiftEntry('2026-09-13', 'tax_withheld', 10, { certainty: 'estimated' })
       .build();
     const [sat, sun] = dailyFigures(fest, shifts, entries);
     expect(sat?.income).toBe(euro(560));
-    expect(sat?.expense).toBe(euro(20));
+    expect(sat?.expense).toBe(euro(22));
     expect(sat?.hasEstimates).toBe(true);
     // Eine geschätzte Info-Buchung macht die Summen nicht zu Schätzungen.
     expect(sun?.hasEstimates).toBe(false);
@@ -177,7 +177,7 @@ describe('dailyFigures', () => {
   });
 
   it('ignoriert gelöschte Schichten, gelöschte Buchungen und fremde Feste', () => {
-    const own = aFest().day('2026-09-11', 100).day('2026-09-12', 200).build();
+    const own = aFest().day('2026-09-11', 100).day('2026-09-12', 202).build();
     const other = aFest().day('2026-09-11', 999).build();
     const [deletedShift, keptShift] = own.shifts as [Shift, Shift];
     const shifts = [{ ...deletedShift, deletedAt: DELETED }, keptShift, ...other.shifts];
@@ -189,7 +189,7 @@ describe('dailyFigures', () => {
 
     const days = dailyFigures(own.fest, shifts, entries);
     expect(days).toHaveLength(1);
-    expect(days[0]?.income).toBe(euro(200));
+    expect(days[0]?.income).toBe(euro(202));
   });
 });
 
@@ -206,29 +206,29 @@ describe('calculateFest', () => {
   it('[Regel 6] berechnet Ø Brutto und Ø Netto pro Tag inklusive Fest-Posten', () => {
     const figures = aFest()
       .day('2026-09-11', 100)
-      .day('2026-09-12', 200)
+      .day('2026-09-12', 202)
       .festEntry('back_payment', 100)
       .festEntry('accommodation', 50)
       .figures();
-    expect(figures.grossPerDay).toBe(euro(200));
-    expect(figures.netPerDay).toBe(euro(175));
+    expect(figures.grossPerDay).toBe(euro(201));
+    expect(figures.netPerDay).toBe(euro(176));
   });
 
   it('[Regel 7] berechnet Ø pro Stunde, wenn alle Uhrzeiten vorliegen', () => {
     const figures = aFest()
-      .day('2026-09-11', 400, { start: '18:00', end: '02:00' })
-      .day('2026-09-12', 200, { start: '18:00', end: '22:00' })
-      .festEntry('tip_out', 60)
+      .day('2026-09-11', 404, { start: '18:00', end: '02:00' })
+      .day('2026-09-12', 196, { start: '18:00', end: '22:00' })
+      .festEntry('tip_out', 72)
       .figures();
     expect(figures.workedMinutes).toBe(720);
     expect(figures.grossPerHour).toBe(euro(50));
-    expect(figures.netPerHour).toBe(euro(45));
+    expect(figures.netPerHour).toBe(euro(44));
   });
 
   it('[Regel 7] keine Stundenwerte, wenn eine Schicht keine Uhrzeiten hat', () => {
     const figures = aFest()
-      .day('2026-09-11', 400, { start: '18:00', end: '02:00' })
-      .day('2026-09-12', 200)
+      .day('2026-09-11', 404, { start: '18:00', end: '02:00' })
+      .day('2026-09-12', 196)
       .figures();
     expect(figures.workedMinutes).toBeNull();
     expect(figures.grossPerHour).toBeNull();
@@ -246,13 +246,13 @@ describe('calculateFest', () => {
     });
 
     it('gibt es nicht ohne Stundensatz', () => {
-      const figures = aFest({ payModel: 'hourly' }).day('2026-09-11', 60, timed).figures();
+      const figures = aFest({ payModel: 'hourly' }).day('2026-09-11', 66, timed).figures();
       expect(figures.expected).toBeNull();
     });
 
     it('gibt es nicht ohne vollständige Uhrzeiten', () => {
       const figures = aFest({ payModel: 'hourly', hourlyRate: euro(15) })
-        .day('2026-09-11', 60)
+        .day('2026-09-11', 66)
         .figures();
       expect(figures.expected).toBeNull();
     });
@@ -289,10 +289,10 @@ describe('calculateFest', () => {
     const { fest, shifts, entries } = aFest()
       .day('2026-09-11', 350)
       .day('2026-09-12', 560)
-      .shiftEntry('2026-09-12', 'tip_out', 20)
+      .shiftEntry('2026-09-12', 'tip_out', 22)
       .multiEntry(['2026-09-13', '2026-09-14'], 'commission', 640.01)
       .festEntry('back_payment', 95)
-      .festEntry('tax_withheld', 200)
+      .festEntry('tax_withheld', 202)
       .build();
     const expected = calculateFest(fest, shifts, entries);
     fc.assert(
@@ -305,7 +305,7 @@ describe('calculateFest', () => {
   it('[Regel 12] Info-Posten ändern nie Brutto, Abzüge oder Netto', () => {
     fc.assert(
       fc.property(fc.integer({ min: 1, max: 9_999_999 }), (tax) => {
-        const base = aFest().day('2026-07-17', 300).festEntry('back_payment', 50);
+        const base = aFest().day('2026-07-17', 303).festEntry('back_payment', 50);
         const without = base.figures();
         const withTax = base.festEntry('tax_withheld', tax / 100).figures();
         expect(withTax.gross).toBe(without.gross);
@@ -338,8 +338,8 @@ describe('[Regel 10] festYear', () => {
 describe('[Regel 11] summarizeYears', () => {
   it('summiert pro Jahr und gesamt, Jahre absteigend', () => {
     const a = aFest().day('2025-09-12', 100, { certainty: 'estimated' }).figures();
-    const b = aFest().day('2026-09-12', 200).festEntry('tip_out', 20).figures();
-    const c = aFest().day('2026-07-01', 300).figures();
+    const b = aFest().day('2026-09-12', 202).festEntry('tip_out', 22).figures();
+    const c = aFest().day('2026-07-01', 304).figures();
 
     const { years, total } = summarizeYears([
       { year: 2025, figures: a },
@@ -348,13 +348,13 @@ describe('[Regel 11] summarizeYears', () => {
     ]);
 
     expect(years.map((y) => [y.year, y.net, y.festCount, y.hasEstimates])).toEqual([
-      [2026, euro(480), 2, false],
+      [2026, euro(484), 2, false],
       [2025, euro(100), 1, true],
     ]);
     expect(total).toEqual({
-      gross: euro(600),
-      deductions: euro(20),
-      net: euro(580),
+      gross: euro(606),
+      deductions: euro(22),
+      net: euro(584),
       festCount: 3,
       hasEstimates: true,
     });

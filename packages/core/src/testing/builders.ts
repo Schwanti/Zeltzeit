@@ -2,7 +2,7 @@
  * Builder für lesbare Tests mit fiktiven Daten (TESTKONZEPT.md, Abschnitt 8.1; ADR 0007).
  *
  *   const { fest, shifts, entries } = aFest({ name: 'Volksfest Musterstadt' })
- *     .day('2026-09-11', 300)
+ *     .day('2026-09-11', 303)
  *     .festEntry('back_payment', 150.25)
  *     .build();
  */

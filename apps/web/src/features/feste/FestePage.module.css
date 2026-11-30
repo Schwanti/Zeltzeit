@@ -63,3 +63,11 @@
   font-weight: var(--font-weight-strong);
   text-decoration: none;
 }
+
+.yearHead {
+  display: flex;
+  justify-content: space-between;
+  padding-bottom: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-strong);
+}

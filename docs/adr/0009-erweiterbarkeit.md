@@ -45,13 +45,13 @@ Verwaltung über **npm workspaces**. Rechenregeln und Validierung existieren dam
 
 Jeder gespeicherte Datensatz (Fest, Schicht, Buchung, Einstellungen) hat:
 
-| Feld | Zweck heute | Zweck später |
-|---|---|---|
-| `id` – **UUIDv7**, auf dem Gerät erzeugt | Eindeutig, zeitlich sortierbar | Keine ID-Konflikte zwischen Geräten und Nutzern; offline anlegen, später hochladen |
-| `ownerId` | Konstante ID des lokalen Nutzers | Zuordnung zu Konten, Zugriffsrechte auf dem Server |
-| `createdAt`, `updatedAt` (UTC) | Anzeige, Sortierung | Erkennen, was sich seit dem letzten Sync geändert hat |
-| `deletedAt` (**Soft Delete**) | „Rückgängig“ beim Löschen | Löschungen lassen sich auf andere Geräte übertragen |
-| `rev` (Zähler pro Änderung) | Migrations- und Backup-Prüfung | Konflikterkennung beim Sync |
+| Feld                                     | Zweck heute                      | Zweck später                                                                       |
+| ---------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------------- |
+| `id` – **UUIDv7**, auf dem Gerät erzeugt | Eindeutig, zeitlich sortierbar   | Keine ID-Konflikte zwischen Geräten und Nutzern; offline anlegen, später hochladen |
+| `ownerId`                                | Konstante ID des lokalen Nutzers | Zuordnung zu Konten, Zugriffsrechte auf dem Server                                 |
+| `createdAt`, `updatedAt` (UTC)           | Anzeige, Sortierung              | Erkennen, was sich seit dem letzten Sync geändert hat                              |
+| `deletedAt` (**Soft Delete**)            | „Rückgängig“ beim Löschen        | Löschungen lassen sich auf andere Geräte übertragen                                |
+| `rev` (Zähler pro Änderung)              | Migrations- und Backup-Prüfung   | Konflikterkennung beim Sync                                                        |
 
 Weitere Festlegungen:
 
@@ -68,15 +68,15 @@ Weitere Festlegungen:
 
 ### 5. Weitere Bereiche
 
-| Bereich | Heute | Später ohne Umbau möglich |
-|---|---|---|
-| **Texte** | Alle Texte im Sprachkatalog `de` | Weitere Sprachen |
-| **Konfiguration** | Basis-Pfad, Feature-Schalter über Vite-Umgebungsvariablen | API-Adresse, Umgebungen (Test/Produktion) |
-| **Fehler und Protokolle** | Port `Logger`, heute nur lokal | Opt-in-Fehlerberichte an einen Dienst |
-| **Backup-Format** | Versioniert, mit IDs, Zeitstempeln und `ownerId` | Erst-Upload aller lokalen Daten zum Server = Backup-Import auf dem Server |
-| **Hosting** | Statische PWA auf GitHub Pages | API als eigener Dienst; die PWA bleibt statisch |
-| **Tests** | Contract-Tests für jeden Port | Derselbe Test-Satz prüft später den API-Adapter |
-| **Änderungsprotokoll** | Nicht gebaut; `updatedAt`, `rev` und `deletedAt` reichen als Grundlage | Outbox-Tabelle bzw. Sync-Bibliothek (z. B. PowerSync, ElectricSQL) |
+| Bereich                   | Heute                                                                  | Später ohne Umbau möglich                                                 |
+| ------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| **Texte**                 | Alle Texte im Sprachkatalog `de`                                       | Weitere Sprachen                                                          |
+| **Konfiguration**         | Basis-Pfad, Feature-Schalter über Vite-Umgebungsvariablen              | API-Adresse, Umgebungen (Test/Produktion)                                 |
+| **Fehler und Protokolle** | Port `Logger`, heute nur lokal                                         | Opt-in-Fehlerberichte an einen Dienst                                     |
+| **Backup-Format**         | Versioniert, mit IDs, Zeitstempeln und `ownerId`                       | Erst-Upload aller lokalen Daten zum Server = Backup-Import auf dem Server |
+| **Hosting**               | Statische PWA auf GitHub Pages                                         | API als eigener Dienst; die PWA bleibt statisch                           |
+| **Tests**                 | Contract-Tests für jeden Port                                          | Derselbe Test-Satz prüft später den API-Adapter                           |
+| **Änderungsprotokoll**    | Nicht gebaut; `updatedAt`, `rev` und `deletedAt` reichen als Grundlage | Outbox-Tabelle bzw. Sync-Bibliothek (z. B. PowerSync, ElectricSQL)        |
 
 ## Späterer Ausbaupfad (nicht Teil von 1.x)
 

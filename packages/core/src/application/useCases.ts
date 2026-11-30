@@ -17,6 +17,18 @@ import {
   type PeriodSummary,
   type YearSummary,
 } from '../domain/calc.ts';
+import {
+  bestDay,
+  bestFest,
+  compareWithPreviousYear,
+  datedAmounts,
+  deductionsByCategory,
+  monthlyNet,
+  weekdayAverages,
+  type DatedAmount,
+  type WeekdayAverage,
+  type YearComparison,
+} from '../domain/stats.ts';
 import { transitionFestStatus, type FestStatusEvent } from '../domain/festStatus.ts';
 import {
   defaultDailyCategory,
@@ -32,11 +44,12 @@ import {
   type ShiftRole,
   type ShiftStatus,
 } from '../domain/model.ts';
-import { sumCents, type Cent } from '../domain/money.ts';
+import { divideCents, sumCents, type Cent } from '../domain/money.ts';
 import { entrySchema, festSchema, shiftSchema } from '../domain/schemas.ts';
 import {
   toTimestamp,
   workdayOf,
+  yearOf,
   type IsoDate,
   type LocalTime,
   type Timestamp,
@@ -197,6 +210,33 @@ export interface FestListItem {
   readonly fest: Fest;
   readonly year: number;
   readonly figures: FestFigures;
+}
+
+/** Startseite „Dein Jahr“ (Konzept, Abschnitt 6a; FA-DSH-01 bis -12). */
+export interface Dashboard {
+  /** Laufendes Jahr nach dem aktuellen Arbeitstag. */
+  readonly year: number;
+  readonly today: IsoDate;
+  /** Jahressumme wie in der Jahresübersicht (Regel 10/11); `null` ohne Feste im Jahr. */
+  readonly yearSummary: (YearSummary & { workdays: number; netPerDay: Cent | null }) | null;
+  /** Regel 15; `null` ohne Beträge im Vorjahr. */
+  readonly comparison: YearComparison | null;
+  readonly awaitingBackPayment: Fest[];
+  /** Regel 14: Netto je Monat, laufendes Jahr und Vorjahr (Index 0 = Januar). */
+  readonly months: { readonly current: Cent[]; readonly previous: Cent[] };
+  readonly bestFest: { readonly fest: Fest; readonly grossPerDay: Cent } | null;
+  readonly bestDay: {
+    readonly fest: Fest;
+    readonly date: IsoDate;
+    readonly income: Cent;
+    readonly estimated: boolean;
+  } | null;
+  readonly weekdays: WeekdayAverage[];
+  /** Abzüge des Jahres je Kategorie (Feste des Jahres nach Regel 10). */
+  readonly deductions: { category: Category; amount: Cent }[];
+  readonly withheldTax: Cent;
+  /** Gesamt über alle Jahre; `null` ohne Feste. */
+  readonly total: PeriodSummary | null;
 }
 
 export interface Overview {
@@ -405,11 +445,18 @@ export function createUseCases(deps: Dependencies) {
     for (const post of data.posts) await addEntry([], post);
   };
 
-  const loadDetails = async (fest: Fest): Promise<FestDetails> => {
+  const loadDetails = async (fest: Fest): Promise<FestDetails> =>
+    (await loadWithRecords(fest)).details;
+
+  const loadWithRecords = async (fest: Fest) => {
     const [festShifts, festEntries] = await Promise.all([
       shifts.listByFest(owner(), fest.id),
       entries.listByFest(owner(), fest.id),
     ]);
+    return { details: buildDetails(fest, festShifts, festEntries), festShifts, festEntries };
+  };
+
+  const buildDetails = (fest: Fest, festShifts: Shift[], festEntries: Entry[]): FestDetails => {
     return {
       fest,
       year: festYear(fest, festShifts),
@@ -793,6 +840,60 @@ export function createUseCases(deps: Dependencies) {
         .map(({ fest, year, figures }) => ({ fest, year, figures }))
         .sort((a, b) => b.year - a.year || b.fest.createdAt.localeCompare(a.fest.createdAt));
       return { fests: items, ...summarizeYears(items) };
+    },
+
+    /** Startseite „Dein Jahr“ mit den wichtigsten Zahlen (FA-DSH-01 bis -12, Regeln 14–16). */
+    async getDashboard(): Promise<Dashboard> {
+      const today = workdayOf(clock.now());
+      const year = yearOf(today);
+      const loaded = await Promise.all((await fests.listByOwner(owner())).map(loadWithRecords));
+      const all = loaded.map(({ details, festShifts, festEntries }) => ({
+        ...details,
+        dated: datedAmounts(details.fest, festShifts, festEntries),
+      }));
+      const inYear = all.filter((item) => item.year === year);
+      const dated: DatedAmount[] = all.flatMap((item) => item.dated);
+      const { years, total } = summarizeYears(all);
+      const summary = years.find((y) => y.year === year);
+      const workdays = inYear.reduce((sum, item) => sum + item.figures.workdays, 0);
+
+      const days = inYear.flatMap((item) =>
+        item.days
+          .filter((day) => yearOf(day.date) === year)
+          .map((day) => ({ ...day, fest: item.fest })),
+      );
+      const best = bestDay(days);
+      const topFest = bestFest(
+        inYear.map((item) => ({ ...item, firstDate: item.days[0]?.date ?? null })),
+      );
+
+      return {
+        year,
+        today,
+        yearSummary: summary
+          ? {
+              ...summary,
+              workdays,
+              netPerDay: workdays > 0 ? divideCents(summary.net, workdays) : null,
+            }
+          : null,
+        comparison: compareWithPreviousYear(dated, today),
+        awaitingBackPayment: all
+          .filter((item) => item.fest.status === 'awaiting_back_payment')
+          .map((item) => item.fest),
+        months: { current: monthlyNet(dated, year), previous: monthlyNet(dated, year - 1) },
+        bestFest:
+          topFest && topFest.figures.grossPerDay !== null
+            ? { fest: topFest.fest, grossPerDay: topFest.figures.grossPerDay }
+            : null,
+        bestDay: best
+          ? { fest: best.fest, date: best.date, income: best.income, estimated: best.hasEstimates }
+          : null,
+        weekdays: weekdayAverages(days),
+        deductions: deductionsByCategory(inYear.flatMap((item) => item.dated)),
+        withheldTax: sumCents(inYear.map((item) => item.figures.withheldTax)),
+        total: all.length > 0 ? total : null,
+      };
     },
 
     /** Vollständiges Backup aller eigenen Datensätze, auch gelöschter (FA-DAT-01). */

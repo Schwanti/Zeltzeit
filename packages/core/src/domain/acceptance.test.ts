@@ -10,31 +10,31 @@ import { cent } from './money.ts';
 describe('Abnahmefälle der Rechenregeln (Konzept, Anhang A)', () => {
   it('[T1] Nachzahlung zählt zum Fest, geschätzte Beträge zählen mit Markierung', () => {
     const figures = aFest()
-      .day('2026-09-11', 300)
+      .day('2026-09-11', 303)
       .day('2026-09-12', 400)
       .day('2026-09-13', 200.5, { certainty: 'estimated' })
       .festEntry('back_payment', 150.25)
       .figures();
 
-    expect(figures.net).toBe(euro(1050.75));
-    expect(figures.gross).toBe(euro(1050.75));
+    expect(figures.net).toBe(euro(1053.75));
+    expect(figures.gross).toBe(euro(1053.75));
     expect(figures.hasEstimates).toBe(true);
     expect(figures.workdays).toBe(3);
   });
 
   it('[T2] Ausgaben auf Fest-Ebene mindern das Netto', () => {
     const figures = aFest()
-      .day('2026-09-11', 300)
+      .day('2026-09-11', 303)
       .day('2026-09-12', 400)
       .day('2026-09-13', 200.5, { certainty: 'estimated' })
       .festEntry('back_payment', 150.25)
       .festEntry('accommodation', 100)
-      .festEntry('tip_out', 20)
+      .festEntry('tip_out', 22)
       .figures();
 
-    expect(figures.gross).toBe(euro(1050.75));
-    expect(figures.deductions).toBe(euro(120));
-    expect(figures.net).toBe(euro(930.75));
+    expect(figures.gross).toBe(euro(1053.75));
+    expect(figures.deductions).toBe(euro(122));
+    expect(figures.net).toBe(euro(931.75));
   });
 
   it('[T3] Sammelbuchung: gleichmäßig verteilt, Rest-Cent auf die erste Schicht', () => {
@@ -51,26 +51,26 @@ describe('Abnahmefälle der Rechenregeln (Konzept, Anhang A)', () => {
   });
 
   it('[T4] Soll/Ist bei Stundenlohn, Rundung auf Cent', () => {
-    const figures = aFest({ payModel: 'hourly', hourlyRate: euro(16) })
+    const figures = aFest({ payModel: 'hourly', hourlyRate: euro(17) })
       .shift('2026-12-04', { start: '16:00', end: '20:30' })
       .shift('2026-12-05', { start: '16:00', end: '20:30' })
       .shift('2026-12-11', { start: '16:00', end: '20:30' })
-      .festEntry('wage', 220)
+      .festEntry('wage', 236)
       .figures();
 
-    expect(figures.net).toBe(euro(220));
-    expect(figures.expected).toBe(euro(216));
-    expect(figures.actual).toBe(euro(220));
-    expect(figures.expectedDifference).toBe(euro(4));
+    expect(figures.net).toBe(euro(236));
+    expect(figures.expected).toBe(euro(229.5));
+    expect(figures.actual).toBe(euro(236));
+    expect(figures.expectedDifference).toBe(euro(6.5));
   });
 
   it('[T5] Theoretische Beträge zählen nicht, ausgefallene Tage sind keine Arbeitstage', () => {
     const figures = aFest()
       .day('2026-09-11', 250, { certainty: 'hypothetical', status: 'cancelled' })
-      .day('2026-09-12', 300)
+      .day('2026-09-12', 303)
       .figures();
 
-    expect(figures.net).toBe(euro(300));
+    expect(figures.net).toBe(euro(303));
     expect(figures.workdays).toBe(1);
   });
 
@@ -90,16 +90,16 @@ describe('Abnahmefälle der Rechenregeln (Konzept, Anhang A)', () => {
 
   it('[T7] Einbehaltene Steuer ist nur Info und ändert keine Summe', () => {
     const figures = aFest()
-      .day('2026-07-17', 300)
-      .day('2026-07-18', 300)
-      .day('2026-07-19', 300)
+      .day('2026-07-17', 303)
+      .day('2026-07-18', 303)
+      .day('2026-07-19', 303)
       .festEntry('back_payment', 50)
-      .festEntry('tax_withheld', 150)
+      .festEntry('tax_withheld', 155)
       .figures();
 
-    expect(figures.net).toBe(euro(950));
-    expect(figures.gross).toBe(euro(950));
-    expect(figures.withheldTax).toBe(euro(150));
+    expect(figures.net).toBe(euro(959));
+    expect(figures.gross).toBe(euro(959));
+    expect(figures.withheldTax).toBe(euro(155));
     expect(figures.deductions).toBe(cent(0));
   });
 });
