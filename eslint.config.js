@@ -72,6 +72,8 @@ export default defineConfig(
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/consistent-type-imports': 'error',
       eqeqeq: ['error', 'always'],
+      // Widerspricht no-non-null-assertion (strict); Typ-Assertions bleiben erlaubt, `!` nicht.
+      '@typescript-eslint/non-nullable-type-assertion-style': 'off',
     },
   },
 

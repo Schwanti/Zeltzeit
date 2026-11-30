@@ -20,3 +20,86 @@ export {
   type Cent,
   type FormatAmountOptions,
 } from './domain/money.ts';
+
+export {
+  WORKDAY_START_HOUR,
+  addDays,
+  isIsoDate,
+  isLocalTime,
+  isTimestamp,
+  isoDate,
+  localTime,
+  shiftMinutes,
+  toIsoDate,
+  toTimestamp,
+  workdayOf,
+  yearOf,
+  type IsoDate,
+  type LocalTime,
+  type Timestamp,
+} from './domain/time.ts';
+
+export {
+  CATEGORIES,
+  CATEGORY_DIRECTIONS,
+  CERTAINTIES,
+  FEST_KINDS,
+  FEST_STATUSES,
+  PAY_MODELS,
+  SHIFT_ROLES,
+  SHIFT_STATUSES,
+  active,
+  defaultDailyCategory,
+  directionOf,
+  type BaseRecord,
+  type Category,
+  type Certainty,
+  type Direction,
+  type Distribution,
+  type Entry,
+  type Fest,
+  type FestKind,
+  type FestStatus,
+  type Id,
+  type ManualShare,
+  type PayModel,
+  type Shift,
+  type ShiftRole,
+  type ShiftStatus,
+} from './domain/model.ts';
+
+export {
+  InvalidStatusTransitionError,
+  canTransition,
+  transitionFestStatus,
+  type FestStatusEvent,
+} from './domain/festStatus.ts';
+
+export {
+  calculateFest,
+  dailyFigures,
+  distributeEvenly,
+  festYear,
+  isCounted,
+  isValidManualDistribution,
+  sharesOf,
+  summarizeYears,
+  type DayEntryShare,
+  type DayFigures,
+  type FestFigures,
+  type PeriodSummary,
+  type YearSummary,
+} from './domain/calc.ts';
+
+export {
+  SCHEMA_VERSION,
+  amountSchema,
+  centSchema,
+  entrySchema,
+  festSchema,
+  idSchema,
+  isoDateSchema,
+  localTimeSchema,
+  shiftSchema,
+  timestampSchema,
+} from './domain/schemas.ts';

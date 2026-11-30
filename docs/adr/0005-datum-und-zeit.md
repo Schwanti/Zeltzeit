@@ -11,7 +11,7 @@ Schichten gehen oft über Mitternacht, Einträge werden nachts gemacht, und die 
 
 - Ein **Schichtdatum** ist ein reines Kalenderdatum im Format `JJJJ-MM-TT` (String), ohne Uhrzeit und ohne Zeitzone. Es ist das Datum des **Schichtbeginns**.
 - **Uhrzeiten** werden als lokale Uhrzeit `HH:MM` gespeichert. Liegt `bis` vor `von`, endet die Schicht am Folgetag.
-- **Stunden** werden aus Datum und Uhrzeiten über die Zeitzone des Geräts berechnet, damit die Zeitumstellung korrekt berücksichtigt wird (18:00–01:30 in der Nacht der Umstellung im Oktober ergibt 8,5 h).
+- **Stunden** werden aus Datum und Uhrzeiten über die Zeitzone des Geräts berechnet, damit die Zeitumstellung korrekt berücksichtigt wird (20:00–04:00 in der Nacht der Umstellung im Oktober ergibt 9 h, im März 7 h; 18:00–01:30 bleibt 7,5 h, weil die Uhr erst um 03:00 bzw. 02:00 umgestellt wird).
 - **Arbeitstag:** Vor 06:00 Uhr schlägt die App als „heute“ den Vortag vor (FA-SCH-05). Die Grenze ist eine Konstante in der Domäne.
 - Zeitstempel für interne Zwecke (Erstellt, Geändert, Letztes Backup) als ISO-8601 in UTC.
 - Keine Datumsbibliothek zum Start. Die wenigen Berechnungen liegen getestet in `packages/core/src/domain/time.ts`. Wird es komplexer, wird die Temporal-API (bzw. ein Polyfill) per neuem ADR eingeführt.
