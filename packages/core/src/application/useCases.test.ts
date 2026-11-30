@@ -575,13 +575,13 @@ describe('[NFA-ERW-06] Use Cases', () => {
       clock.advance(1000);
       const b = await useCases.createFest({ name: 'Fest B', kind: 'folk_festival' });
       clock.advance(1000);
-      await useCases.addDayEntry({ festId: a.id, amount: euro(300) });
+      await useCases.addDayEntry({ festId: a.id, amount: euro(303) });
       const closed = await useCases.createFest({ name: 'Fest C', kind: 'wedding' });
       await useCases.changeFestStatus(closed.id, { type: 'end', expectsBackPayment: true });
 
       const today = await useCases.getToday();
       expect(today.current?.fest.name).toBe('Fest A');
-      expect(today.current?.figures.gross).toBe(euro(300));
+      expect(today.current?.figures.gross).toBe(euro(303));
       expect(today.otherRunning.map((f) => f.name)).toEqual(['Fest B']);
       expect(today.awaitingBackPayment).toBe(1);
 
@@ -641,7 +641,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
       });
       clock.advance(1000);
       const a = await useCases.createFest({ name: 'Fest A', kind: 'folk_festival' });
-      await useCases.addDayEntry({ festId: a.id, date: isoDate('2026-05-01'), amount: euro(300) });
+      await useCases.addDayEntry({ festId: a.id, date: isoDate('2026-05-01'), amount: euro(303) });
       clock.advance(1000);
       const b = await useCases.createFest({ name: 'Fest B', kind: 'wedding' });
       await useCases.addDayEntry({ festId: b.id, date: isoDate('2026-08-22'), amount: euro(210) });
@@ -654,10 +654,10 @@ describe('[NFA-ERW-06] Use Cases', () => {
         ['Kellerfest 2025', 2025],
       ]);
       expect(overview.years.map((y) => [y.year, y.net])).toEqual([
-        [2026, euro(510)],
+        [2026, euro(513)],
         [2025, euro(370)],
       ]);
-      expect(overview.total.net).toBe(euro(880));
+      expect(overview.total.net).toBe(euro(883));
     });
 
     it('meldet ein unbekanntes Fest', async () => {

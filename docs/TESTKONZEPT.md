@@ -173,6 +173,7 @@ Alle Projekte laufen mit `locale: 'de-DE'`, `timezoneId: 'Europe/Berlin'` und fe
 | E2E-18 | **Keine Fremdanfragen:** Während aller Szenarien werden Netzwerkanfragen mitgeschnitten; jede Anfrage an eine fremde Domain lässt den Test scheitern | NFA-SIC-01/02 |
 | E2E-19 | **Barrierefreiheit:** axe-Prüfung auf jedem Bildschirm in Hell und Dunkel | NFA-BAR-01, NFA-DES-10 |
 | E2E-20 | **Schmale Bildschirme:** Hauptabläufe bei 320 px Breite ohne horizontales Scrollen; Layout bei 200 % Schriftgröße | NFA-KOM-03, NFA-BAR-04 |
+| E2E-21 | **Tag bearbeiten:** Uhrzeiten über Mitternacht, Rolle, „ausgefallen“ setzen → Anzeige am Tag und Arbeitstage stimmen → Tag löschen mit Rückfrage | FA-SCH-04/06/07/08 |
 
 ### 6.3 Regeln für E2E-Tests
 

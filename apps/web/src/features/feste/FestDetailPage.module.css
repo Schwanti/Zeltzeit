@@ -77,8 +77,23 @@
 .dayHead {
   display: flex;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+  min-height: var(--touch-target);
   padding: var(--space-3) 0 var(--space-1);
+  color: var(--color-text);
   font-weight: var(--font-weight-strong);
+  text-decoration: none;
+}
+
+.dayHead[data-cancelled='true'] > span:last-child {
+  color: var(--color-text-muted);
+}
+
+.dayMeta {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-regular);
 }
 
 .entries {

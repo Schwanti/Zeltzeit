@@ -34,6 +34,30 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
     await expect(page.getByTestId('net')).toHaveText(/^334,00\s€$/);
   });
 
+  test('[FA-SCH-08] [E2E-21] Tag bearbeiten: Uhrzeiten, Rolle, ausgefallen, löschen', async ({
+    page,
+  }) => {
+    await festWithDay(page);
+
+    await page.getByRole('region', { name: 'Tage' }).getByRole('link').first().click();
+    await page.getByLabel('Von').fill('18:00');
+    await page.getByLabel('Bis').fill('01:30');
+    await page.getByText('Abräumer', { exact: true }).click();
+    await page.getByRole('switch', { name: 'Ausgefallen' }).check();
+    await page.getByRole('button', { name: 'Speichern' }).click();
+
+    const days = page.getByRole('region', { name: 'Tage' });
+    await expect(days.getByText('18:00\u201301:30 · Abräumer · Ausgefallen')).toBeVisible();
+    await expect(page.getByText('Arbeitstage', { exact: true }).locator('xpath=..')).toContainText(
+      '0',
+    );
+
+    await days.getByRole('link').first().click();
+    await page.getByRole('button', { name: 'Tag löschen' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Tag löschen' }).click();
+    await expect(page.getByText('Noch keine Tage eingetragen.')).toBeVisible();
+  });
+
   test('[E2E-06] Fest beenden, Nachzahlung eintragen, abschließen, wieder öffnen', async ({
     page,
   }) => {

@@ -55,7 +55,7 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M1-08 | Buchung bearbeiten, löschen mit „Rückgängig“; Fest löschen mit Bestätigung | FA-BUC-07, FA-BUC-08, FA-FEST-03 |
 | M1-09 | Fest beenden, Nachzahlung offen, abschließen, wieder öffnen | FA-FEST-05, FA-FEST-08, FA-ABR-04 |
 
-**Pull Requests:** Datenbank (M1-01) · Fest anlegen und Heute (M1-02, M1-03) · Eintragen (M1-04, M1-05, M1-06 gleichmäßig) · Schicht-Details und manuelle Verteilung (M1-06 manuell, M1-07) · Bearbeiten, Löschen, Fest-Status (M1-08, M1-09)
+**Pull Requests:** Datenbank (M1-01) · Fest anlegen und Heute (M1-02, M1-03) · Eintragen (M1-04, M1-05, M1-06 gleichmäßig) · Schicht-Details und manuelle Verteilung (M1-06 manuell, M1-07; erledigt mit der Dashboard-Planung) · Bearbeiten, Löschen, Fest-Status (M1-08, M1-09)
 
 ## M2 – Auswerten
 

@@ -11,6 +11,7 @@ import {
   type Category,
   type Cent,
   type Certainty,
+  type DayFigures,
   type FestDetails,
   type Id,
 } from '@zeltzeit/core';
@@ -26,7 +27,21 @@ import { EmptyState } from '../../ui/EmptyState.tsx';
 import { formatDay, formatMoney } from '../../ui/format.ts';
 import { LoadState } from '../../ui/LoadState.tsx';
 import styles from './FestDetailPage.module.css';
-import { categoryLabel, festKindLabel, festStatusLabel } from './labels.ts';
+import { categoryLabel, festKindLabel, festStatusLabel, shiftRoleLabel } from './labels.ts';
+
+const HOURS = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
+
+/** Uhrzeiten, Rolle, Schichtart und „ausgefallen“ eines Tages in einer Zeile. */
+function dayMeta(day: DayFigures): string {
+  return [
+    day.start !== null && day.end !== null ? `${day.start}\u2013${day.end}` : null,
+    day.role === null ? null : shiftRoleLabel(day.role),
+    day.roleNote,
+    day.status === 'cancelled' ? t('shift.cancelled') : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
 
 export function FestDetailPage() {
   const festId = (useParams()['festId'] ?? '') as Id;
@@ -137,6 +152,18 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
           <dt>{t('figures.workdaysLabel')}</dt>
           <dd>{String(figures.workdays)}</dd>
         </div>
+        {figures.workedMinutes !== null ? (
+          <div>
+            <dt>{t('figures.hours')}</dt>
+            <dd>{t('figures.hoursValue', { hours: HOURS.format(figures.workedMinutes / 60) })}</dd>
+          </div>
+        ) : null}
+        {figures.grossPerHour !== null ? (
+          <div>
+            <dt>{t('figures.grossPerHour')}</dt>
+            <dd>{formatMoney(figures.grossPerHour)}</dd>
+          </div>
+        ) : null}
         {figures.withheldTax > 0 ? (
           <div>
             <dt>{t('figures.withheldTax')}</dt>
@@ -152,10 +179,17 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
         {days.length === 0 ? <p className={styles['muted']}>{t('festDetail.noDays')}</p> : null}
         {days.map((day) => (
           <div key={day.shiftId} className={styles['day']}>
-            <p className={styles['dayHead']}>
-              <span>{formatDay(day.date)}</span>
+            <Link
+              to={`${base}/tage/${day.shiftId}`}
+              className={styles['dayHead']}
+              data-cancelled={day.status === 'cancelled' ? 'true' : undefined}
+            >
+              <span className={styles['entryText']}>
+                <span>{formatDay(day.date)}</span>
+                {dayMeta(day) ? <span className={styles['dayMeta']}>{dayMeta(day)}</span> : null}
+              </span>
               <span>{formatMoney(day.income, day.hasEstimates)}</span>
-            </p>
+            </Link>
             <ul className={styles['entries']}>
               {day.entries.map((entry) => (
                 <EntryRow
