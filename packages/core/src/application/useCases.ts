@@ -43,6 +43,8 @@ import type {
   TransactionRunner,
 } from '../ports/index.ts';
 import { NotFoundError, ValidationError } from './errors.ts';
+import { BACKUP_FORMAT, parseBackup, summarizeBackup, type Backup } from '../domain/backup.ts';
+import { SCHEMA_VERSION } from '../domain/schemas.ts';
 
 export interface Dependencies {
   readonly fests: FestRepository;
@@ -507,6 +509,49 @@ export function createUseCases(deps: Dependencies) {
         .map(({ fest, year, figures }) => ({ fest, year, figures }))
         .sort((a, b) => b.year - a.year || b.fest.createdAt.localeCompare(a.fest.createdAt));
       return { fests: items, ...summarizeYears(items) };
+    },
+
+    /** Vollständiges Backup aller eigenen Datensätze, auch gelöschter (FA-DAT-01). */
+    async exportBackup(): Promise<Backup> {
+      const [allFests, allShifts, allEntries] = await Promise.all([
+        fests.listAll(owner()),
+        shifts.listAll(owner()),
+        entries.listAll(owner()),
+      ]);
+      return {
+        format: BACKUP_FORMAT,
+        schemaVersion: SCHEMA_VERSION,
+        exportedAt: toTimestamp(clock.now()),
+        fests: allFests,
+        shifts: allShifts,
+        entries: allEntries,
+      };
+    },
+
+    /**
+     * Prüft eine Backup-Datei, ohne etwas zu ändern, und nennt, was sie enthält
+     * (für die Rückfrage vor dem Wiederherstellen). Wirft `BackupError`.
+     */
+    inspectBackup(raw: unknown): { fests: number; entries: number; exportedAt: Timestamp } {
+      const backup = parseBackup(raw);
+      return { ...summarizeBackup(backup), exportedAt: backup.exportedAt };
+    },
+
+    /**
+     * Ersetzt alle eigenen Daten durch das Backup, atomar (FA-DAT-02). Datensätze
+     * aus einer anderen Installation werden dem aktuellen Nutzer zugeordnet.
+     */
+    async restoreBackup(raw: unknown): Promise<void> {
+      const backup = parseBackup(raw);
+      const ownerId = owner();
+      const own = <T extends BaseRecord>(records: readonly T[]): T[] =>
+        records.map((record) => ({ ...record, ownerId }));
+      await transaction.run(async () => {
+        await entries.replaceAll(ownerId, own(backup.entries));
+        await shifts.replaceAll(ownerId, own(backup.shifts));
+        await fests.replaceAll(ownerId, own(backup.fests));
+      });
+      logger.info('Backup wiederhergestellt', summarizeBackup(backup));
     },
 
     /** Meldet jede Änderung an Festen, Schichten oder Buchungen (z. B. zum Neu-Laden der Ansicht). */

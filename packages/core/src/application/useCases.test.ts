@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { BackupError } from '../domain/backup.ts';
 import { InvalidStatusTransitionError } from '../domain/festStatus.ts';
 import type { Id } from '../domain/model.ts';
 import { cent } from '../domain/money.ts';
@@ -661,6 +662,77 @@ describe('[NFA-ERW-06] Use Cases', () => {
     it('meldet ein unbekanntes Fest', async () => {
       const { useCases } = setup();
       await expect(useCases.getFestDetails(UNKNOWN_ID)).rejects.toThrow(NotFoundError);
+    });
+  });
+
+  describe('[FA-DAT-01] [FA-DAT-02] Backup', () => {
+    async function filled() {
+      const app = setup();
+      const fest = await app.useCases.createFest({
+        name: 'Volksfest Musterstadt',
+        kind: 'folk_festival',
+      });
+      await app.useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-09-11'),
+        amount: euro(333),
+      });
+      await app.useCases.addMultiDayEntry({
+        festId: fest.id,
+        dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+        amount: euro(888),
+      });
+      const { entry } = await app.useCases.addDayEntry({
+        festId: fest.id,
+        amount: euro(11),
+        category: 'tip_out',
+      });
+      await app.useCases.deleteEntry(entry.id);
+      return { ...app, fest };
+    }
+
+    it('exportiert alles, auch Gelöschtes, und stellt es auf einem anderen Gerät wieder her', async () => {
+      const source = await filled();
+      const backup = JSON.parse(JSON.stringify(await source.useCases.exportBackup())) as unknown;
+
+      const other = createInMemoryAdapters('01900000-0000-7000-8000-0000000000aa' as Id);
+      const target = createUseCases(other);
+      expect(target.inspectBackup(backup)).toEqual({
+        fests: 1,
+        entries: 2,
+        exportedAt: source.clock.now().toISOString(),
+      });
+      await target.restoreBackup(backup);
+
+      const restored = await target.getFestDetails(source.fest.id);
+      const original = await source.useCases.getFestDetails(source.fest.id);
+      expect(restored.figures).toEqual(original.figures);
+      expect(restored.fest.ownerId).toBe('01900000-0000-7000-8000-0000000000aa');
+      expect(
+        await other.entries.listAll('01900000-0000-7000-8000-0000000000aa' as Id),
+      ).toHaveLength(3);
+    });
+
+    it('ersetzt beim Wiederherstellen alle bisherigen Daten', async () => {
+      const source = await filled();
+      const backup = await source.useCases.exportBackup();
+      const target = setup();
+      await target.useCases.createFest({ name: 'Wird ersetzt', kind: 'other' });
+
+      await target.useCases.restoreBackup(backup);
+
+      const overview = await target.useCases.getOverview();
+      expect(overview.fests.map((f) => f.fest.name)).toEqual(['Volksfest Musterstadt']);
+      expect(target.logger.records.at(-1)).toMatchObject({ message: 'Backup wiederhergestellt' });
+    });
+
+    it('ändert bei einer ungültigen Datei nichts', async () => {
+      const app = await filled();
+      await expect(
+        app.useCases.restoreBackup({ format: 'zeltzeit-backup', schemaVersion: 1 }),
+      ).rejects.toThrow(BackupError);
+      expect(() => app.useCases.inspectBackup('kein Backup')).toThrow(BackupError);
+      expect((await app.useCases.getOverview()).fests).toHaveLength(1);
     });
   });
 

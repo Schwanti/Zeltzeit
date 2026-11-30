@@ -31,6 +31,8 @@ class DexieRepository<T extends BaseRecord> implements Repository<T> {
     protected readonly db: ZeltzeitDb,
     protected readonly table: EntityTable<T, 'id'>,
     private readonly entity: string,
+    /** Index, dessen erster Teil der Besitzer ist (NFA-ERW-14). */
+    private readonly ownerIndex: 'ownerId' | '[ownerId+festId]',
   ) {}
 
   async get(ownerId: Id, id: Id, options: GetOptions = {}): Promise<T | undefined> {
@@ -70,6 +72,29 @@ class DexieRepository<T extends BaseRecord> implements Repository<T> {
     this.notifyAfterCommit(record);
   }
 
+  /** Alle Datensätze eines Besitzers über einen Index, auch gelöschte. */
+  protected ownedBy(ownerId: Id) {
+    return this.ownerIndex === 'ownerId'
+      ? this.table.where('ownerId').equals(ownerId)
+      : this.table.where(this.ownerIndex).between([ownerId, Dexie.minKey], [ownerId, Dexie.maxKey]);
+  }
+
+  listAll(ownerId: Id): Promise<T[]> {
+    return this.ownedBy(ownerId).toArray();
+  }
+
+  async replaceAll(ownerId: Id, records: readonly T[]): Promise<void> {
+    const foreign = records.find((record) => record.ownerId !== ownerId);
+    if (foreign) throw new ConflictError(this.entity, foreign.id, 'gehört einem anderen Besitzer');
+    const affected = await this.db.transaction('rw', this.table, async () => {
+      const existing = await this.ownedBy(ownerId).primaryKeys();
+      await this.table.bulkDelete(existing);
+      await this.table.bulkAdd([...records]);
+      return new Set<Id>([...(existing as Id[]), ...records.map((record) => record.id)]);
+    });
+    for (const id of affected) this.notifyAfterCommit({ id, ownerId });
+  }
+
   subscribe(listener: (change: RecordChange) => void): Unsubscribe {
     this.listeners.add(listener);
     return () => {
@@ -81,7 +106,7 @@ class DexieRepository<T extends BaseRecord> implements Repository<T> {
    * Meldet die Änderung erst, wenn die umgebende Transaktion abgeschlossen ist;
    * bei einem Abbruch gar nicht (Contract IT-CON-04).
    */
-  private notifyAfterCommit(record: T): void {
+  private notifyAfterCommit(record: Pick<T, 'id' | 'ownerId'>): void {
     const change: RecordChange = { id: record.id, ownerId: record.ownerId };
     const notify = () => {
       this.listeners.forEach((listener) => {
@@ -130,9 +155,19 @@ export function createDexieRepositories(db: ZeltzeitDb) {
     run: (work) => db.transaction('rw', [db.fests, db.shifts, db.entries], work),
   };
   return {
-    fests: new DexieFestRepository(db, db.fests, 'fests') as FestRepository,
-    shifts: new DexieShiftRepository(db, db.shifts, 'shifts') as ShiftRepository,
-    entries: new DexieEntryRepository(db, db.entries, 'entries') as EntryRepository,
+    fests: new DexieFestRepository(db, db.fests, 'fests', 'ownerId') as FestRepository,
+    shifts: new DexieShiftRepository(
+      db,
+      db.shifts,
+      'shifts',
+      '[ownerId+festId]',
+    ) as ShiftRepository,
+    entries: new DexieEntryRepository(
+      db,
+      db.entries,
+      'entries',
+      '[ownerId+festId]',
+    ) as EntryRepository,
     transaction,
   };
 }

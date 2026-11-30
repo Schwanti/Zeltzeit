@@ -129,6 +129,7 @@ Für jeden Port (`FestRepository`, `ShiftRepository`, `EntryRepository`, `Settin
 | IT-CON-04 | Abo-Funktion meldet jede Änderung genau einmal | NFA-ERW-05 |
 | IT-CON-05 | IDs sind UUIDv7 und werden nie vom Speicher vergeben | NFA-ERW-02 |
 | IT-CON-06 | Abfragen nach Jahr und Fest nutzen Indizes (kein Laden aller Daten) | NFA-ERW-14 |
+| IT-CON-07 | `listAll` liefert auch Gelöschtes, nur eigene Datensätze; `replaceAll` ersetzt atomar und lässt fremde Datensätze stehen | FA-DAT-01, FA-DAT-02 |
 
 Ein neuer Adapter gilt erst als fertig, wenn er alle Contract-Tests besteht.
 

@@ -142,3 +142,15 @@ export {
 } from './application/useCases.ts';
 
 export { NotFoundError, ValidationError, type ValidationIssue } from './application/errors.ts';
+
+export {
+  BACKUP_FORMAT,
+  BACKUP_MIGRATIONS,
+  BackupError,
+  migrateBackup,
+  parseBackup,
+  summarizeBackup,
+  type Backup,
+  type BackupErrorCode,
+  type BackupMigration,
+} from './domain/backup.ts';
