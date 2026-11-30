@@ -150,7 +150,7 @@ Schlicht und sachlich, ohne typischen „AI-Look“: Zahlen im Vordergrund, List
 | Lokale Datenbank | IndexedDB über Dexie |
 | Validierung | Zod (Formulare und Import) |
 | Routing | React Router |
-| Tests | Vitest (Unit), Playwright (End-to-End) |
+| Tests | Vitest (Unit, Integration), Testing Library, fake-indexeddb, Playwright (E2E); Details in [TESTKONZEPT.md](TESTKONZEPT.md) |
 | Qualität | ESLint, Prettier, GitHub Actions (Lint, Typecheck, Test, Build) |
 | Hosting | Statisches Hosting, z. B. GitHub Pages oder Cloudflare Pages |
 

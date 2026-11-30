@@ -219,7 +219,7 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 | NFA-WAR-01 | TypeScript im Strict-Modus, kein `any` | M | Compiler- und Lint-Regel |
 | NFA-WAR-02 | Rechenlogik in `src/domain/` ohne Abhängigkeit zu UI oder Datenbank | M | Lint-Regel für Importgrenzen |
 | NFA-WAR-03 | Testabdeckung `src/domain/`: 100 % Zeilen und Zweige | M | CI bricht darunter ab |
-| NFA-WAR-04 | E2E-Tests für die Hauptabläufe: Fest anlegen, Tag eintragen, Fest beenden, Backup/Restore | M | Playwright in der CI |
+| NFA-WAR-04 | Unit-, Integrations- und E2E-Tests nach [TESTKONZEPT.md](TESTKONZEPT.md); E2E in WebKit und Chromium | M | Alle Stufen laufen in der CI |
 | NFA-WAR-05 | CI bei jedem Push: Lint, Typecheck, Tests, Build | M | GitHub Actions |
 | NFA-WAR-06 | Änderungen über Branch und Pull Request, `main` ist immer releasefähig | M | Branch-Schutz |
 | NFA-WAR-07 | Architekturentscheidungen als ADR in `docs/adr/` | M | — |
