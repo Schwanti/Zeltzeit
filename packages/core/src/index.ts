@@ -135,6 +135,7 @@ export {
   type Dependencies,
   type FestDetails,
   type FestListItem,
+  type ImportSummary,
   type Overview,
   type Today,
   type UpdateFestInput,
@@ -154,3 +155,13 @@ export {
   type BackupErrorCode,
   type BackupMigration,
 } from './domain/backup.ts';
+
+export {
+  IMPORT_FORMAT,
+  IMPORT_VERSION,
+  ImportError,
+  firstDateOf,
+  parseImport,
+  type ImportedEntry,
+  type ImportedFest,
+} from './domain/importFormat.ts';

@@ -114,7 +114,9 @@ export function parseBackup(raw: unknown): Backup {
   }
   if (version > SCHEMA_VERSION) throw new BackupError('newer_version');
 
-  const result = backupSchema.safeParse(migrateBackup(record));
+  const result = backupSchema.safeParse(migrateBackup(record), {
+    error: z.locales.de().localeError,
+  });
   if (!result.success) {
     throw new BackupError(
       'invalid',

@@ -176,6 +176,18 @@ export const de = {
   'reports.emptyHint': 'Hier siehst du Jahressummen und den Vergleich deiner Feste.',
 
   'settings.title': 'Einstellungen',
+  'settings.importTitle': 'Daten importieren',
+  'settings.importHint':
+    'Fügt Feste aus einer Import-Datei hinzu, z. B. aus Notizen, die eine KI umgewandelt hat. Deine bisherigen Daten bleiben erhalten.',
+  'settings.importFormatLink': 'Anleitung zum Import-Format',
+  'settings.importButton': 'Import-Datei wählen',
+  'settings.importDialogTitle': 'Daten importieren',
+  'settings.importQuestion': '{fests} mit {entries} werden hinzugefügt.',
+  'settings.importSkipped': 'Schon vorhanden und übersprungen: {names}.',
+  'settings.importNothing': 'Alle Feste aus der Datei gibt es schon. Es kommt nichts hinzu.',
+  'settings.importConfirm': 'Hinzufügen',
+  'settings.imported': '{fests} importiert',
+  'settings.importErrors': 'Die Import-Datei enthält Fehler und wurde nicht übernommen:',
   'settings.backupTitle': 'Datensicherung',
   'settings.backupHint':
     'Deine Daten liegen nur in diesem Browser. Sichere sie regelmäßig als Datei, z. B. in iCloud Drive oder Google Drive.',

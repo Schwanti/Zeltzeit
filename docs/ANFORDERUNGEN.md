@@ -119,7 +119,8 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 | FA-DAT-05 | Backup über den Teilen-Dialog des Systems weitergeben (z. B. an iCloud Drive, Google Drive, Mail) | S | Auf iOS und Android funktionsfähig |
 | FA-DAT-06 | Backup-Erinnerung, wenn das letzte Backup > 30 Tage zurückliegt oder seitdem > 20 Buchungen erfasst wurden | M | Hinweis auf „Heute“, abweisbar |
 | FA-DAT-07 | Alle Daten löschen | M | Doppelte Bestätigung (Eingabe von „LÖSCHEN“) |
-| FA-DAT-08 | Bestandsdaten 2025/2026 werden als Backup-Datei vorbereitet und über FA-DAT-02 importiert; keine eigene Importfunktion | M | Datei liegt nur lokal in `private/` |
+| FA-DAT-08 | Bestandsdaten 2025/2026 werden lokal als Datei aufbereitet und eingespielt | M | Datei liegt nur lokal in `private/`, nie im Repository |
+| FA-DAT-09 | Daten importieren: einfaches Format ohne technische Felder (z. B. von einer KI aus Notizen erzeugt), wird **hinzugefügt**; Feste mit gleichem Namen und erstem Tag werden übersprungen; Fehler mit Fundstelle; Format dokumentiert in IMPORTFORMAT.md | M | Vorschau vor dem Import; ungültige Datei ändert nichts; zweimal importieren legt nichts doppelt an |
 
 ### 2.7 App-Rahmen (APP)
 
