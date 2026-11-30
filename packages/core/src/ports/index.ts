@@ -41,6 +41,13 @@ export interface Repository<T extends BaseRecord> {
   create(record: T): Promise<void>;
   update(record: T): Promise<void>;
   subscribe(listener: (change: RecordChange) => void): Unsubscribe;
+  /** Alle Datensätze eines Besitzers, auch gelöschte (Backup, später Sync). */
+  listAll(ownerId: Id): Promise<T[]>;
+  /**
+   * Ersetzt alle Datensätze eines Besitzers durch die übergebenen (Backup wiederherstellen).
+   * Alle Datensätze müssen diesem Besitzer gehören. Meldet jede betroffene ID einmal.
+   */
+  replaceAll(ownerId: Id, records: readonly T[]): Promise<void>;
 }
 
 export interface FestRepository extends Repository<Fest> {

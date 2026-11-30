@@ -30,7 +30,7 @@ describe('Grundlayout und Navigation', () => {
   it.each([
     ['Feste', 'Noch keine Feste.'],
     ['Auswertung', 'Noch keine Daten.'],
-    ['Einstellungen', 'Noch keine Einstellungen.'],
+    ['Einstellungen', 'Datensicherung'],
     ['Heute', 'Gerade läuft kein Fest.'],
   ])('wechselt zu „%s“', async (name, emptyText) => {
     const user = userEvent.setup();

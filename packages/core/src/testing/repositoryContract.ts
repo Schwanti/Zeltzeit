@@ -258,6 +258,78 @@ export function describeRepositoryContract(
       });
     });
 
+    describe('[IT-CON-07] Alle Datensätze lesen und ersetzen (Backup)', () => {
+      it('listAll liefert auch gelöschte, aber keine fremden Datensätze', async () => {
+        const adapters = await createAdapters();
+        const data = sample();
+        await store(adapters, data);
+        await adapters.entries.update(next(data.entry, { deletedAt: LATER }));
+        const { fest: foreign } = aFest({ ownerId: OTHER_OWNER }).build();
+        await adapters.fests.create(foreign);
+
+        expect(await adapters.fests.listAll(TEST_OWNER_ID)).toEqual([data.fest]);
+        expect(await adapters.shifts.listAll(TEST_OWNER_ID)).toHaveLength(3);
+        const allEntries = await adapters.entries.listAll(TEST_OWNER_ID);
+        expect(allEntries).toHaveLength(3);
+        expect(allEntries.filter((entry) => entry.deletedAt !== null)).toHaveLength(1);
+        expect(await adapters.fests.listAll(OTHER_OWNER)).toEqual([foreign]);
+      });
+
+      it('replaceAll ersetzt die Datensätze eines Besitzers und lässt andere stehen', async () => {
+        const adapters = await createAdapters();
+        const old = sample();
+        await store(adapters, old);
+        const { fest: foreign } = aFest({ ownerId: OTHER_OWNER }).build();
+        await adapters.fests.create(foreign);
+        const replacement = aFest({ name: 'Kellerfest Beispielhausen' })
+          .day('2026-07-03', 444)
+          .build();
+        const changes: Id[] = [];
+        adapters.fests.subscribe((change) => changes.push(change.id));
+
+        await adapters.fests.replaceAll(TEST_OWNER_ID, [replacement.fest]);
+        await adapters.shifts.replaceAll(TEST_OWNER_ID, replacement.shifts);
+        await adapters.entries.replaceAll(TEST_OWNER_ID, replacement.entries);
+
+        expect(await adapters.fests.listByOwner(TEST_OWNER_ID)).toEqual([replacement.fest]);
+        expect(await adapters.shifts.listAll(TEST_OWNER_ID)).toEqual(replacement.shifts);
+        expect(await adapters.entries.listAll(TEST_OWNER_ID)).toEqual(replacement.entries);
+        expect(await adapters.fests.listAll(OTHER_OWNER)).toEqual([foreign]);
+        expect(changes.sort()).toEqual([old.fest.id, replacement.fest.id].sort());
+      });
+
+      it('replaceAll mit leerer Liste löscht alles des Besitzers', async () => {
+        const adapters = await createAdapters();
+        await store(adapters, sample());
+        await adapters.entries.replaceAll(TEST_OWNER_ID, []);
+        expect(await adapters.entries.listAll(TEST_OWNER_ID)).toEqual([]);
+      });
+
+      it('replaceAll lehnt Datensätze anderer Besitzer ab und ändert nichts', async () => {
+        const adapters = await createAdapters();
+        const data = sample();
+        await store(adapters, data);
+        const { fest: foreign } = aFest({ ownerId: OTHER_OWNER }).build();
+        await expect(adapters.fests.replaceAll(TEST_OWNER_ID, [foreign])).rejects.toThrow(
+          ConflictError,
+        );
+        expect(await adapters.fests.listAll(TEST_OWNER_ID)).toEqual([data.fest]);
+      });
+
+      it('replaceAll in einer abgebrochenen Transaktion ändert nichts', async () => {
+        const adapters = await createAdapters();
+        const data = sample();
+        await store(adapters, data);
+        await expect(
+          adapters.transaction.run(async () => {
+            await adapters.fests.replaceAll(TEST_OWNER_ID, []);
+            throw new Error('Abbruch');
+          }),
+        ).rejects.toThrow('Abbruch');
+        expect(await adapters.fests.listAll(TEST_OWNER_ID)).toEqual([data.fest]);
+      });
+    });
+
     describe('[IT-CON-05] IDs', () => {
       it('übernimmt die vom Gerät erzeugte ID unverändert', async () => {
         const adapters = await createAdapters();

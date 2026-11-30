@@ -127,6 +127,32 @@ class InMemoryRepository<T extends BaseRecord> implements Repository<T> {
     return Promise.resolve();
   }
 
+  listAll(ownerId: Id): Promise<T[]> {
+    return Promise.resolve(clone(this.rows.filter((row) => row.ownerId === ownerId)));
+  }
+
+  replaceAll(ownerId: Id, records: readonly T[]): Promise<void> {
+    const foreign = records.find((record) => record.ownerId !== ownerId);
+    if (foreign) {
+      return Promise.reject(
+        new ConflictError(this.name, foreign.id, 'gehört einem anderen Besitzer'),
+      );
+    }
+    const table = this.store.table(this.name);
+    const affected = new Set<Id>();
+    for (const row of [...table.values()]) {
+      if (row.ownerId !== ownerId) continue;
+      table.delete(row.id);
+      affected.add(row.id);
+    }
+    for (const record of records) {
+      table.set(record.id, clone(record));
+      affected.add(record.id);
+    }
+    for (const id of affected) this.notifyChange({ id, ownerId });
+    return Promise.resolve();
+  }
+
   subscribe(listener: (change: RecordChange) => void): Unsubscribe {
     this.listeners.add(listener);
     return () => {
@@ -136,7 +162,10 @@ class InMemoryRepository<T extends BaseRecord> implements Repository<T> {
 
   private write(record: T): void {
     this.store.table(this.name).set(record.id, clone(record));
-    const change: RecordChange = { id: record.id, ownerId: record.ownerId };
+    this.notifyChange({ id: record.id, ownerId: record.ownerId });
+  }
+
+  private notifyChange(change: RecordChange): void {
     this.store.notify(() => {
       this.listeners.forEach((listener) => {
         listener(change);

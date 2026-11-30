@@ -71,7 +71,7 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 
 | Nr. | Paket | Anforderungen |
 |---|---|---|
-| M3-01 | Backup exportieren und wiederherstellen (validiert, atomar, mit Migration) | FA-DAT-01, FA-DAT-02, FA-DAT-03, NFA-SIC-04 |
+| M3-01 | Backup exportieren und wiederherstellen (validiert, atomar, mit Migration) – vorgezogen, damit Bestandsdaten importiert werden können | FA-DAT-01, FA-DAT-02, FA-DAT-03, NFA-SIC-04 |
 | M3-02 | CSV-Export | FA-DAT-04 |
 | M3-03 | Persistenter Speicher und Backup-Erinnerung | NFA-ZUV-03, FA-DAT-06 |
 | M3-04 | Einstellungen: Standardwerte, Darstellung, Version, letztes Backup, alle Daten löschen | FA-APP-03, FA-APP-04, FA-DAT-07 |

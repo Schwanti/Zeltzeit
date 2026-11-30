@@ -176,8 +176,27 @@ export const de = {
   'reports.emptyHint': 'Hier siehst du Jahressummen und den Vergleich deiner Feste.',
 
   'settings.title': 'Einstellungen',
-  'settings.empty': 'Noch keine Einstellungen.',
-  'settings.emptyHint': 'Hier stellst du Standardwerte, Darstellung und Datensicherung ein.',
+  'settings.backupTitle': 'Datensicherung',
+  'settings.backupHint':
+    'Deine Daten liegen nur in diesem Browser. Sichere sie regelmäßig als Datei, z. B. in iCloud Drive oder Google Drive.',
+  'settings.backupPrivacy': 'Die Datei ist unverschlüsselt und enthält deine Verdienstdaten.',
+  'settings.export': 'Backup exportieren',
+  'settings.import': 'Backup wiederherstellen',
+  'settings.restoreTitle': 'Backup wiederherstellen',
+  'settings.restoreQuestion':
+    'Alle Daten auf diesem Gerät werden ersetzt durch das Backup vom {date}: {fests} und {entries}.',
+  'settings.restoreConfirm': 'Ersetzen',
+  'settings.restored': 'Backup wiederhergestellt',
+  'settings.exported': 'Backup gespeichert',
+  'settings.error.not_a_backup': 'Diese Datei ist kein Zeltzeit-Backup.',
+  'settings.error.newer_version':
+    'Dieses Backup stammt aus einer neueren Version von Zeltzeit. Lade die App neu und versuche es noch einmal.',
+  'settings.error.invalid': 'Das Backup ist beschädigt und wurde nicht übernommen.',
+  'settings.error.inconsistent': 'Das Backup ist unvollständig und wurde nicht übernommen.',
+  'settings.error.unreadable': 'Die Datei konnte nicht gelesen werden.',
+
+  'count.fests.one': '1 Fest',
+  'count.fests.other': '{count} Feste',
 } as const;
 
 export type MessageKey = keyof typeof de;
