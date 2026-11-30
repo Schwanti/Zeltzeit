@@ -1,7 +1,8 @@
 # Zeltzeit – Konzept
 
 > Verdienst-Tracker für Festbedienungen. Name vorläufig (siehe Abschnitt 11).
-> Status: Entwurf v0.3 · Stand: 27.11.2026
+> Status: v1.0 – Planung abgeschlossen · Stand: 30.11.2026
+> Verwandte Dokumente: [ANFORDERUNGEN.md](ANFORDERUNGEN.md) · [TESTKONZEPT.md](TESTKONZEPT.md) · [adr/](adr/)
 
 ## 1. Vision
 
@@ -36,6 +37,8 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 | **Nachzahlung** | Nachträgliche Auszahlung nach Festende, gehört zum Fest und keinem Tag. |
 | **Soll** | Aus Stundensatz × Stunden berechneter, erwarteter Betrag. |
 | **Ist** | Tatsächlich ausgezahlter Betrag. |
+| **Einbehalt** | Teil der Provision, den der Veranstalter zurückhält; daraus zahlt er die Steuer, der Rest kommt als Nachzahlung. Wird nicht erfasst. |
+| **Info-Posten** | Betrag, der angezeigt wird, aber in keine Summe einfließt (einbehaltene Steuer). |
 
 ## 4. Domänenmodell
 
@@ -49,7 +52,7 @@ Fest
  │    └─ (Buchungen verweisen auf Schicht)
  └─ Buchung[]
       ├─ id, festId, schichtIds[] (leer = Fest-Ebene; >1 = Sammelbuchung)
-      ├─ richtung: EINNAHME | AUSGABE
+      ├─ richtung: EINNAHME | AUSGABE | INFO (ergibt sich aus der Kategorie)
       ├─ kategorie
       ├─ betragCent (immer positiv, Richtung bestimmt Vorzeichen)
       ├─ verteilung? (bei Sammelbuchung: GLEICHMÄSSIG | MANUELL + Anteile)
@@ -70,7 +73,7 @@ LÄUFT ──„Fest beenden“──┬── Nachzahlung erwartet? ja ──�
                         └── nein ─────────────────────────────────────────────────────────────────────────────────────► ABGESCHLOSSEN
 ```
 
-- Ein Fest entsteht mit der ersten Eintragung und hat dann den Status LÄUFT.
+- Ein Fest wird über „Neues Fest“ angelegt und hat dann den Status LÄUFT. Schichten entstehen automatisch mit der ersten Buchung für ein Datum.
 - „Nachzahlung offen“ ist **optional**: Beim Beenden fragt die App, ob noch eine Nachzahlung kommt. Viele Feste haben keine, dann geht es direkt auf ABGESCHLOSSEN.
 - Wird eine Nachzahlung eingetragen, schlägt die App vor, das Fest abzuschließen.
 - Ist der letzte Eintrag eines laufenden Festes mehr als 3 Tage her, schlägt die App „Fest beenden“ vor.
@@ -78,15 +81,14 @@ LÄUFT ──„Fest beenden“──┬── Nachzahlung erwartet? ja ──�
 
 **Kategorien:**
 
-| Einnahmen | Ausgaben |
-|---|---|
-| Lohn (Stunden/Pauschale) | Trinkgeld abgegeben (Küche, Schänke, Toilette …) |
-| Provision | Besteckgeld |
-| Trinkgeld erhalten | Strafe |
-| Nachzahlung | Unterkunft |
-| Bonus | |
-| Sonstiges | Fahrtkosten |
-| | Sonstiges |
+| Einnahmen | Ausgaben | Info |
+|---|---|---|
+| Provision | Trinkgeld abgegeben (Küche, Schänke, Toilette …) | Einbehaltene Steuer |
+| Lohn (Stunden/Pauschale) | Besteckgeld | |
+| Trinkgeld erhalten | Strafe | |
+| Nachzahlung | Unterkunft | |
+| Bonus | Fahrtkosten | |
+| Sonstiges | Sonstiges | |
 
 **Einbehalt, Steuer und Nachzahlung:** Der Veranstalter behält einen Teil der Provision ein. Davon zahlt er die Steuer, der Rest kommt als Nachzahlung. Vom Einbehalt selbst bekommt die Bedienung nichts mit. Erfasst wird daher immer nur, **was tatsächlich ausgezahlt wurde**: die Tagesbeträge und später die Nachzahlung. Die einbehaltene Steuer kann optional als **Info-Posten** erfasst werden, falls sie bekannt ist. Sie ist keine Ausgabe und fließt in keine Summe ein (Abschnitt 5, Regel 12).
 
@@ -105,7 +107,7 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 7. **Ø pro Stunde** = Brutto (Standard) bzw. Netto / Summe der Arbeitsstunden. Wird nur angezeigt, wenn für alle gearbeiteten Schichten Uhrzeiten vorliegen.
 8. **Sammelbuchung:** Zählt für Fest-Summen einmal voll. Für Tageswerte wird sie verteilt: gleichmäßig (Rest-Cent auf die erste Schicht) oder manuell mit Anteilen, die exakt den Gesamtbetrag ergeben müssen.
 9. **Soll/Ist:** Bei Stundenlohn ist Soll = Σ (Stunden × Stundensatz) über alle Schichten und Ist = Σ Lohn-Einnahmen. Die Differenz wird angezeigt, aber nicht gebucht.
-10. **Jahreszuordnung:** Ein Fest gehört zum Jahr seiner ersten Schicht.
+10. **Jahreszuordnung:** Ein Fest gehört zum Jahr seiner ersten Schicht; ohne Schichten zum Jahr, in dem es angelegt wurde.
 11. **Jahres-/Gesamtsumme** = Summe der Netto-Werte der Feste. Es gibt keine zweite Rechenart.
 12. **Einbehaltene Steuer** ist ein reiner Info-Posten: Sie wird im Fest-Detail und in der Jahresübersicht angezeigt, ist aber weder Einnahme noch Ausgabe und ändert Brutto und Netto nicht. Grund: Dieses Geld wurde nie ausgezahlt. Wer sie zusätzlich abzieht, zieht sie doppelt ab.
 13. **Begriffe:** *Brutto* = alles Erhaltene vor eigenen Ausgaben (Tagesbeträge + Nachzahlung + Bonus + Trinkgeld erhalten …). *Netto* = Brutto − eigene Ausgaben (Unterkunft, Trinkgeld abgegeben, Besteckgeld, Strafe …).
@@ -127,6 +129,8 @@ Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorit
 | 5 | **Auswertung** | Jahressumme, Vorjahresvergleich, Ranking der Feste nach Ø/Tag bzw. Ø/Stunde |
 | 6 | **Einstellungen** | Backup/Wiederherstellen, CSV-Export, Standardwerte (z. B. Stundensatz) |
 
+**Navigation:** untere Leiste mit vier Einträgen: Heute, Feste, Auswertung, Einstellungen. Fest-Detail und Eintragen öffnen sich darüber.
+
 **Hauptablauf nach der Schicht (3 Taps):**
 
 ```
@@ -134,7 +138,7 @@ App öffnen → „Heute“: Volksfest Musterstadt · Tag 5
 → „Schicht eintragen“ → 590 → Speichern
 ```
 
-**Neues Fest:** Name und Art sind Pflicht. Ort, Vergütungsmodell und Stundensatz sind optional, Standard ist Provision. Danach geht es direkt in „Eintragen“.
+**Neues Fest:** über „Neues Fest“ auf „Heute“ oder in der Fest-Liste. Name und Art sind Pflicht. Ort, Vergütungsmodell und Stundensatz sind optional, Standard ist Provision. Danach geht es direkt in „Eintragen“.
 
 ## 7. Gestaltung
 
@@ -152,7 +156,7 @@ Schlicht und sachlich, ohne typischen „AI-Look“: Zahlen im Vordergrund, List
 | Routing | React Router |
 | Tests | Vitest (Unit, Integration), Testing Library, fake-indexeddb, Playwright (E2E); Details in [TESTKONZEPT.md](TESTKONZEPT.md) |
 | Qualität | ESLint, Prettier, GitHub Actions (Lint, Typecheck, Test, Build) |
-| Hosting | Statisches Hosting, z. B. GitHub Pages oder Cloudflare Pages |
+| Hosting | GitHub Pages (öffentliches Repository, kostenlos), siehe ADR 0004 |
 
 **Schichten im Code:**
 
@@ -174,9 +178,12 @@ Das Modul `domain/` ist das Herzstück und kennt keine Oberfläche. So bleibt di
 | **M1 – Erfassen** | Feste, Schichten und Buchungen anlegen, bearbeiten, löschen; Datenbank |
 | **M2 – Auswerten** | Fest-Übersicht, Jahresübersicht, Gesamtübersicht |
 | **M3 – Absichern** | JSON-Backup/-Restore, CSV-Export, Persistenz, Backup-Erinnerung |
-| **M4 – Bestandsdaten** | Import aller Feste 2025/2026 und Abgleich mit Anhang A |
+| **M4 – Bestandsdaten** | Eigene Feste 2025/2026 lokal als Backup-Datei aufbereiten, importieren und mit `npm run test:private` gegen die erwarteten Summen prüfen (nur lokal) |
 | **M5 – PWA & Release 1.0** | Offline, installierbar, Hosting, Feinschliff |
-| später | Soll/Ist-Assistent, offene Nachzahlungen, Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht, Mehrbenutzer & Sync |
+| später (1.x) | Alle Soll-Anforderungen, z. B. Soll/Ist, Vorjahresvergleich, Plausibilitätshinweise |
+| Ideen | Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht, Mehrbenutzer & Sync |
+
+Die Umsetzung jedes Meilensteins wird als GitHub-Issues mit den zugehörigen Anforderungs-IDs geplant.
 
 ## 10. Offene Fragen
 
