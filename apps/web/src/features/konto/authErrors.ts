@@ -8,6 +8,8 @@ const KEYS: Record<AuthErrorCode, MessageKey> = {
   user_exists: 'auth.error.user_exists',
   signup_disabled: 'auth.error.signup_disabled',
   rate_limited: 'auth.error.rate_limited',
+  provider_failed: 'auth.error.provider_failed',
+  link_expired: 'auth.error.link_expired',
   network: 'auth.error.network',
   unknown: 'auth.error.unknown',
 };

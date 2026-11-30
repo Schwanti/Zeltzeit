@@ -107,6 +107,8 @@ export type AuthErrorCode =
   | 'user_exists'
   | 'signup_disabled'
   | 'rate_limited'
+  | 'provider_failed'
+  | 'link_expired'
   | 'network'
   | 'unknown';
 
@@ -135,6 +137,11 @@ export interface AuthPort {
   signOut(): Promise<void>;
   /** Ob neue Konten gerade erlaubt sind (FA-KON-05). */
   signupAllowed(): Promise<boolean>;
+  /**
+   * Fehler, mit dem die App vom Anmeldedienst zurückkam (Google, Link aus einer E-Mail);
+   * `null`, wenn keiner vorliegt oder der Nutzer selbst abgebrochen hat.
+   */
+  redirectError(): AuthErrorCode | null;
 }
 
 /** Führt mehrere Schreibvorgänge atomar aus: alles oder nichts (NFA-ZUV-02). */

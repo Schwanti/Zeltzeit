@@ -2,7 +2,7 @@
  * Anmeldeseite (FA-KON-01, -05, -08, -09): Google oder E-Mail und Passwort,
  * Passwort vergessen und, solange erlaubt, ein neues Konto anlegen.
  */
-import type { AuthPort } from '@zeltzeit/core';
+import { AuthError, type AuthPort } from '@zeltzeit/core';
 import { useEffect, useState } from 'react';
 import { t } from '../../i18n/index.ts';
 import { Button } from '../../ui/Button.tsx';
@@ -16,7 +16,10 @@ export function LoginPage({ auth }: { readonly auth: AuthPort }) {
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [error, setError] = useState<string>();
+  const [error, setError] = useState<string | undefined>(() => {
+    const code = auth.redirectError();
+    return code ? authErrorText(new AuthError(code)) : undefined;
+  });
   const [notice, setNotice] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [signupAllowed, setSignupAllowed] = useState(false);

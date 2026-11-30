@@ -285,6 +285,10 @@ export const de = {
     'Für diese Adresse gibt es schon ein Konto. Melde dich an oder setze das Passwort zurück.',
   'auth.error.signup_disabled': 'Neue Konten sind gerade nicht möglich.',
   'auth.error.rate_limited': 'Zu viele Versuche. Warte ein paar Minuten.',
+  'auth.error.provider_failed':
+    'Die Anmeldung mit Google hat nicht geklappt. Versuche es noch einmal oder melde dich mit E-Mail an.',
+  'auth.error.link_expired':
+    'Der Link ist abgelaufen oder wurde schon benutzt. Fordere einen neuen an.',
   'auth.error.network': 'Keine Verbindung. Für die Anmeldung braucht die App Internet.',
   'auth.error.unknown': 'Das hat nicht geklappt. Versuche es noch einmal.',
 

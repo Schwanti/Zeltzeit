@@ -39,6 +39,8 @@ export class MemoryAuth implements AuthPort {
   confirmEmail = true;
   readonly googleSignIns: number[] = [];
   readonly resetRequests: string[] = [];
+  /** Fehler vom Rücksprung der Anmeldung, z. B. `provider_failed`. */
+  redirectErrorCode: AuthErrorCode | null = null;
 
   addAccount(email: string, password: string, id?: Id): AuthUser {
     const user = { id: id ?? this.newId(), email };
@@ -131,6 +133,10 @@ export class MemoryAuth implements AuthPort {
 
   signupAllowed(): Promise<boolean> {
     return Promise.resolve(this.allowSignup);
+  }
+
+  redirectError(): AuthErrorCode | null {
+    return this.redirectErrorCode;
   }
 
   private newId(): Id {
