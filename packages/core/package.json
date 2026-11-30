@@ -1,0 +1,14 @@
+{
+  "name": "@zeltzeit/core",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Domäne, Use Cases und Ports von Zeltzeit – läuft in Browser und Node, ohne Browser-APIs",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  }
+}
