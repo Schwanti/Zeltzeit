@@ -14,14 +14,16 @@ Ergebnis: lauffähiges Projektgerüst mit CI, fertig getestete Rechenlogik, leer
 | M0-01 | Projekt-Setup: Vite, React, TypeScript strict, ESLint, Prettier, `.nvmrc`, npm-Skripte, README-Befehle | NFA-WAR-01, ADR 0006 |
 | M0-02 | CI mit GitHub Actions: Lint, Typecheck, Tests, Build | NFA-WAR-05 |
 | M0-03 | Test-Infrastruktur: Vitest-Projekte Unit/Integration mit Abdeckungsgrenzen, Playwright mit 3 Projekten und einem Smoke-Test, feste Zeitzone und Sprache | NFA-WAR-03, NFA-WAR-04 |
-| M0-04 | Importgrenzen für `src/domain/` per ESLint; `src/domain/README.md` mit Code-Namen der Fachbegriffe | NFA-WAR-02 |
+| M0-04 | Importgrenzen per ESLint (core ↛ apps, features/ui ↛ adapters); `packages/core/src/domain/README.md` mit Code-Namen der Fachbegriffe | NFA-WAR-02, NFA-ERW-01 |
 | M0-05 | Geld: Typ `Cent`, `parseAmount`, `formatAmount`, Eigenschaftstests | NFA-ZUV-01, FA-BUC-09, ADR 0002 |
-| M0-06 | Domänentypen (Fest, Schicht, Buchung, Kategorien, Status) und Zod-Schemas | Konzept Abschnitt 4 |
+| M0-06 | Domänentypen mit Basisfeldern (UUIDv7, `ownerId`, Zeitstempel, `deletedAt`, `rev`), Kategorien als Schlüssel, versionierte Zod-Schemas | Konzept Abschnitt 4, NFA-ERW-02, NFA-ERW-03, NFA-ERW-08, NFA-ERW-09 |
 | M0-07 | Rechenregeln 1–13 mit Abnahmetests T1–T7 und Eigenschaftstests | FA-AUS-01, FA-AUS-05, FA-ABR-02, FA-BUC-04 |
 | M0-08 | Zeit: Schichtstunden (Mitternacht, Zeitumstellung), Arbeitstag-Grenze 06:00 | FA-SCH-04, FA-SCH-05, ADR 0005 |
 | M0-09 | Fest-Status-Automat mit erlaubten Übergängen | FA-FEST-04, FA-FEST-08 |
 | M0-10 | Design-Tokens (Hell/Dunkel), Grundlayout mit unterer Navigation, Basis-Bausteine Button und Liste | NFA-DES-01–11, ADR 0003 |
 | M0-11 | Deployment nach GitHub Pages aus `main`, Hash-Routing | NFA-BET-01, NFA-BET-02, ADR 0004 |
+| M0-13 | Ports (Repositories mit Abo-Funktion, Clock, IdGenerator, CurrentUser, Logger), In-Memory-Adapter, Contract-Test-Satz, erste Use Cases | NFA-ERW-04, NFA-ERW-05, NFA-ERW-06, NFA-ERW-11, NFA-ERW-13 |
+| M0-14 | Sprachkatalog `de` und Lint-Regel gegen Textliterale in der Oberfläche | NFA-ERW-10 |
 | M0-12 | Branch-Schutz für `main` mit Pflicht-CI (Einstellung in GitHub, durch Repo-Inhaber) | NFA-WAR-06, ADR 0008 |
 
 ## M1 – Erfassen
@@ -30,7 +32,7 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 
 | Nr. | Paket | Anforderungen |
 |---|---|---|
-| M1-01 | Datenbank-Schema v1 (Dexie), Repositories, Transaktionen, Migrations-Grundgerüst | FA-SCH-01, FA-SCH-02, NFA-ZUV-02, NFA-ZUV-04, NFA-ZUV-05 |
+| M1-01 | Dexie-Adapter für alle Repository-Ports (Schema v1 mit Indizes, Transaktionen, Migrations-Grundgerüst), besteht alle Contract-Tests | FA-SCH-01, FA-SCH-02, NFA-ZUV-02, NFA-ZUV-04, NFA-ZUV-05, NFA-ERW-14 |
 | M1-02 | Neues Fest anlegen und bearbeiten | FA-FEST-01, FA-FEST-02, FA-FEST-10 |
 | M1-03 | Bildschirm „Heute“ inklusive leerem Zustand und mehreren laufenden Festen | FA-FEST-09, FA-APP-05 |
 | M1-04 | Eingabefenster „Schicht eintragen“: Zahlentastatur, Datum, Kategorie, geschätzt, Notiz | FA-BUC-01, FA-BUC-02, FA-BUC-05, FA-BUC-06, FA-BUC-09, FA-SCH-03, FA-SCH-05, NFA-BED-01–04 |

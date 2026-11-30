@@ -9,12 +9,12 @@ Die App soll schlicht und sachlich aussehen, ausdrücklich ohne typischen „AI-
 
 ## Entscheidung
 
-- **CSS Modules** pro Komponente plus eine zentrale Datei `src/ui/tokens.css` mit **CSS Custom Properties** für Farben, Abstände, Schriftgrößen, Radien.
+- **CSS Modules** pro Komponente plus eine zentrale Datei `apps/web/src/ui/tokens.css` mit **CSS Custom Properties** für Farben, Abstände, Schriftgrößen, Radien.
 - Hell- und Dunkelmodus über `prefers-color-scheme` und ein `data-theme`-Attribut für die manuelle Wahl.
 - **Systemschrift** (`system-ui`), keine Webfonts; Zahlen mit `font-variant-numeric: tabular-nums`.
 - **Icons:** Lucide (`lucide-react`), einzeln importiert, Linienstärke einheitlich. Nur wo ein Icon Text ersetzt oder klar ergänzt.
 - **Keine UI-Komponentenbibliothek** (kein MUI, Chakra, shadcn usw.) und **kein Tailwind**.
-- Wiederverwendbare Bausteine (Button, Liste, Eingabefenster, Dialog, Hinweis) entstehen selbst in `src/ui/` und orientieren sich am Prototyp.
+- Wiederverwendbare Bausteine (Button, Liste, Eingabefenster, Dialog, Hinweis) entstehen selbst in `apps/web/src/ui/` und orientieren sich am Prototyp.
 
 ## Begründung
 

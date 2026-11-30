@@ -12,5 +12,6 @@ Jede wichtige technische Entscheidung wird hier kurz festgehalten: Was wurde ent
 | [0006](0006-werkzeuge.md) | Werkzeuge und Projektstandards | angenommen |
 | [0007](0007-keine-echten-daten-im-repo.md) | Keine echten Daten im Repository | angenommen |
 | [0008](0008-git-workflow.md) | Git-Workflow und Releases | angenommen |
+| [0009](0009-erweiterbarkeit.md) | Erweiterbarkeit: mehrere Nutzer, Sync und Backend vorbereitet | angenommen |
 
 Neue ADRs nach [Vorlage](0000-vorlage.md), fortlaufend nummeriert.

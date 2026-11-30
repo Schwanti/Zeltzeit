@@ -21,7 +21,7 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 - Übernahme der Bestandsdaten 2025 und 2026
 
 ### Bewusst nicht im MVP
-- Mehrere Nutzer, Cloud-Sync, Login
+- Mehrere Nutzer, Cloud-Sync, Login. **Nicht gebaut, aber vorbereitet:** Architektur und Datenmodell sind so angelegt, dass sich das später ohne Neubau ergänzen lässt (ADR 0009).
 - Erfassung von Umsatz und Provisionssatz. Erfasst werden **nur ausgezahlte Beträge**; das Datenmodell wird aber so angelegt, dass Umsatz später ergänzt werden kann.
 - Native App-Store-Apps
 - Steuerberatung (später höchstens Aufbereitung von Daten)
@@ -42,18 +42,20 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 
 ## 4. Domänenmodell
 
+Alle Datensätze tragen zusätzlich die Basisfelder `id` (UUIDv7), `ownerId`, `createdAt`, `updatedAt`, `deletedAt?` und `rev` (ADR 0009). Sie sind unten nicht jeweils wiederholt.
+
 ```
 Fest
- ├─ id, name, ort, veranstalter?, art, notiz?
+ ├─ name, ort, veranstalter?, art, notiz?
  ├─ status: LÄUFT | NACHZAHLUNG_OFFEN | ABGESCHLOSSEN
  ├─ vergütung: { modell: PROVISION | STUNDENLOHN | PAUSCHALE | GEMISCHT, stundensatzCent? }
  ├─ Schicht[]
- │    ├─ id, datum, von?, bis?, rolle?, status, notiz?
+ │    ├─ datum, von?, bis?, rolle?, status, notiz?
  │    └─ (Buchungen verweisen auf Schicht)
  └─ Buchung[]
-      ├─ id, festId, schichtIds[] (leer = Fest-Ebene; >1 = Sammelbuchung)
+      ├─ festId, schichtIds[] (leer = Fest-Ebene; >1 = Sammelbuchung)
       ├─ richtung: EINNAHME | AUSGABE | INFO (ergibt sich aus der Kategorie)
-      ├─ kategorie
+      ├─ kategorie (stabiler Schlüssel, z. B. `provision`; Anzeige-Text aus dem Sprachkatalog)
       ├─ betragCent (immer positiv, Richtung bestimmt Vorzeichen)
       ├─ verteilung? (bei Sammelbuchung: GLEICHMÄSSIG | MANUELL + Anteile)
       ├─ status: BESTÄTIGT | GESCHÄTZT | THEORETISCH
@@ -151,24 +153,33 @@ Schlicht und sachlich, ohne typischen „AI-Look“: Zahlen im Vordergrund, List
 | Sprache | TypeScript (strict) |
 | UI | React + Vite |
 | PWA | vite-plugin-pwa (Service Worker, installierbar) |
-| Lokale Datenbank | IndexedDB über Dexie |
+| Lokale Datenbank | IndexedDB über Dexie, angebunden als Adapter hinter Repository-Ports |
+| Struktur | Monorepo mit npm workspaces: `@zeltzeit/core` (Domäne, Use Cases, Ports) und `apps/web` (PWA) |
 | Validierung | Zod (Formulare und Import) |
 | Routing | React Router |
 | Tests | Vitest (Unit, Integration), Testing Library, fake-indexeddb, Playwright (E2E); Details in [TESTKONZEPT.md](TESTKONZEPT.md) |
 | Qualität | ESLint, Prettier, GitHub Actions (Lint, Typecheck, Test, Build) |
 | Hosting | GitHub Pages (öffentliches Repository, kostenlos), siehe ADR 0004 |
 
-**Schichten im Code:**
+**Aufbau (Ports und Adapter, ADR 0009):**
 
 ```
-src/
-  domain/      reine Logik, kein React, kein Dexie: Geld, Modelle, Berechnungen
-  data/        Dexie-Schema, Migrationen, Repositories, Export/Import
-  features/    feste/, schichten/, buchungen/, auswertung/, einstellungen/
-  ui/          wiederverwendbare Komponenten
+packages/core/               @zeltzeit/core – läuft in Browser und Node
+  src/domain/                Typen, Geld, Zeit, Rechenregeln, Zod-Schemas (reine Logik)
+  src/application/           Use Cases, z. B. addEntry, closeFest, exportBackup
+  src/ports/                 Schnittstellen: Repositories, Clock, IdGenerator, CurrentUser, Logger
+  src/testing/               In-Memory-Adapter und Contract-Tests für alle Ports
+apps/web/                    React-PWA
+  src/adapters/              Dexie-Umsetzung der Ports, Migrationen
+  src/features/              feste/, eintragen/, auswertung/, einstellungen/
+  src/ui/                    Design-Tokens und Bausteine
+  src/i18n/                  Sprachkatalog (de)
+  src/main.tsx               Composition Root: verbindet Use Cases mit Adaptern
+  e2e/                       Playwright-Tests
+später: apps/api/            Backend mit demselben @zeltzeit/core und Datenbank-Adapter
 ```
 
-Das Modul `domain/` ist das Herzstück und kennt keine Oberfläche. So bleibt die Logik testbar und lässt sich später für ein Backend oder eine native App wiederverwenden.
+Abhängigkeiten zeigen immer nach innen: Die Oberfläche kennt Use Cases, Use Cases kennen Domäne und Ports, nur Adapter kennen Dexie. Dadurch lassen sich Server, Konten und Sync später ergänzen, ohne Rechenlogik oder Oberfläche umzubauen.
 
 ## 9. Roadmap
 
@@ -181,7 +192,8 @@ Das Modul `domain/` ist das Herzstück und kennt keine Oberfläche. So bleibt di
 | **M4 – Bestandsdaten** | Eigene Feste 2025/2026 lokal als Backup-Datei aufbereiten, importieren und mit `npm run test:private` gegen die erwarteten Summen prüfen (nur lokal) |
 | **M5 – PWA & Release 1.0** | Offline, installierbar, Hosting, Feinschliff |
 | später (1.x) | Alle Soll-Anforderungen, z. B. Soll/Ist, Vorjahresvergleich, Plausibilitätshinweise |
-| Ideen | Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht, Mehrbenutzer & Sync |
+| Ideen | Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht |
+| Ausbau (vorbereitet, ADR 0009) | Backend (`apps/api`), Konten, Sync zwischen Geräten, Mehrbenutzer-Funktionen |
 
 Die Umsetzung jedes Meilensteins wird als GitHub-Issues mit den zugehörigen Anforderungs-IDs geplant.
 

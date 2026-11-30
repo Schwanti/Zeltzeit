@@ -27,4 +27,4 @@ Die App wird von einer einzelnen Person am Handy genutzt, oft im Bierzelt ohne N
 ## Folgen
 
 - Browser dürfen lokale Daten unter Umständen löschen, besonders iOS Safari. Gegenmaßnahmen: `navigator.storage.persist()`, Backup-Erinnerung, Backup über den Teilen-Dialog (NFA-ZUV-03, FA-DAT-05/06).
-- Die Domänenlogik (`src/domain/`) bleibt unabhängig von Oberfläche und Speicher, damit später ein Backend oder eine native App ergänzt werden kann.
+- Die Domänenlogik bleibt unabhängig von Oberfläche und Speicher. Wie Backend, Konten und Sync später ergänzt werden, legt ADR 0009 fest.
