@@ -95,6 +95,19 @@ class DexieRepository<T extends BaseRecord> implements Repository<T> {
     for (const id of affected) this.notifyAfterCommit({ id, ownerId });
   }
 
+  async putSynced(ownerId: Id, records: readonly T[]): Promise<void> {
+    const foreign = records.find((record) => record.ownerId !== ownerId);
+    if (foreign) throw new ConflictError(this.entity, foreign.id, 'gehört einem anderen Besitzer');
+    await this.db.transaction('rw', this.table, async () => {
+      // Ein Datensatz mit derselben ID darf keinem anderen Besitzer gehören.
+      const stored = await Promise.all(records.map((record) => this.table.get(record.id)));
+      const taken = stored.find((row) => row !== undefined && row.ownerId !== ownerId);
+      if (taken) throw new ConflictError(this.entity, taken.id, 'gehört einem anderen Besitzer');
+      await this.table.bulkPut([...records]);
+    });
+    for (const record of records) this.notifyAfterCommit(record);
+  }
+
   subscribe(listener: (change: RecordChange) => void): Unsubscribe {
     this.listeners.add(listener);
     return () => {

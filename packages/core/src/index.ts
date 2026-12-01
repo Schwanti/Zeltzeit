@@ -110,6 +110,20 @@ export {
 export { UUID_V7_RANDOM_BYTES, uuidV7 } from './domain/uuid.ts';
 
 export {
+  SYNC_PAGE_SIZE,
+  SYNC_REWIND_MS,
+  createSync,
+  parseSyncState,
+  rewindCursor,
+  type Sync,
+  type SyncDependencies,
+  type SyncResult,
+  type SyncState,
+} from './application/sync.ts';
+
+export { isNewerVersion, isSameVersion } from './domain/sync.ts';
+
+export {
   AuthError,
   type AuthErrorCode,
   type AuthPort,
@@ -118,6 +132,11 @@ export {
   ConflictError,
   type Clock,
   type DeviceSettingsStore,
+  type RemoteRecord,
+  type RemoteStore,
+  type SyncCursor,
+  type SyncStateStore,
+  type SyncTable,
   type StoragePersistence,
   type StorageStatus,
   type CurrentUser,

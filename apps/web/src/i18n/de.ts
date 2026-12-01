@@ -305,6 +305,21 @@ export const de = {
   'settings.signedInAs': 'Angemeldet als {email}',
   'settings.localOnly': 'Lokaler Modus ohne Konto (nur für Entwicklung und Tests).',
   'settings.signOut': 'Abmelden',
+  'settings.signOutPending.one':
+    '1 Änderung ist noch nicht hochgeladen. Meldest du dich jetzt ab, bleibt sie nur auf diesem Gerät, bis du dich hier wieder anmeldest.',
+  'settings.signOutPending.other':
+    '{count} Änderungen sind noch nicht hochgeladen. Meldest du dich jetzt ab, bleiben sie nur auf diesem Gerät, bis du dich hier wieder anmeldest.',
+  'settings.signOutConfirm': 'Trotzdem abmelden',
+
+  'sync.syncedAt': 'Abgeglichen um {time} Uhr',
+  'sync.notYet': 'Noch nicht abgeglichen',
+  'sync.syncing': 'Wird abgeglichen …',
+  'sync.pending.one': '1 Änderung wartet auf den Abgleich.',
+  'sync.pending.other': '{count} Änderungen warten auf den Abgleich.',
+  'sync.offline': 'Offline: Änderungen werden hochgeladen, sobald wieder Netz da ist.',
+  'sync.error': 'Der Abgleich hat nicht geklappt. Die App versucht es automatisch wieder.',
+  'sync.now': 'Jetzt abgleichen',
+  'sync.indicator': 'Nicht abgeglichen',
 
   'settings.title': 'Einstellungen',
   'settings.importTitle': 'Daten importieren',

@@ -3,24 +3,33 @@
  * Mit Sitzung entstehen die Use Cases für genau dieses Konto (`CurrentUser`); vorher
  * wird einmal gefragt, ob Daten aus der Zeit vor den Konten übernommen werden sollen.
  */
-import type { AuthPort, AuthState, AuthUser, Id, UseCases } from '@zeltzeit/core';
+import type { AuthPort, AuthState, AuthUser, Id, Sync, UseCases } from '@zeltzeit/core';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LoginPage, NewPasswordPage } from '../features/konto/LoginPage.tsx';
 import { plural, t } from '../i18n/index.ts';
 import { Button } from '../ui/Button.tsx';
 import { AuthProvider } from './AuthContext.tsx';
 import styles from './AuthGate.module.css';
+import { SyncProvider } from './SyncContext.tsx';
 import { UseCasesProvider } from './UseCasesContext.tsx';
 
 interface AuthGateProps {
   readonly auth: AuthPort;
   readonly createUseCases: (user: AuthUser) => UseCases;
+  /** Abgleich mit dem Server; ohne (lokaler Modus) bleibt alles auf dem Gerät. */
+  readonly createSync?: ((user: AuthUser) => Sync) | undefined;
   /** Besitzer der Daten aus der Zeit vor den Konten; `null` im lokalen Modus. */
   readonly legacyOwnerId: Id | null;
   readonly children: ReactNode;
 }
 
-export function AuthGate({ auth, createUseCases, legacyOwnerId, children }: AuthGateProps) {
+export function AuthGate({
+  auth,
+  createUseCases,
+  createSync,
+  legacyOwnerId,
+  children,
+}: AuthGateProps) {
   const [state, setState] = useState<AuthState | null>(null);
 
   useEffect(() => {
@@ -52,6 +61,7 @@ export function AuthGate({ auth, createUseCases, legacyOwnerId, children }: Auth
       auth={auth}
       user={state.user}
       createUseCases={createUseCases}
+      createSync={createSync}
       legacyOwnerId={legacyOwnerId}
     >
       {children}
@@ -66,8 +76,16 @@ interface SignedInProps extends Omit<AuthGateProps, 'auth'> {
 
 type Adoption = 'checking' | 'none' | { fests: number; entries: number };
 
-function SignedIn({ auth, user, createUseCases, legacyOwnerId, children }: SignedInProps) {
+function SignedIn({
+  auth,
+  user,
+  createUseCases,
+  createSync,
+  legacyOwnerId,
+  children,
+}: SignedInProps) {
   const useCases = useMemo(() => createUseCases(user), [createUseCases, user]);
+  const sync = useMemo(() => createSync?.(user) ?? null, [createSync, user]);
   const [adoption, setAdoption] = useState<Adoption>(legacyOwnerId ? 'checking' : 'none');
   const [busy, setBusy] = useState(false);
 
@@ -129,7 +147,15 @@ function SignedIn({ auth, user, createUseCases, legacyOwnerId, children }: Signe
 
   return (
     <AuthProvider value={{ auth, user }}>
-      <UseCasesProvider useCases={useCases}>{children}</UseCasesProvider>
+      <UseCasesProvider useCases={useCases}>
+        {sync ? (
+          <SyncProvider sync={sync} useCases={useCases}>
+            {children}
+          </SyncProvider>
+        ) : (
+          children
+        )}
+      </UseCasesProvider>
     </AuthProvider>
   );
 }

@@ -114,7 +114,7 @@ describe('[FA-DAT-04] exportEntryRows', () => {
 });
 
 describe('[FA-DAT-07] deleteAllData', () => {
-  it('löscht alle Feste, Tage und Buchungen, behält aber die Einstellungen', async () => {
+  it('löscht alle Feste, Tage und Buchungen weich (für den Abgleich), behält die Einstellungen', async () => {
     const { useCases, fests, shifts, entries, logger } = setup();
     await useCases.updateSettings({ theme: 'dark' });
     const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
@@ -122,9 +122,15 @@ describe('[FA-DAT-07] deleteAllData', () => {
 
     await useCases.deleteAllData();
 
-    expect(await fests.listAll(IN_MEMORY_OWNER_ID)).toEqual([]);
-    expect(await shifts.listAll(IN_MEMORY_OWNER_ID)).toEqual([]);
-    expect(await entries.listAll(IN_MEMORY_OWNER_ID)).toEqual([]);
+    for (const repo of [fests, shifts, entries]) {
+      const all = await repo.listAll(IN_MEMORY_OWNER_ID);
+      expect(all.length).toBeGreaterThan(0);
+      expect(all.every((record) => record.deletedAt !== null && record.rev === 2)).toBe(true);
+    }
+    expect(await useCases.getOverview()).toMatchObject({ fests: [] });
+    // Bereits Gelöschtes bleibt unverändert.
+    await useCases.deleteAllData();
+    expect((await entries.listAll(IN_MEMORY_OWNER_ID))[0]?.rev).toBe(2);
     expect((await useCases.getSettings()).theme).toBe('dark');
     expect(logger.records.at(-1)?.message).toBe('Alle Daten gelöscht');
   });

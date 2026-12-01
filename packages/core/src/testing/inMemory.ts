@@ -155,6 +155,27 @@ class InMemoryRepository<T extends BaseRecord> implements Repository<T> {
     return Promise.resolve();
   }
 
+  putSynced(ownerId: Id, records: readonly T[]): Promise<void> {
+    const foreign = records.find((record) => record.ownerId !== ownerId);
+    if (foreign) {
+      return Promise.reject(
+        new ConflictError(this.name, foreign.id, 'gehört einem anderen Besitzer'),
+      );
+    }
+    const table = this.store.table(this.name);
+    const taken = records.find((record) => {
+      const stored = table.get(record.id);
+      return stored !== undefined && stored.ownerId !== ownerId;
+    });
+    if (taken) {
+      return Promise.reject(
+        new ConflictError(this.name, taken.id, 'gehört einem anderen Besitzer'),
+      );
+    }
+    for (const record of records) this.write(record);
+    return Promise.resolve();
+  }
+
   subscribe(listener: (change: RecordChange) => void): Unsubscribe {
     this.listeners.add(listener);
     return () => {

@@ -8,6 +8,7 @@
  */
 import type { Entry, Fest, Id, Shift, BaseRecord } from '../domain/model.ts';
 import type { DeviceSettings } from '../domain/settings.ts';
+import type { SyncState } from '../application/sync.ts';
 import type { IsoDate } from '../domain/time.ts';
 
 // ---------------------------------------------------------------------------
@@ -49,6 +50,12 @@ export interface Repository<T extends BaseRecord> {
    * Alle Datensätze müssen diesem Besitzer gehören. Meldet jede betroffene ID einmal.
    */
   replaceAll(ownerId: Id, records: readonly T[]): Promise<void>;
+  /**
+   * Schreibt Datensätze unverändert, ohne Revisionsprüfung: Fassungen vom Server beim
+   * Abgleich (ADR 0011). Ob eine Fassung übernommen wird, entscheidet der Aufrufer nach
+   * `isNewerVersion`. Alle Datensätze müssen diesem Besitzer gehören.
+   */
+  putSynced(ownerId: Id, records: readonly T[]): Promise<void>;
 }
 
 export interface FestRepository extends Repository<Fest> {
@@ -142,6 +149,45 @@ export interface AuthPort {
    * `null`, wenn keiner vorliegt oder der Nutzer selbst abgebrochen hat.
    */
   redirectError(): AuthErrorCode | null;
+}
+
+// ---------------------------------------------------------------------------
+// Abgleich mit dem Server (ADR 0011)
+// ---------------------------------------------------------------------------
+
+export type SyncTable = 'fests' | 'shifts' | 'entries';
+
+/** Stand des Herunterladens: Zeitpunkt auf dem Server und ID der zuletzt gelesenen Zeile. */
+export interface SyncCursor {
+  readonly at: string;
+  readonly id: string;
+}
+
+export interface RemoteRecord {
+  /** Datensatz in der Form des Core, noch ungeprüft. */
+  readonly record: unknown;
+  readonly cursor: SyncCursor;
+}
+
+/**
+ * Server für den Abgleich. Der Server behält je Datensatz die neuere Fassung
+ * (`isNewerVersion`) und liefert nur Zeilen des angemeldeten Kontos.
+ * Netz- und Serverfehler werfen.
+ */
+export interface RemoteStore {
+  /**
+   * Lädt Datensätze hoch und liefert die IDs, die der Server übernommen hat. Fehlende IDs
+   * hat der Server verworfen, weil er schon eine neuere Fassung kennt.
+   */
+  push(table: SyncTable, records: readonly BaseRecord[]): Promise<readonly string[]>;
+  /** Zeilen nach `after` in der Reihenfolge (at, id), höchstens `limit`. */
+  pull(table: SyncTable, after: SyncCursor | null, limit: number): Promise<RemoteRecord[]>;
+}
+
+/** Fortschritt des Abgleichs je Konto auf diesem Gerät; geprüft mit `parseSyncState`. */
+export interface SyncStateStore {
+  load(ownerId: Id): Promise<unknown>;
+  save(ownerId: Id, state: SyncState): Promise<void>;
 }
 
 /** Führt mehrere Schreibvorgänge atomar aus: alles oder nichts (NFA-ZUV-02). */
