@@ -125,6 +125,8 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen G
 | M5-08 | Endgültiger Name (Markenprüfung), Repo-Name/Domain festlegen, Impressum klären                                                   | K-02, K-03, ADR 0004                           |
 | M5-09 | Version 1.0.0, CHANGELOG, Git-Tag                                                                                                | NFA-WAR-08                                     |
 
+**Stand:** M5-01 und M5-02 umgesetzt (vite-plugin-pwa, Service Worker mit `clientsClaim`, Update nur auf Bestätigung, E2E-12). Für M5-03 notiert: `npm audit` meldet 4 Schwachstellen „moderate“ in `glob`/`minimatch` über `workbox-build`; betrifft nur den Build, nicht die ausgelieferte App.
+
 **Pull Requests:** PWA (M5-01, M5-02) · Härtung (M5-03, M5-04, M5-05) · Release (M5-06 bis M5-09)
 
 ## Nach 1.0

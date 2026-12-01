@@ -372,6 +372,10 @@ export const de = {
   'reminder.export': 'Backup exportieren',
   'reminder.later': 'Später',
 
+  'update.available': 'Neue Version verfügbar.',
+  'update.reload': 'Neu laden',
+  'update.later': 'Später',
+
   'error.title': 'Da ist etwas schiefgelaufen.',
   'error.hint':
     'Deine Daten sind nicht verloren. Sichere sie zur Sicherheit als Backup und lade die App neu.',

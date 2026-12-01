@@ -77,6 +77,21 @@ describe('[FA-SYN-01] [IT-SYN-01] Hochladen und Herunterladen', () => {
     expect(server.rows('fests')[0]?.deletedAt).not.toBeNull();
   });
 
+  it('lädt Buchungen vor Tagen vor Festen herunter, damit ein Fest nie ohne Beträge erscheint', async () => {
+    const server = new MemoryRemote();
+    const phone = device(server);
+    const laptop = device(server, ACCOUNT, 1);
+    await festWithDay(phone.useCases, 'Volksfest Musterstadt');
+    await phone.sync.run();
+    server.calls.length = 0;
+    await laptop.sync.run();
+    expect(server.calls.filter((c) => c.startsWith('pull:'))).toEqual([
+      'pull:entries',
+      'pull:shifts',
+      'pull:fests',
+    ]);
+  });
+
   it('ist wiederholbar: ein zweiter Durchgang ändert nichts', async () => {
     const server = new MemoryRemote();
     const phone = device(server);
