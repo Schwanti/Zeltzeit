@@ -417,13 +417,6 @@ export const de = {
   'settings.deleteConfirm': 'Endgültig löschen',
   'settings.deleted': 'Alle Daten gelöscht',
 
-  'reminder.never': 'Du hast noch kein Backup gemacht.',
-  'reminder.days': 'Dein letztes Backup ist {days} Tage her.',
-  'reminder.entries': 'Seit dem letzten Backup sind {count} Buchungen dazugekommen.',
-  'reminder.hint': 'Deine Daten liegen nur auf diesem Gerät.',
-  'reminder.export': 'Backup exportieren',
-  'reminder.later': 'Später',
-
   'update.available': 'Neue Version verfügbar.',
   'update.reload': 'Neu laden',
   'update.later': 'Später',
@@ -449,9 +442,22 @@ export const de = {
   'csv.estimated': 'geschätzt',
   'csv.hypothetical': 'theoretisch',
 
-  'settings.backupTitle': 'Datensicherung',
+  'settings.backupTitle': 'Backup als Datei',
   'settings.backupHint':
-    'Deine Daten liegen nur in diesem Browser. Sichere sie regelmäßig als Datei, z. B. in iCloud Drive oder Google Drive.',
+    'Für Sonderfälle: alle Daten als Datei sichern, z. B. in iCloud Drive oder Google Drive, oder aus einer Datei wiederherstellen.',
+  'settings.auto.title': 'Automatische Sicherung',
+  'settings.auto.hint':
+    'Zeltzeit sichert deine Daten einmal am Tag in deinem Konto. Die letzten 30 Sicherungen bleiben erhalten.',
+  'settings.auto.none': 'Noch keine Sicherung. Die erste entsteht beim nächsten Abgleich.',
+  'settings.auto.error':
+    'Die Sicherungen lassen sich gerade nicht laden. Ohne Netz erscheinen sie später.',
+  'settings.auto.listLabel': 'Sicherungen im Konto',
+  'settings.auto.counts': '{fests} · {entries}',
+  'settings.auto.restore': 'Wiederherstellen',
+  'settings.auto.restoreFor': 'Sicherung vom {date} wiederherstellen',
+  'settings.auto.older': 'Ältere Sicherungen ({count})',
+  'settings.auto.restoreQuestion':
+    'Sicherung vom {date} mit {fests} und {entries} wiederherstellen? Deine jetzigen Daten werden auf allen Geräten ersetzt.',
   'settings.backupPrivacy': 'Die Datei ist unverschlüsselt und enthält deine Verdienstdaten.',
   'settings.export': 'Backup exportieren',
   'settings.import': 'Backup wiederherstellen',

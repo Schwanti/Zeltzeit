@@ -69,6 +69,7 @@ describe('[IT-SRV-02] Migrationen', () => {
        where relnamespace = 'public'::regnamespace and relkind = 'r' order by relname`,
     );
     expect(rows).toEqual([
+      { relname: 'backups', relrowsecurity: true },
       { relname: 'entries', relrowsecurity: true },
       { relname: 'fests', relrowsecurity: true },
       { relname: 'shifts', relrowsecurity: true },

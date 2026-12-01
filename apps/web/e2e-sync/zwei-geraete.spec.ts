@@ -50,6 +50,8 @@ test('[E2E-23] [FA-SYN-02] offline auf einem Gerät eintragen, auf dem anderen s
   await a.page.getByRole('button', { name: 'Speichern' }).click();
   await expect(a.page.getByTestId('gross')).toHaveText(/^333,00/);
   await syncNow(a.page);
+  // [FA-DAT-06] Nach dem Abgleich liegt eine automatische Sicherung im Konto.
+  await expect(a.page.getByRole('list', { name: 'Sicherungen im Konto' })).toContainText(/1 Fest/);
 
   // Gerät B: anmelden, das Fest ist da.
   const b = await device(browser);
