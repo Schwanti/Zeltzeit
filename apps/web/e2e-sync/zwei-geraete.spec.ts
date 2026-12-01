@@ -45,7 +45,7 @@ test('[E2E-23] [FA-SYN-02] offline auf einem Gerät eintragen, auf dem anderen s
   await a.page.getByRole('link', { name: 'Neues Fest anlegen' }).click();
   await a.page.getByLabel('Name').fill('Volksfest Musterstadt');
   await a.page.getByRole('button', { name: 'Fest anlegen' }).click();
-  await a.page.getByRole('link', { name: 'Schicht eintragen' }).click();
+  await a.page.getByRole('link', { name: 'Einnahme', exact: true }).click();
   await a.page.getByLabel('Betrag', { exact: true }).fill('333');
   await a.page.getByRole('button', { name: 'Speichern' }).click();
   await expect(a.page.getByTestId('gross')).toHaveText(/^333,00/);
@@ -58,9 +58,9 @@ test('[E2E-23] [FA-SYN-02] offline auf einem Gerät eintragen, auf dem anderen s
 
   // Gerät B offline: eintragen, Hinweis erscheint; wieder online: hochgeladen.
   await b.context.setOffline(true);
-  await b.page.getByRole('link', { name: 'Schicht eintragen' }).click();
+  await b.page.getByRole('link', { name: 'Einnahme', exact: true }).click();
   await b.page.getByLabel('Betrag', { exact: true }).fill('111');
-  await b.page.getByText(/^Gestern,/).click();
+  await b.page.getByRole('radio', { name: /^Gestern,/ }).check({ force: true });
   await b.page.getByRole('button', { name: 'Speichern' }).click();
   await expect(b.page.getByRole('link', { name: /Nicht abgeglichen/ })).toBeVisible();
   await b.context.setOffline(false);
