@@ -316,5 +316,5 @@ Ziel: mehrere Nutzer, Sync zwischen Geräten und ein Backend lassen sich später
 | ID       | Frage                                                                                                                                | Betrifft              |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
 | ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: Es wird immer nur der ausgezahlte Betrag erfasst; Steuer ist ein Info-Posten. | —                     |
-| K-02     | Produktname: vorläufig **Zeltzeit**; Markenprüfung vor Release 1.0                                                                   | Konzept, Abschnitt 11 |
-| K-03     | Klären, ob für die öffentlich erreichbare App ein Impressum nötig ist (keine Rechtsberatung)                                         | vor Release 1.0       |
+| ~~K-02~~ | ~~Produktname~~ Entschieden am 01.12.2026: **Zeltzeit**. Eine Markenrecherche (DPMA, EUIPO) ist vor einer breiteren Veröffentlichung sinnvoll (keine Rechtsberatung). | Konzept, Abschnitt 11 |
+| K-03     | Klären, ob ein Impressum und eine Datenschutzerklärung nötig sind (keine Rechtsberatung); spätestens bevor andere Nutzer zugelassen werden | M6-08                 |

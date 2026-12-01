@@ -3,11 +3,10 @@
 Verdienst-Tracker für Festbedienungen: Einsätze auf Bierzelten, Volksfesten, Hochzeiten und Weihnachtsmärkten direkt nach der Schicht am Handy erfassen. Summen, Durchschnitte und Netto rechnet die App immer korrekt aus.
 
 - Läuft als installierbare Web-App auf iPhone, Android und PC, auch offline
-- Geplant (M6): Anmeldung mit Google, Daten auf allen Geräten gleich (Server in der EU); eintragen geht auch offline
-- Bis dahin bleiben alle Daten auf dem Gerät, ohne Konto und ohne Server
+- Anmeldung mit Google oder E-Mail; Daten auf allen Geräten gleich (Server in der EU); eintragen geht auch offline
 - Datensicherung per Backup-Datei und CSV-Export
 
-**Status:** In Entwicklung, Meilenstein M0 (Fundament).
+**Status:** Release-Kandidat 0.9.0; Version 1.0.0 nach der Prüfung auf echten Geräten. Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 **App:** https://schwanti.github.io/Zeltzeit/ (wird bei jedem grünen Stand von `main` automatisch veröffentlicht)
 
