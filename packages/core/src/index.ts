@@ -124,6 +124,15 @@ export {
 export { isNewerVersion, isSameVersion } from './domain/sync.ts';
 
 export {
+  AUTO_BACKUP_INTERVAL_MS,
+  createAutoBackup,
+  isBackupDue,
+  type AutoBackup,
+  type AutoBackupDependencies,
+  type AutoBackupResult,
+} from './application/autoBackup.ts';
+
+export {
   AuthError,
   type AuthErrorCode,
   type AuthPort,
@@ -131,7 +140,9 @@ export {
   type AuthUser,
   ConflictError,
   type Clock,
+  type BackupStore,
   type DeviceSettingsStore,
+  type StoredBackup,
   type RemoteRecord,
   type RemoteStore,
   type SyncCursor,
@@ -193,14 +204,9 @@ export {
 } from './domain/stats.ts';
 
 export {
-  BACKUP_REMINDER_DAYS,
-  BACKUP_REMINDER_ENTRIES,
-  BACKUP_REMINDER_SNOOZE_DAYS,
   DEFAULT_SETTINGS,
   THEMES,
-  backupReminder,
   parseSettings,
-  type BackupReminder,
   type DeviceSettings,
   type Theme,
 } from './domain/settings.ts';

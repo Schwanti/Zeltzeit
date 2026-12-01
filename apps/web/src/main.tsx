@@ -3,13 +3,16 @@
  * Adaptern (Dexie, Anmeldung, Uhr, ID-Generator, Protokoll) verbunden werden.
  */
 import {
+  createAutoBackup,
   createSync,
   createUseCases,
   parseSettings,
   type AuthPort,
   type AuthUser,
+  type BackupStore,
   type Id,
   type RemoteStore,
+  type UseCases,
 } from '@zeltzeit/core';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -26,6 +29,7 @@ import {
   systemClock,
 } from './adapters/environment.ts';
 import { createAuthClient, createLocalAuth, createSupabaseAuth } from './adapters/supabaseAuth.ts';
+import { createSupabaseBackups } from './adapters/supabaseBackups.ts';
 import { createSupabaseRemote } from './adapters/supabaseRemote.ts';
 import { AuthGate } from './app/AuthGate.tsx';
 import { t } from './i18n/index.ts';
@@ -40,19 +44,30 @@ function chooseAuth(localUserId: Id): {
   auth: AuthPort;
   legacyOwnerId: Id | null;
   remote: RemoteStore | null;
+  backups: BackupStore | null;
 } {
   const url = import.meta.env['VITE_SUPABASE_URL'] as string | undefined;
   const anonKey = import.meta.env['VITE_SUPABASE_ANON_KEY'] as string | undefined;
   if (import.meta.env['VITE_AUTH_MODE'] === 'local' || !url || !anonKey) {
-    return { auth: createLocalAuth(localUserId), legacyOwnerId: null, remote: null };
+    return {
+      auth: createLocalAuth(localUserId),
+      legacyOwnerId: null,
+      remote: null,
+      backups: null,
+    };
   }
   const config = { url, anonKey };
   const client = createAuthClient(config);
-  const remote = createSupabaseRemote(config, async () => {
+  const accessToken = async () => {
     const { data } = await client.getSession();
     return data.session?.access_token ?? null;
-  });
-  return { auth: createSupabaseAuth(config, client), legacyOwnerId: localUserId, remote };
+  };
+  return {
+    auth: createSupabaseAuth(config, client),
+    legacyOwnerId: localUserId,
+    remote: createSupabaseRemote(config, accessToken),
+    backups: createSupabaseBackups(config, accessToken),
+  };
 }
 
 async function bootstrap(rootElement: HTMLElement) {
@@ -60,7 +75,7 @@ async function bootstrap(rootElement: HTMLElement) {
   const ids = createIdGenerator(systemClock);
   const settings = createDexieSettingsStore(db);
   const localUser = await loadLocalUser(db, ids);
-  const { auth, legacyOwnerId, remote } = chooseAuth(localUser.id());
+  const { auth, legacyOwnerId, remote, backups } = chooseAuth(localUser.id());
   // Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt; nach der
   // Anmeldung gelten die Einstellungen des Kontos.
   applyTheme(parseSettings(await settings.load(localUser.id())).theme);
@@ -90,6 +105,11 @@ async function bootstrap(rootElement: HTMLElement) {
           logger: consoleLogger,
         })
     : undefined;
+  // Automatische Sicherungen im Konto nach dem Abgleich (ADR 0013).
+  const autoBackupFor = backups
+    ? (useCases: UseCases) =>
+        createAutoBackup({ useCases, store: backups, clock: systemClock, logger: consoleLogger })
+    : undefined;
 
   createRoot(rootElement).render(
     <StrictMode>
@@ -97,6 +117,7 @@ async function bootstrap(rootElement: HTMLElement) {
         auth={auth}
         createUseCases={useCasesFor}
         createSync={syncFor}
+        createAutoBackup={autoBackupFor}
         legacyOwnerId={legacyOwnerId}
       >
         <App />

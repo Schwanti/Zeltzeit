@@ -72,12 +72,7 @@ import { NotFoundError, ValidationError } from './errors.ts';
 import { BACKUP_FORMAT, parseBackup, summarizeBackup, type Backup } from '../domain/backup.ts';
 import { SCHEMA_VERSION } from '../domain/schemas.ts';
 import { firstDateOf, parseImport, type ImportedFest } from '../domain/importFormat.ts';
-import {
-  backupReminder,
-  parseSettings,
-  type BackupReminder,
-  type DeviceSettings,
-} from '../domain/settings.ts';
+import { parseSettings, type DeviceSettings } from '../domain/settings.ts';
 
 export interface Dependencies {
   readonly fests: FestRepository;
@@ -936,7 +931,7 @@ export function createUseCases(deps: Dependencies) {
 
     /**
      * Vollständiges Backup aller eigenen Datensätze, auch gelöschter (FA-DAT-01).
-     * Merkt sich den Zeitpunkt für Erinnerung und Anzeige (FA-DAT-06, FA-APP-04).
+     * Merkt sich den Zeitpunkt für die Anzeige (FA-APP-04).
      */
     async exportBackup(): Promise<Backup> {
       const [allFests, allShifts, allEntries] = await Promise.all([
@@ -945,7 +940,7 @@ export function createUseCases(deps: Dependencies) {
         entries.listAll(owner()),
       ]);
       const exportedAt = toTimestamp(clock.now());
-      await saveSettings({ lastBackupAt: exportedAt, backupReminderDismissedAt: null });
+      await saveSettings({ lastBackupAt: exportedAt });
       return {
         format: BACKUP_FORMAT,
         schemaVersion: SCHEMA_VERSION,
@@ -970,23 +965,6 @@ export function createUseCases(deps: Dependencies) {
       const status = (await deps.storage?.request()) ?? 'unsupported';
       if (status === 'not_persisted') logger.warn('Speicher nicht dauerhaft');
       return status;
-    },
-
-    /** Backup-Erinnerung, falls fällig (FA-DAT-06). */
-    async getBackupReminder(): Promise<BackupReminder | null> {
-      const current = await loadSettings();
-      const all = await entries.listAll(owner());
-      return backupReminder({
-        lastBackupAt: current.lastBackupAt,
-        dismissedAt: current.backupReminderDismissedAt,
-        entryCreatedAts: all.filter((e) => e.deletedAt === null).map((e) => e.createdAt),
-        now: clock.now(),
-      });
-    },
-
-    /** Erinnerung wegklicken; sie ruht dann 7 Tage. */
-    async dismissBackupReminder(): Promise<void> {
-      await saveSettings({ backupReminderDismissedAt: toTimestamp(clock.now()) });
     },
 
     /**

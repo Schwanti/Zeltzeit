@@ -60,7 +60,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await checkAccessibility(page, 'Auswertung');
 
     await nav.getByRole('link', { name: 'Einstellungen' }).click();
-    await expect(page.getByRole('heading', { name: 'Datensicherung' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Backup als Datei' })).toBeVisible();
     await checkAccessibility(page, 'Einstellungen');
   });
 }

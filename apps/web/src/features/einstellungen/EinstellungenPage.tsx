@@ -1,6 +1,7 @@
 /**
  * Einstellungen:
- * - Datensicherung: Backup exportieren und wiederherstellen, ersetzt alles (FA-DAT-01, -02),
+ * - Automatische Sicherung im Konto: Liste und Wiederherstellen (FA-DAT-06, ADR 0013)
+ * - Backup als Datei: exportieren und wiederherstellen, ersetzt alles (FA-DAT-01, -02),
  *   letztes Backup (FA-APP-04); CSV-Export (FA-DAT-04)
  * - Daten importieren: fügt Feste aus einer einfachen Import-Datei hinzu (FA-DAT-09)
  * - Vorgaben und Darstellung (FA-APP-03), Speicherstatus (NFA-ZUV-03), Version (FA-APP-04)
@@ -17,7 +18,9 @@ import {
   type StorageStatus,
   type Theme,
 } from '@zeltzeit/core';
-import { useId, useState } from 'react';
+import type { StoredBackup } from '@zeltzeit/core';
+import { useEffect, useId, useState } from 'react';
+import { useAutoBackup } from '../../app/AutoBackupContext.tsx';
 import { useAuth } from '../../app/AuthContext.tsx';
 import { useSync, type SyncStatus } from '../../app/SyncContext.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
@@ -59,7 +62,8 @@ const STORAGE_KEYS: Record<StorageStatus, MessageKey> = {
 };
 
 interface Pending {
-  readonly kind: 'restore' | 'import';
+  readonly kind: 'restore' | 'restoreStored' | 'import';
+  /** Datei-Inhalt; bei einer Sicherung im Konto deren ID. */
   readonly raw: unknown;
   readonly message: string;
   /** Beim Import: nichts Neues in der Datei. */
@@ -87,6 +91,7 @@ export function EinstellungenPage() {
   const [deleteWord, setDeleteWord] = useState('');
   const exports = useExports();
   const sync = useSync();
+  const autoBackup = useAutoBackup();
   const settings = useLiveQuery((uc) => uc.getSettings());
   const storage = useLiveQuery((uc) => uc.ensurePersistentStorage());
 
@@ -161,11 +166,15 @@ export function EinstellungenPage() {
   async function confirm(current: Pending) {
     setPending(null);
     try {
-      if (current.kind === 'restore') {
+      if (current.kind === 'restore' || current.kind === 'restoreStored') {
         // Erst abgleichen, damit das Backup auch gegen neuere Stände vom Server gewinnt
         // (ADR 0011); danach lädt der Abgleich das Wiederhergestellte hoch.
         await sync?.runNow();
-        await useCases.restoreBackup(current.raw);
+        if (current.kind === 'restoreStored' && autoBackup) {
+          await autoBackup.restore(String(current.raw));
+        } else {
+          await useCases.restoreBackup(current.raw);
+        }
         void sync?.runNow();
         showToast({ text: t('settings.restored') });
         await navigate('/');
@@ -211,6 +220,24 @@ export function EinstellungenPage() {
       ) : null}
 
       <AccountSection />
+
+      {autoBackup ? (
+        <AutoBackupSection
+          onRestore={(backup) => {
+            setProblem(undefined);
+            setPending({
+              kind: 'restoreStored',
+              raw: backup.id,
+              empty: false,
+              message: t('settings.auto.restoreQuestion', {
+                date: backupTime(backup),
+                fests: plural('count.fests', backup.fests),
+                entries: plural('count.entries', backup.entries),
+              }),
+            });
+          }}
+        />
+      ) : null}
 
       <section className={styles['section']} aria-labelledby="backup-title">
         <h2 id="backup-title" className={styles['title']}>
@@ -317,7 +344,7 @@ export function EinstellungenPage() {
       {pending ? (
         <ConfirmDialog
           title={t(
-            pending.kind === 'restore' ? 'settings.restoreTitle' : 'settings.importDialogTitle',
+            pending.kind === 'import' ? 'settings.importDialogTitle' : 'settings.restoreTitle',
           )}
           message={pending.message}
           actions={
@@ -326,9 +353,9 @@ export function EinstellungenPage() {
               : [
                   {
                     label: t(
-                      pending.kind === 'restore'
-                        ? 'settings.restoreConfirm'
-                        : 'settings.importConfirm',
+                      pending.kind === 'import'
+                        ? 'settings.importConfirm'
+                        : 'settings.restoreConfirm',
                     ),
                     variant: 'primary',
                     onSelect: () => void confirm(pending),
@@ -352,6 +379,98 @@ function LastBackup({ settings }: { readonly settings: DeviceSettings }) {
         ? t('settings.lastBackupNever')
         : t('settings.lastBackup', { date: formatDay(toIsoDate(new Date(lastBackupAt))) })}
     </p>
+  );
+}
+
+const BACKUP_TIME = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+/** „Di 01.12., 08:15“ */
+function backupTime(backup: StoredBackup): string {
+  const at = new Date(backup.createdAt);
+  return `${formatDay(toIsoDate(at))}, ${BACKUP_TIME.format(at)}`;
+}
+
+/** So viele Sicherungen stehen offen da, ältere hinter „Ältere Sicherungen“. */
+const VISIBLE_BACKUPS = 3;
+
+/**
+ * Automatische Sicherungen im Konto (ADR 0013, FA-DAT-06): Die App sichert täglich nach
+ * dem Abgleich; hier lassen sie sich ansehen und wiederherstellen.
+ */
+function AutoBackupSection({ onRestore }: { readonly onRestore: (backup: StoredBackup) => void }) {
+  const autoBackup = useAutoBackup();
+  const sync = useSync();
+  const lastSyncedAt = sync?.status.lastSyncedAt ?? null;
+  const [backups, setBackups] = useState<StoredBackup[] | 'loading' | 'error'>('loading');
+
+  // Nach jedem Abgleich neu laden: Dann kann gerade eine Sicherung entstanden sein.
+  useEffect(() => {
+    if (!autoBackup) return;
+    let active = true;
+    autoBackup.list().then(
+      (list) => {
+        if (active) setBackups(list);
+      },
+      () => {
+        if (active) setBackups('error');
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [autoBackup, lastSyncedAt]);
+
+  const row = (backup: StoredBackup) => (
+    <li key={backup.id} className={styles['backupRow']}>
+      <span className={styles['backupText']}>
+        <span>{backupTime(backup)}</span>
+        <span className={styles['muted']}>
+          {t('settings.auto.counts', {
+            fests: plural('count.fests', backup.fests),
+            entries: plural('count.entries', backup.entries),
+          })}
+        </span>
+      </span>
+      <button
+        type="button"
+        className={styles['restoreButton']}
+        aria-label={t('settings.auto.restoreFor', { date: backupTime(backup) })}
+        onClick={() => {
+          onRestore(backup);
+        }}
+      >
+        {t('settings.auto.restore')}
+      </button>
+    </li>
+  );
+
+  return (
+    <section className={styles['section']} aria-labelledby="auto-backup-title">
+      <h2 id="auto-backup-title" className={styles['title']}>
+        {t('settings.auto.title')}
+      </h2>
+      <p className={styles['text']}>{t('settings.auto.hint')}</p>
+      {backups === 'loading' ? <p className={styles['muted']}>{t('common.loading')}</p> : null}
+      {backups === 'error' ? <p className={styles['muted']}>{t('settings.auto.error')}</p> : null}
+      {Array.isArray(backups) && backups.length === 0 ? (
+        <p className={styles['muted']}>{t('settings.auto.none')}</p>
+      ) : null}
+      {Array.isArray(backups) && backups.length > 0 ? (
+        <>
+          <ul className={styles['backupList']} aria-label={t('settings.auto.listLabel')}>
+            {backups.slice(0, VISIBLE_BACKUPS).map(row)}
+          </ul>
+          {backups.length > VISIBLE_BACKUPS ? (
+            <details className={styles['older']}>
+              <summary>
+                {t('settings.auto.older', { count: backups.length - VISIBLE_BACKUPS })}
+              </summary>
+              <ul className={styles['backupList']}>{backups.slice(VISIBLE_BACKUPS).map(row)}</ul>
+            </details>
+          ) : null}
+        </>
+      ) : null}
+    </section>
   );
 }
 

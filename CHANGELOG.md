@@ -14,6 +14,14 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 - „Heute“ zeigt, wenn für den aktuellen Tag noch nichts eingetragen ist
 - „Dein Jahr“ mit Balken für das Netto je Monat
 
+### Neu
+
+- Automatische Sicherung: einmal am Tag ein vollständiges Backup im Konto, die letzten 30 bleiben, wiederherstellen in den Einstellungen (ADR 0013)
+
+### Entfernt
+
+- Erinnerung, selbst ein Backup zu exportieren; der Export als Datei bleibt
+
 ## [0.9.0] – 2026-12-01 (Release-Kandidat für 1.0.0)
 
 Erste vollständige Fassung. Version 1.0.0 folgt nach der Prüfung auf echten Geräten (TESTKONZEPT.md, Abschnitt 7).

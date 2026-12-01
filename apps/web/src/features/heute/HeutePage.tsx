@@ -13,7 +13,6 @@ import { t } from '../../i18n/index.ts';
 import { formatDay, formatMoney } from '../../ui/format.ts';
 import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
-import { BackupReminderNotice } from './BackupReminderNotice.tsx';
 import styles from './HeutePage.module.css';
 import { YearDashboard } from './YearDashboard.tsx';
 
@@ -29,7 +28,6 @@ export function HeutePage() {
 
   return (
     <>
-      <BackupReminderNotice />
       {current ? <CurrentFest details={current} /> : <NoRunningFest />}
 
       {otherRunning.length > 0 ? (

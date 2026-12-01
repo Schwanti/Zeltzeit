@@ -40,34 +40,11 @@ describe('[FA-APP-03] Einstellungen', () => {
   });
 });
 
-describe('[FA-DAT-06] Backup-Erinnerung', () => {
-  it('erinnert nach Import ohne Backup, schweigt nach dem Export und nach dem Wegklicken', async () => {
-    const { useCases, clock } = setup();
-    const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
-    for (let i = 0; i < 21; i++) await useCases.addDayEntry({ festId: fest.id, amount: euro(12) });
-
-    expect(await useCases.getBackupReminder()).toMatchObject({
-      reason: 'never',
-      entriesSinceBackup: 21,
-    });
-
-    await useCases.dismissBackupReminder();
-    expect(await useCases.getBackupReminder()).toBeNull();
-    clock.advance(8 * 24 * 60 * 60 * 1000);
-    expect(await useCases.getBackupReminder()).not.toBeNull();
-
+describe('[FA-APP-04] Zeitpunkt des letzten Backups', () => {
+  it('merkt sich den Export', async () => {
+    const { useCases } = setup();
     const backup = await useCases.exportBackup();
     expect((await useCases.getSettings()).lastBackupAt).toBe(backup.exportedAt);
-    expect(await useCases.getBackupReminder()).toBeNull();
-  });
-
-  it('zählt gelöschte Buchungen nicht', async () => {
-    const { useCases, clock } = setup();
-    const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
-    const { entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(12) });
-    await useCases.deleteEntry(entry.id);
-    clock.advance(40 * 24 * 60 * 60 * 1000);
-    expect(await useCases.getBackupReminder()).toBeNull();
   });
 });
 
