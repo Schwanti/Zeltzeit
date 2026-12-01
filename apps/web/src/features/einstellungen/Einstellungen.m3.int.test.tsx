@@ -144,54 +144,6 @@ describe('[FA-DAT-07] Alle Daten löschen', () => {
   });
 });
 
-describe('[FA-DAT-06] Backup-Erinnerung auf „Heute“', () => {
-  async function due() {
-    const app = setupApp();
-    const fest = await app.useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
-    for (let i = 0; i < 21; i++)
-      await app.useCases.addDayEntry({ festId: fest.id, amount: euro(12) });
-    return app;
-  }
-
-  it('lässt sich wegklicken', async () => {
-    const user = userEvent.setup();
-    const app = await due();
-    renderApp('/', app);
-    expect(await screen.findByText('Du hast noch kein Backup gemacht.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Später' }));
-    await waitFor(() => {
-      expect(screen.queryByText('Du hast noch kein Backup gemacht.')).not.toBeInTheDocument();
-    });
-  });
-
-  it('exportiert direkt ein Backup', async () => {
-    const user = userEvent.setup();
-    const app = await due();
-    renderApp('/', app);
-    await user.click(await screen.findByRole('button', { name: 'Backup exportieren' }));
-    await waitFor(() => {
-      expect(downloads.map((d) => d.name)).toEqual(['zeltzeit-backup-2026-09-11.json']);
-    });
-    await waitFor(() => {
-      expect(screen.queryByText('Du hast noch kein Backup gemacht.')).not.toBeInTheDocument();
-    });
-  });
-
-  it.each([
-    ['days', 'Dein letztes Backup ist 31 Tage her.'],
-    ['entries', 'Seit dem letzten Backup sind 21 Buchungen dazugekommen.'],
-  ] as const)('nennt den Grund: %s', async (reason, text) => {
-    const app = setupApp();
-    vi.spyOn(app.useCases, 'getBackupReminder').mockResolvedValue({
-      reason,
-      daysSinceBackup: 31,
-      entriesSinceBackup: 21,
-    });
-    renderApp('/', app);
-    expect(await screen.findByText(text)).toBeInTheDocument();
-  });
-});
-
 describe('[NFA-ZUV-06] Fehlerseite', () => {
   it('bietet bei einem unerwarteten Fehler Backup und Neuladen an', async () => {
     const user = userEvent.setup();

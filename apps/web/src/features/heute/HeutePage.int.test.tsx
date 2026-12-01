@@ -56,9 +56,11 @@ describe('Heute', () => {
     expect(screen.getByText('Läuft seit Fr 11.09.')).toBeInTheDocument();
     expect(screen.getByTestId('workdays')).toHaveTextContent('4');
     expect(screen.getByTestId('gross')).toHaveTextContent(/^≈ 1\.525,00\s€$/);
-    expect(screen.getByText('enthält Schätzungen')).toBeInTheDocument();
-    expect(screen.getByText('Ø Brutto/Tag').nextSibling).toHaveTextContent(/381,25/);
-    expect(screen.getByText('Netto').nextSibling).toHaveTextContent(/1\.505,00/);
+    // Nur in der Festkarte suchen: „Dein Jahr“ lädt daneben und zeigt ähnliche Texte.
+    const card = within(screen.getByRole('region', { name: 'Laufendes Fest' }));
+    expect(card.getByText('enthält Schätzungen')).toBeInTheDocument();
+    expect(card.getByText('Ø Brutto/Tag').nextSibling).toHaveTextContent(/381,25/);
+    expect(card.getByText('Netto').nextSibling).toHaveTextContent(/1\.505,00/);
     expect(screen.getByRole('link', { name: 'Details zu Volksfest Musterstadt' })).toHaveAttribute(
       'href',
       `/feste/${fest.id}`,

@@ -9,7 +9,8 @@
 import type { Entry, Fest, Id, Shift, BaseRecord } from '../domain/model.ts';
 import type { DeviceSettings } from '../domain/settings.ts';
 import type { SyncState } from '../application/sync.ts';
-import type { IsoDate } from '../domain/time.ts';
+import type { IsoDate, Timestamp } from '../domain/time.ts';
+import type { Backup } from '../domain/backup.ts';
 
 // ---------------------------------------------------------------------------
 // Repositories
@@ -188,6 +189,34 @@ export interface RemoteStore {
 export interface SyncStateStore {
   load(ownerId: Id): Promise<unknown>;
   save(ownerId: Id, state: SyncState): Promise<void>;
+}
+
+// ---------------------------------------------------------------------------
+// Automatische Sicherungen im Konto (ADR 0013)
+// ---------------------------------------------------------------------------
+
+/** Eine gespeicherte Sicherung, ohne Inhalt. */
+export interface StoredBackup {
+  readonly id: string;
+  readonly createdAt: Timestamp;
+  /** Feste und Buchungen ohne gelöschte, zur Anzeige. */
+  readonly fests: number;
+  readonly entries: number;
+}
+
+/**
+ * Ablage der Sicherungen des angemeldeten Kontos. Der Server ordnet sie dem Konto zu
+ * und behält die letzten 30.
+ */
+export interface BackupStore {
+  /** Neueste zuerst. */
+  list(): Promise<StoredBackup[]>;
+  save(
+    backup: Backup,
+    summary: { readonly fests: number; readonly entries: number },
+  ): Promise<void>;
+  /** Inhalt einer Sicherung, ungeprüft; geprüft wird beim Wiederherstellen. */
+  load(id: string): Promise<unknown>;
 }
 
 /** Führt mehrere Schreibvorgänge atomar aus: alles oder nichts (NFA-ZUV-02). */

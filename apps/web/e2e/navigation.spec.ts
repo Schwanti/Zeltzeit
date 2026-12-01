@@ -35,4 +35,29 @@ test.describe('Navigation', () => {
     expect(overflow).toBe(0);
     await expect(page.getByRole('navigation', { name: 'Hauptnavigation' })).toBeVisible();
   });
+
+  test('[NFA-BED-01] „Einnahme | Ausgabe“ sitzt direkt auf der Navigation, auch mit iPhone-Balken', async ({
+    page,
+  }) => {
+    await page.goto('./#/feste/neu');
+    await page.getByLabel('Name').fill('Volksfest Musterstadt');
+    await page.getByRole('button', { name: 'Fest anlegen' }).click();
+    await page.getByRole('link', { name: 'Details zu Volksfest Musterstadt' }).click();
+
+    const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    const income = page.getByRole('link', { name: 'Einnahme', exact: true });
+    // Ohne und mit Abstand zum Home-Balken (iPhone: 34 px).
+    for (const safeBottom of ['0px', '34px']) {
+      await page.evaluate((value) => {
+        document.documentElement.style.setProperty('--safe-bottom', value);
+      }, safeBottom);
+      const bar = await income.evaluate((el) =>
+        (el.parentElement as HTMLElement).getBoundingClientRect(),
+      );
+      const navBox = await nav.evaluate((el) => el.getBoundingClientRect());
+      const viewport = page.viewportSize();
+      expect(Math.round(bar.bottom), `Abstand ${safeBottom}`).toBe(Math.round(navBox.top));
+      expect(Math.round(navBox.bottom)).toBe(viewport?.height);
+    }
+  });
 });

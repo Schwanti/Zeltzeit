@@ -51,6 +51,11 @@ interface SyncProviderProps {
   readonly children: ReactNode;
   /** Für Tests austauschbar. */
   readonly isOnline?: () => boolean;
+  /**
+   * Läuft nach jedem erfolgreichen Abgleich, z. B. die automatische Sicherung (ADR 0013).
+   * Fehler ändern den Status des Abgleichs nicht; der nächste Durchgang versucht es neu.
+   */
+  readonly afterSync?: (() => Promise<unknown>) | undefined;
 }
 
 export function SyncProvider({
@@ -58,6 +63,7 @@ export function SyncProvider({
   useCases,
   children,
   isOnline = browserOnline,
+  afterSync,
 }: SyncProviderProps) {
   const [status, setStatus] = useState<SyncStatus>({
     state: 'idle',
@@ -83,6 +89,9 @@ export function SyncProvider({
     setStatus((current) => ({ ...current, state: 'syncing' }));
     try {
       await sync.run();
+      // Erst danach gilt der Durchgang als fertig, damit Anzeigen wie die Liste der
+      // Sicherungen den neuen Stand sehen. Ein Fehler hier ist kein Fehler des Abgleichs.
+      await afterSync?.().catch(() => undefined);
       setStatus((current) => ({ ...current, state: 'idle', lastSyncedAt: new Date() }));
     } catch {
       setStatus((current) => ({ ...current, state: isOnline() ? 'error' : 'offline' }));
@@ -90,7 +99,7 @@ export function SyncProvider({
       running.current = false;
       await refreshPending();
     }
-  }, [sync, refreshPending, isOnline]);
+  }, [sync, refreshPending, isOnline, afterSync]);
 
   useEffect(() => {
     const run = () => void runNow();

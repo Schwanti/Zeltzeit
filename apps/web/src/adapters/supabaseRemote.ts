@@ -62,15 +62,18 @@ function afterFilter(after: SyncCursor): [string, string] {
   ];
 }
 
-export function createSupabaseRemote(
+export type RestRequest = (
+  path: string,
+  options?: { method?: string; prefer?: string; body?: string },
+) => Promise<Record<string, unknown>[]>;
+
+/** Anfrage an die REST-Schnittstelle mit dem Token des angemeldeten Nutzers. */
+export function createRestRequest(
   config: SupabaseConfig,
   accessToken: () => Promise<string | null>,
   fetchImpl: typeof fetch = (...args) => window.fetch(...args),
-): RemoteStore {
-  const request = async (
-    path: string,
-    options: { method?: string; prefer?: string; body?: string } = {},
-  ) => {
+): RestRequest {
+  return async (path, options = {}) => {
     const token = await accessToken();
     if (!token) throw new RemoteError(401, 'nicht angemeldet');
     const headers: Record<string, string> = {
@@ -85,8 +88,18 @@ export function createSupabaseRemote(
       ...(options.body === undefined ? {} : { body: options.body }),
     });
     if (!response.ok) throw new RemoteError(response.status, await response.text());
-    return (await response.json()) as Record<string, unknown>[];
+    // Ohne `return=representation` antwortet der Server beim Anlegen ohne Inhalt.
+    const text = await response.text();
+    return text === '' ? [] : (JSON.parse(text) as Record<string, unknown>[]);
   };
+}
+
+export function createSupabaseRemote(
+  config: SupabaseConfig,
+  accessToken: () => Promise<string | null>,
+  fetchImpl: typeof fetch = (...args) => window.fetch(...args),
+): RemoteStore {
+  const request = createRestRequest(config, accessToken, fetchImpl);
 
   return {
     async push(table: SyncTable, records: readonly BaseRecord[]) {

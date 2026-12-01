@@ -42,9 +42,9 @@ Die Tabellen mit Zugriffsschutz stehen als Migration im Repository (`supabase/mi
 
 1. Supabase → **SQL Editor → New query**.
 2. Den Inhalt der Migrationsdatei(en) in Reihenfolge einfügen und **Run** klicken.
-3. Danach unter **Table Editor** prüfen: Es gibt `fests`, `shifts` und `entries`, jeweils mit dem Hinweis „RLS enabled“.
+3. Danach unter **Table Editor** prüfen: Es gibt `fests`, `shifts`, `entries` und `backups`, jeweils mit dem Hinweis „RLS enabled“.
 
-Stand 30.11.2026: `20261130120000_grundschema.sql` ist im Projekt eingespielt (über die Supabase-Werkzeuge, Migration `grundschema`). Neue Migrationen spielt später ein GitHub-Workflow automatisch ein (Secret `SUPABASE_DB_PASSWORD`).
+Stand 01.12.2026: `20261130120000_grundschema.sql` ist im Projekt eingespielt (über die Supabase-Werkzeuge, Migration `grundschema`). `20261201120000_automatische_backups.sql` (ADR 0013) muss noch eingespielt werden; bis dahin schlägt nur das automatische Sichern still fehl. Neue Migrationen spielt später ein GitHub-Workflow automatisch ein (Secret `SUPABASE_DB_PASSWORD`).
 
 ## 5. Öffentliche Werte für die App
 

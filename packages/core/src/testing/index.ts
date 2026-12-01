@@ -7,3 +7,4 @@ export * from './inMemory.ts';
 export * from './repositoryContract.ts';
 export * from './memoryAuth.ts';
 export * from './memoryRemote.ts';
+export * from './memoryBackups.ts';
