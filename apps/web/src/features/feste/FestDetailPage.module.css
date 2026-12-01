@@ -1,193 +1,148 @@
 .head {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-5) var(--space-4) var(--space-2);
+  gap: var(--space-2);
+  padding: 0 var(--space-1);
 }
 
 .name {
-  font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-strong);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
 }
 
-.muted {
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
   color: var(--color-text-muted);
   font-size: var(--font-size-sm);
 }
 
+.pill {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--color-fill);
+  color: var(--color-text);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-strong);
+}
+
+.pill[data-status='running'] {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+/* Kennzahlen: Netto groß, darunter die Rechnung Brutto − Abzüge = Netto. */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.heroBlock {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .label {
-  margin-top: var(--space-4);
   color: var(--color-text-muted);
   font-size: var(--font-size-xs);
 }
 
 .net {
-  font-size: var(--font-size-hero);
-  font-weight: var(--font-weight-strong);
+  font-size: var(--font-size-number);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: 1.1;
 }
 
-.figures {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  margin: var(--space-3) var(--space-4) 0;
-  border-top: 1px solid var(--color-line);
-}
-
-.figures > div {
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.figures > div:nth-child(even) {
-  padding-left: var(--space-3);
-  border-left: 1px solid var(--color-line);
-}
-
-.figures dt {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.figures dd {
+.calc {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
   margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-strong);
-}
-
-.figures dd.info {
-  color: var(--color-text-muted);
-  font-weight: var(--font-weight-regular);
-}
-
-.section {
-  padding: var(--space-5) var(--space-4) 0;
-}
-
-.sectionTitle {
-  padding-bottom: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-strong);
-}
-
-.day {
+  padding-top: var(--space-3);
   border-top: 1px solid var(--color-line);
+  font-size: var(--font-size-sm);
 }
 
-.dayHead {
+.calc > div {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
   gap: var(--space-3);
-  min-height: var(--touch-target);
-  padding: var(--space-3) 0 var(--space-1);
-  color: var(--color-text);
+}
+
+.calc dt {
+  color: var(--color-text-muted);
+}
+
+.calc dd {
+  margin: 0;
+}
+
+.calc > .calcTotal {
+  margin-top: var(--space-1);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-line);
   font-weight: var(--font-weight-strong);
-  text-decoration: none;
 }
 
-.dayHead[data-cancelled='true'] > span:last-child {
+.calc > .calcTotal dt {
+  color: var(--color-text);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.tiles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-tile);
+}
+
+.tiles dt {
+  font-size: var(--font-size-xxs);
   color: var(--color-text-muted);
 }
 
-.dayMeta {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-regular);
+.tiles dd {
+  margin: 0;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-strong);
 }
 
+.dayHead[data-cancelled='true'] {
+  color: var(--color-text-muted);
+}
+
+/* Buchungen eines Tages, eingerückt unter dem Tag. */
 .entries {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.section > .entries > li {
+.nested {
+  min-height: var(--touch-target);
+  padding-left: var(--space-6);
+  font-size: var(--font-size-sm);
+}
+
+.entries > li {
   border-top: 1px solid var(--color-line);
-}
-
-.entry {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-3);
-  min-height: var(--touch-target);
-  padding: var(--space-2) 0;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.entryText {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.entryAmount {
-  flex-shrink: 0;
-  text-align: right;
-}
-
-.entryAmount[data-hypothetical='true'] {
-  color: var(--color-text-muted);
-  text-decoration: line-through;
-}
-
-.entryAmount[data-info='true'] {
-  color: var(--color-text-muted);
-}
-
-.open {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  min-height: 48px;
-  margin-bottom: var(--space-2);
-  padding: 0 var(--space-3);
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-md);
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.open span:last-child {
-  color: var(--color-accent-text);
-  font-weight: var(--font-weight-strong);
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-6) var(--space-4) var(--space-5);
-}
-
-.primary,
-.secondary {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  border-radius: var(--radius-md);
-  font-weight: var(--font-weight-strong);
-  text-decoration: none;
-}
-
-.primary {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.secondary {
-  border: 1px solid var(--color-line);
-  color: var(--color-text);
-}
-
-.danger {
-  min-height: var(--touch-target);
-  border: 0;
-  background: none;
-  color: var(--color-text-muted);
-  text-decoration: underline;
-  cursor: pointer;
 }

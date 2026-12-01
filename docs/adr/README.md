@@ -15,5 +15,6 @@ Jede wichtige technische Entscheidung wird hier kurz festgehalten: Was wurde ent
 | [0009](0009-erweiterbarkeit.md)            | Erweiterbarkeit: mehrere Nutzer, Sync und Backend vorbereitet | angenommen |
 | [0010](0010-geraete-einstellungen.md)      | Einstellungen je Gerät                                        | angenommen |
 | [0011](0011-server-und-konten.md)          | Server und Konten mit Supabase, offline eintragen mit Sync    | angenommen |
+| [0012](0012-gestaltung-gruppierte-listen.md) | Gestaltung: gruppierte Listen im Stil einer iPhone-App      | angenommen |
 
 Neue ADRs nach [Vorlage](0000-vorlage.md), fortlaufend nummeriert.

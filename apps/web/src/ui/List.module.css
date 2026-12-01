@@ -1,0 +1,136 @@
+/* Gruppierte Listen (Gestaltung „ruhig und reduziert“): weiße Gruppe auf grauer Fläche. */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.title {
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--letter-spacing-caps);
+}
+
+.group {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--row-height);
+  padding: var(--space-2) var(--space-4);
+  border: 0;
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  text-align: left;
+  text-decoration: none;
+}
+
+a.row,
+button.row {
+  cursor: pointer;
+}
+
+.rowText {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sub {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.value {
+  font-weight: var(--font-weight-strong);
+  white-space: nowrap;
+}
+
+.valueMuted {
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.action {
+  color: var(--color-accent-text);
+}
+
+.danger {
+  color: var(--color-text-muted);
+}
+
+.chevron {
+  flex-shrink: 0;
+  color: var(--color-chevron);
+}
+
+.total {
+  font-weight: var(--font-weight-strong);
+}
+
+/* Trennlinien nach .row, damit `border: 0` der Zeile sie nicht aufhebt. */
+.group > * + * {
+  border-top: 1px solid var(--color-line);
+}
+
+.hint {
+  padding: 0 var(--space-1);
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+/* Aktionsleiste über der Navigation: Einnahme | Ausgabe (NFA-BED-01, im Daumenbereich). */
+.actionBar {
+  position: fixed;
+  inset: auto 0 calc(var(--nav-height) + env(safe-area-inset-bottom));
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-bar);
+  border-top: 1px solid var(--color-line);
+}
+
+.barButton {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: var(--row-height);
+  border-radius: var(--radius-lg);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-strong);
+  text-decoration: none;
+}
+
+.barPrimary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.barSecondary {
+  background: var(--color-accent-soft);
+  color: var(--color-accent-strong);
+}
+
+/* Platz, damit die Aktionsleiste nichts verdeckt. */
+.barSpacer {
+  height: var(--action-bar-height);
+}

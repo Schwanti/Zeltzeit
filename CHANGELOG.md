@@ -4,6 +4,16 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- Neue Gestaltung im Stil einer iPhone-App, ruhig und reduziert: graue Fläche, weiße Gruppen, große Titel, Dunkelmodus angepasst (ADR 0012)
+- Eintragen: erst Einnahme oder Ausgabe wählen; unten auf „Heute“ und im Fest-Detail stehen die Knöpfe „+ Einnahme“ und „− Ausgabe“
+- Eintragen: Tag über Heute | Gestern | Andere Tage, Kategorie in einer Auswahl von unten, Schätzung und Notiz unter „Mehr Angaben“
+- Fest-Detail: Rechnung Brutto − Abzüge = Netto, alle Abzüge einzeln mit Herkunft und Summe
+- „Heute“ ohne laufendes Fest: schmale Zeile statt großem Block, letztes Fest mit einem Tap erreichbar
+- „Heute“ zeigt, wenn für den aktuellen Tag noch nichts eingetragen ist
+- „Dein Jahr“ mit Balken für das Netto je Monat
+
 ## [0.9.0] – 2026-12-01 (Release-Kandidat für 1.0.0)
 
 Erste vollständige Fassung. Version 1.0.0 folgt nach der Prüfung auf echten Geräten (TESTKONZEPT.md, Abschnitt 7).

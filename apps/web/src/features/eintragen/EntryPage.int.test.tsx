@@ -21,20 +21,25 @@ async function tap(user: UserEvent, keys: string) {
   await user.type(await screen.findByLabelText('Betrag'), keys);
 }
 
+/** Öffnet die Auswahl „Kategorie“ und wählt einen Eintrag. */
+async function pickCategory(user: UserEvent, name: string | RegExp) {
+  await user.click(await screen.findByRole('button', { name: /^Kategorie/ }));
+  await user.click(screen.getByRole('radio', { name }));
+}
+
 const entriesOf = async (app: ReturnType<typeof setupApp>, festId: Fest['id']) =>
   app.entries.listByFest(IN_MEMORY_OWNER_ID, festId);
 
-describe('[FA-BUC-01] Schicht eintragen', () => {
+describe('[FA-BUC-01] Eintragen', () => {
   it('Standardfall: Betrag tippen, speichern, auf „Heute“ sehen', async () => {
     const user = userEvent.setup();
     const { app, fest } = await prepare();
     const { router } = renderApp(`/feste/${fest.id}/eintragen`, app);
 
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Schicht eintragen' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Eintragen' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Einnahme' })).toBeChecked();
     expect(screen.getByRole('radio', { name: 'Heute, Fr 11.09.' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Tagesverdienst' })).toBeChecked();
+    expect(screen.getByTestId('category-value')).toHaveTextContent('Tagesverdienst');
 
     await tap(user, '480');
     expect(screen.getByLabelText('Betrag')).toHaveValue('480');
@@ -105,7 +110,8 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
     const user = userEvent.setup();
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/eintragen`, app);
-    await user.click(await screen.findByRole('radio', { name: 'Anderes Datum' }));
+    await user.click(await screen.findByRole('radio', { name: 'Andere Tage' }));
+    expect(screen.getByRole('radio', { name: 'Anderes Datum' })).toBeChecked();
     await tap(user, '303');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     expect(screen.getByRole('alert')).toHaveTextContent('Wähle ein Datum.');
@@ -125,10 +131,14 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/eintragen`, app);
 
-    await user.click(await screen.findByRole('radio', { name: 'Trinkgeld abgegeben' }));
+    await user.click(await screen.findByRole('radio', { name: 'Ausgabe' }));
+    expect(screen.getByText('wird vom Netto abgezogen')).toBeInTheDocument();
+    await pickCategory(user, 'Besteckgeld');
+    expect(screen.getByTestId('category-value')).toHaveTextContent('Besteckgeld');
+    await pickCategory(user, 'Trinkgeld abgegeben');
+    await user.click(screen.getByText('Mehr Angaben'));
     await user.click(screen.getByRole('switch', { name: 'Betrag ist geschätzt' }));
     await tap(user, '22');
-    await user.click(screen.getByText('Notiz hinzufügen'));
     await user.type(screen.getByLabelText(/Notiz/), 'Küche');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('gross');
@@ -140,7 +150,7 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
   it('nimmt bei Lohn-Festen „Lohn“ als Standard', async () => {
     const { app, fest } = await prepare({ payModel: 'flat' });
     renderApp(`/feste/${fest.id}/eintragen`, app);
-    expect(await screen.findByRole('radio', { name: 'Lohn' })).toBeChecked();
+    expect(await screen.findByTestId('category-value')).toHaveTextContent('Lohn');
   });
 
   it('zeigt eine Meldung, wenn das Speichern scheitert', async () => {
@@ -162,7 +172,8 @@ describe('[FA-BUC-01] Schicht eintragen', () => {
 
 describe('[FA-BUC-04] Lohn für mehrere Tage', () => {
   async function chooseRange(user: UserEvent, from: string, to: string) {
-    await user.click(await screen.findByRole('radio', { name: 'Mehrere Tage' }));
+    await user.click(await screen.findByRole('radio', { name: 'Andere Tage' }));
+    await user.click(screen.getByRole('radio', { name: 'Mehrere Tage' }));
     if (from) await user.type(screen.getByLabelText('Von'), from);
     if (to) await user.type(screen.getByLabelText('Bis'), to);
   }
@@ -175,7 +186,8 @@ describe('[FA-BUC-04] Lohn für mehrere Tage', () => {
     await chooseRange(user, '2026-09-05', '2026-09-06');
     expect(screen.getByText(/gleichmäßig verteilt/)).toBeInTheDocument();
     await tap(user, '640');
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByText('Zusammen für 2 Tage · je 320,00 €')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Für 2 Tage speichern' }));
     await screen.findByTestId('gross');
 
     const details = await app.useCases.getFestDetails(fest.id);
@@ -199,7 +211,7 @@ describe('[FA-BUC-04] Lohn für mehrere Tage', () => {
     await user.type(screen.getByLabelText('Anteil So 06.09.'), '152');
     expect(screen.getByTestId('shares-open')).toHaveTextContent('Zu viel verteilt: 11,00');
 
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await user.click(screen.getByRole('button', { name: /speichern$/i }));
     expect(screen.getByRole('alert')).toHaveTextContent(
       /Die Anteile ergeben 455,00.€, der Betrag ist 444,00.€\./,
     );
@@ -208,7 +220,7 @@ describe('[FA-BUC-04] Lohn für mehrere Tage', () => {
     await user.clear(screen.getByLabelText('Anteil So 06.09.'));
     await user.type(screen.getByLabelText('Anteil So 06.09.'), '141');
     expect(screen.getByTestId('shares-open')).toHaveTextContent('vollständig verteilt');
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await user.click(screen.getByRole('button', { name: /speichern$/i }));
     await screen.findByTestId('gross');
 
     const details = await app.useCases.getFestDetails(fest.id);
@@ -227,10 +239,10 @@ describe('[FA-BUC-04] Lohn für mehrere Tage', () => {
     await tap(user, '232');
     await user.click(screen.getByRole('switch', { name: 'Selbst auf die Tage verteilen' }));
     await user.type(screen.getByLabelText('Anteil Sa 05.09.'), '232');
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await user.click(screen.getByRole('button', { name: /speichern$/i }));
     expect(screen.getByRole('alert')).toHaveTextContent('So 06.09.: Gib einen Betrag ein');
     await user.type(screen.getByLabelText('Anteil So 06.09.'), '0');
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await user.click(screen.getByRole('button', { name: /speichern$/i }));
     await screen.findByTestId('gross');
     const [entry] = await entriesOf(app, fest.id);
     expect(entry?.distribution?.kind).toBe('manual');
@@ -242,7 +254,7 @@ describe('[FA-BUC-04] Lohn für mehrere Tage', () => {
     renderApp(`/feste/${fest.id}/eintragen`, app);
     await chooseRange(user, '2026-09-05', '2026-09-05');
     await tap(user, '100');
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await user.click(screen.getByRole('button', { name: /speichern$/i }));
     await screen.findByTestId('gross');
     const [entry] = await entriesOf(app, fest.id);
     expect(entry?.shiftIds).toHaveLength(1);
@@ -254,11 +266,11 @@ describe('[FA-BUC-04] Lohn für mehrere Tage', () => {
     renderApp(`/feste/${fest.id}/eintragen`, app);
     await chooseRange(user, '2026-09-06', '');
     await tap(user, '100');
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await user.click(screen.getByRole('button', { name: /speichern$/i }));
     expect(screen.getByRole('alert')).toHaveTextContent('Wähle Von und Bis');
 
     await user.type(screen.getByLabelText('Bis'), '2026-09-05');
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await user.click(screen.getByRole('button', { name: /speichern$/i }));
     expect(screen.getByRole('alert')).toHaveTextContent('höchstens 62 Tage');
     expect(await entriesOf(app, fest.id)).toEqual([]);
   });
@@ -274,7 +286,7 @@ describe('[FA-BUC-03] Fest-Posten', () => {
       await screen.findByRole('heading', { level: 1, name: 'Fest-Posten' }),
     ).toBeInTheDocument();
     expect(screen.queryByRole('radio', { name: /Heute/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'Nachzahlung' })).toBeChecked();
+    expect(screen.getByTestId('category-value')).toHaveTextContent('Nachzahlung');
     await tap(user, '95');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('gross');
@@ -287,22 +299,51 @@ describe('[FA-BUC-03] Fest-Posten', () => {
     const user = userEvent.setup();
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/posten`, app);
-    await user.click(await screen.findByRole('radio', { name: 'Einbehaltene Steuer' }));
+    await pickCategory(user, /Einbehaltene Steuer/);
     expect(screen.getByText(/zählt in keiner Summe/)).toBeInTheDocument();
   });
 });
 
+describe('[FA-BUC-02] Ausgabe direkt eintragen', () => {
+  it('startet über „Ausgabe“ als Ausgabe mit passender Kategorie', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen?art=ausgabe`, app);
+
+    expect(await screen.findByRole('radio', { name: 'Ausgabe' })).toBeChecked();
+    expect(screen.getByTestId('category-value')).toHaveTextContent('Trinkgeld abgegeben');
+    await user.click(screen.getByRole('button', { name: /^Kategorie/ }));
+    const dialog = screen.getByRole('dialog', { name: 'Kategorie · Ausgabe' });
+    expect(dialog).not.toHaveTextContent('Tagesverdienst');
+    await user.click(screen.getByRole('button', { name: 'Fertig' }));
+
+    await tap(user, '12');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+    const [entry] = await entriesOf(app, fest.id);
+    expect(entry).toMatchObject({ category: 'tip_out', amount: euro(12) });
+  });
+
+  it('wechselt beim Umschalten auf Einnahme die Kategorie mit', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen?art=ausgabe`, app);
+    await user.click(await screen.findByRole('radio', { name: 'Einnahme' }));
+    expect(screen.getByTestId('category-value')).toHaveTextContent('Tagesverdienst');
+  });
+});
+
 describe('Heute', () => {
-  it('bietet „Schicht eintragen“ und „Fest-Posten hinzufügen“ an', async () => {
+  it('[NFA-BED-01] bietet unten „Einnahme“ und „Ausgabe“ an', async () => {
     const { app, fest } = await prepare();
     renderApp('/', app);
-    expect(await screen.findByRole('link', { name: 'Schicht eintragen' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: 'Einnahme' })).toHaveAttribute(
       'href',
       `/feste/${fest.id}/eintragen`,
     );
-    expect(screen.getByRole('link', { name: 'Fest-Posten hinzufügen' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Ausgabe' })).toHaveAttribute(
       'href',
-      `/feste/${fest.id}/posten`,
+      `/feste/${fest.id}/eintragen?art=ausgabe`,
     );
   });
 });

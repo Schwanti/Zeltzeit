@@ -1,55 +1,57 @@
 .form {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-3) var(--space-4) var(--space-5);
+  gap: var(--space-4);
+  width: 100%;
   max-width: 560px;
+  align-self: center;
 }
 
 .festName {
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+  text-align: center;
 }
 
 /* Der Betrag ist das größte Element (NFA-DES-01). */
 .amountRow {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--space-1);
-}
-
-.amountLabel {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-strong);
 }
 
 .amountField {
   display: flex;
   align-items: baseline;
-  gap: var(--space-2);
-  border-bottom: 1px solid var(--color-line);
+  justify-content: center;
+  gap: var(--space-1);
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  border-bottom: 2px solid transparent;
+  font-size: var(--font-size-amount);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
 }
 
 .amountField:focus-within {
-  border-bottom: 2px solid var(--color-accent);
+  border-bottom-color: var(--color-accent);
 }
 
 .amountField[data-invalid='true'] {
-  border-bottom: 2px solid var(--color-text);
+  border-bottom-color: var(--color-text);
 }
 
 .amountInput {
-  flex: 1;
-  min-width: 0;
-  padding: var(--space-1) 0;
+  min-width: 1ch;
+  max-width: 100%;
+  padding: 0;
   border: 0;
   background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-hero);
-  font-weight: var(--font-weight-strong);
   text-align: right;
+  field-sizing: content;
 }
 
 .amountInput:focus {
@@ -57,21 +59,39 @@
 }
 
 .amountInput::placeholder {
-  color: var(--color-text-muted);
+  color: var(--color-chevron);
 }
 
+.sign,
 .currency {
-  font-size: var(--font-size-hero);
-  font-weight: var(--font-weight-strong);
+  flex-shrink: 0;
+}
+
+.amountHint {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  text-align: center;
 }
 
 .error {
   font-weight: var(--font-weight-strong);
+  text-align: center;
 }
 
 .hint {
+  padding: 0 var(--space-1);
   color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
+}
+
+/* Zusatzangaben in einer weißen Fläche: anderes Datum, Zeitraum, Verteilung. */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
 }
 
 .dateInput {
@@ -79,32 +99,10 @@
   padding: 0 var(--space-3);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-md);
-}
-
-.switch {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: var(--touch-target);
-  font-size: var(--font-size-sm);
-}
-
-.switch input {
-  width: 22px;
-  height: 22px;
-  accent-color: var(--color-accent);
-}
-
-.note summary {
-  display: flex;
-  align-items: center;
-  min-height: var(--touch-target);
-  color: var(--color-text-muted);
-  cursor: pointer;
 }
 
 .range {
@@ -122,10 +120,41 @@
   font-size: var(--font-size-xs);
 }
 
-.shares {
+.switch {
   display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--touch-target);
+  font-size: var(--font-size-sm);
+}
+
+.switch input,
+.switchInput {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--color-accent);
+}
+
+/* „Mehr Angaben“: aufklappbar, damit der Standardfall kurz bleibt. */
+.more > summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+.more[open] > summary {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.switchRow {
+  border-bottom: 1px solid var(--color-line);
+}
+
+.noteField {
+  padding: var(--space-3) var(--space-4);
 }
 
 .shareList {
@@ -150,7 +179,7 @@
   padding: 0 var(--space-2);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  background: var(--color-bg);
+  background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
   font-size: var(--font-size-md);

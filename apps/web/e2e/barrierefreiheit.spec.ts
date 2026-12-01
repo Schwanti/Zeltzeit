@@ -34,7 +34,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.getByLabel('Name').fill('Volksfest Musterstadt');
     await page.getByRole('button', { name: 'Fest anlegen' }).click();
 
-    await page.getByRole('link', { name: 'Schicht eintragen' }).click();
+    await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
     await expect(page.getByLabel('Betrag', { exact: true })).toBeVisible();
     await checkAccessibility(page, 'Eintragen');
     await page.getByLabel('Betrag', { exact: true }).fill('333');
@@ -42,7 +42,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByTestId('gross')).toBeVisible();
     await checkAccessibility(page, 'Heute mit Fest und Dashboard');
 
-    await page.getByRole('link', { name: 'Volksfest Musterstadt', exact: true }).click();
+    await page.getByRole('link', { name: 'Details zu Volksfest Musterstadt' }).click();
     await expect(page.getByTestId('net')).toBeVisible();
     await checkAccessibility(page, 'Fest-Detail');
 

@@ -1,143 +1,103 @@
-.hero {
+/* Karte des laufenden Festes: wichtigste Zahl groß, drei Kacheln darunter. */
+.card {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  padding: var(--space-5) var(--space-4) var(--space-2);
+  gap: var(--space-4);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.cardHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.cardTitle {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.since {
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-strong);
+  color: var(--color-accent-text);
 }
 
 .festName {
   font-size: var(--font-size-xl);
-  font-weight: var(--font-weight-strong);
-}
-
-.muted {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-sm);
-}
-
-.label {
-  margin-top: var(--space-4);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.hero-number {
-  font-size: var(--font-size-hero);
-  font-weight: var(--font-weight-strong);
-  letter-spacing: -0.01em;
-}
-
-.figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: var(--space-3) var(--space-4) 0;
-  border-block: 1px solid var(--color-line);
-}
-
-.figures > div {
-  padding: var(--space-3) 0;
-}
-
-.figures > div + div {
-  padding-left: var(--space-3);
-  border-left: 1px solid var(--color-line);
-}
-
-.figures dt {
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-}
-
-.figures dd {
-  margin: 0;
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-strong);
+  font-weight: var(--font-weight-bold);
   overflow-wrap: anywhere;
 }
 
-.section {
-  padding: var(--space-5) var(--space-4) 0;
-}
-
-.sectionTitle {
-  padding-bottom: var(--space-2);
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-strong);
-}
-
-.list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.list > li {
-  border-top: 1px solid var(--color-line);
-}
-
-.row {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  padding: var(--space-3) 0;
-}
-
-.amount {
-  font-weight: var(--font-weight-strong);
-  text-align: right;
-}
-
-.rowLink {
-  display: flex;
-  align-items: center;
-  min-height: 48px;
-  color: var(--color-text);
-  text-decoration: none;
-}
-
-.primaryLink,
-.secondaryLink {
+.details {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  min-height: 48px;
-  padding: 0 var(--space-5);
-  border-radius: var(--radius-md);
+  min-height: var(--touch-target);
+  color: var(--color-accent-text);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-strong);
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.primaryLink {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-}
-
-.secondaryLink {
-  border: 1px solid var(--color-line);
-  color: var(--color-text);
-}
-
-.secondaryActions {
+.heroBlock {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+}
+
+.hero {
+  font-size: var(--font-size-hero);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  line-height: 1.1;
+}
+
+.tiles {
+  display: grid;
+  /* Arbeitstage brauchen wenig Platz, Netto mit „≈“ und Tausenderpunkt am meisten. */
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1.3fr);
   gap: var(--space-2);
+  margin: 0;
 }
 
-.primaryAction {
-  position: sticky;
-  bottom: calc(var(--nav-height) + env(safe-area-inset-bottom));
-  padding: var(--space-4);
-  background: var(--color-bg);
+.tiles > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-tile);
 }
 
-.primaryAction .primaryLink {
-  width: 100%;
-  min-height: 56px;
-  font-size: var(--font-size-lg);
+.tiles dt {
+  font-size: var(--font-size-xxs);
+  color: var(--color-text-muted);
 }
 
-.festLink {
-  color: inherit;
-  text-decoration: none;
+.tiles dd {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-strong);
+  white-space: nowrap;
+}
+
+.newFest {
+  color: var(--color-accent-text);
+  font-weight: var(--font-weight-strong);
+}
+
+.newFest .sub,
+.newFest span span + span {
+  font-weight: var(--font-weight-regular);
 }

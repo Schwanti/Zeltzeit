@@ -21,10 +21,11 @@ import { useToast } from '../../app/Toast.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
 import { plural, t } from '../../i18n/index.ts';
-import { Button } from '../../ui/Button.tsx';
+import { Plus } from 'lucide-react';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
 import { formatDay, formatMoney } from '../../ui/format.ts';
+import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
 import styles from './FestDetailPage.module.css';
 import { categoryLabel, festKindLabel, festStatusLabel, shiftRoleLabel } from './labels.ts';
@@ -65,32 +66,52 @@ interface EntryRowProps {
   readonly category: Category;
   readonly amount: Cent;
   readonly certainty: Certainty;
-  readonly note?: string | undefined;
+  /** Herkunft und Notiz in der zweiten Zeile. */
+  readonly meta?: string | undefined;
+  readonly nested?: boolean;
 }
 
-function EntryRow({ to, category, amount, certainty, note }: EntryRowProps) {
+function EntryRow({ to, category, amount, certainty, meta, nested = false }: EntryRowProps) {
   const hypothetical = certainty === 'hypothetical';
   const info = directionOf(category) === 'info';
+  const sub = [
+    meta,
+    hypothetical ? t('festDetail.hypothetical') : null,
+    info ? t('festDetail.infoOnly') : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
     <li>
-      <Link to={to} className={styles['entry']}>
-        <span className={styles['entryText']}>
+      <Link
+        to={to}
+        className={`${String(listStyles['row'])} ${nested ? String(styles['nested']) : ''}`}
+      >
+        <span className={listStyles['rowText']}>
           <span>{categoryLabel(category)}</span>
-          {note ? <span className={styles['muted']}>{note}</span> : null}
-          {hypothetical ? (
-            <span className={styles['muted']}>{t('festDetail.hypothetical')}</span>
-          ) : null}
+          {sub ? <span className={listStyles['sub']}>{sub}</span> : null}
         </span>
         <span
-          className={styles['entryAmount']}
+          className={info || hypothetical ? listStyles['valueMuted'] : listStyles['value']}
           data-hypothetical={hypothetical ? 'true' : undefined}
           data-info={info ? 'true' : undefined}
         >
           {signedAmount(category, amount, certainty)}
         </span>
+        <Chevron />
       </Link>
     </li>
   );
+}
+
+/** Zeitraum des Festes aus dem ersten und letzten Tag. */
+function dateRange(days: readonly DayFigures[]): string | null {
+  const first = days[0];
+  const last = days.at(-1);
+  if (!first || !last) return null;
+  return first.date === last.date
+    ? formatDay(first.date)
+    : `${formatDay(first.date)} \u2013 ${formatDay(last.date)}`;
 }
 
 type Dialog = 'end' | 'delete' | null;
@@ -114,186 +135,281 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
     showToast({ text: t(expectsBackPayment ? 'toast.awaiting' : 'toast.festClosed') });
   };
 
+  const deductions = [
+    ...days.flatMap((day) =>
+      day.entries
+        .filter((entry) => directionOf(entry.category) === 'expense')
+        .map((entry) => ({
+          key: `${day.shiftId}-${entry.entryId}`,
+          entryId: entry.entryId,
+          category: entry.category,
+          amount: entry.amount,
+          certainty: entry.certainty,
+          meta: [formatDay(day.date), entry.isShared ? t('festDetail.shared') : null, entry.note]
+            .filter(Boolean)
+            .join(' · '),
+        })),
+    ),
+    ...festEntries
+      .filter((entry) => directionOf(entry.category) === 'expense')
+      .map((entry) => ({
+        key: entry.id,
+        entryId: entry.id,
+        category: entry.category,
+        amount: entry.amount,
+        certainty: entry.certainty,
+        meta: [t('festDetail.festEntry'), entry.note].filter(Boolean).join(' · '),
+      })),
+  ];
+  const otherFestEntries = festEntries.filter((entry) => directionOf(entry.category) !== 'expense');
+  const range = dateRange(days);
+
   return (
     <>
       <section className={styles['head']}>
         <h2 className={styles['name']}>{fest.name}</h2>
-        <p className={styles['muted']}>
-          {t('festDetail.meta', {
-            status: festStatusLabel(fest.status),
-            kind: festKindLabel(fest.kind),
-          })}
+        <p className={styles['meta']}>
+          <span className={styles['pill']} data-status={fest.status} data-testid="fest-status">
+            {festStatusLabel(fest.status)}
+          </span>
+          <span>{range ? `${festKindLabel(fest.kind)} · ${range}` : festKindLabel(fest.kind)}</span>
         </p>
-        <p className={styles['label']}>{t('figures.net')}</p>
-        <p className={styles['net']} data-testid="net">
-          {formatMoney(figures.net, figures.hasEstimates)}
-        </p>
-        {figures.hasEstimates ? (
-          <p className={styles['muted']}>{t('common.hasEstimates')}</p>
-        ) : null}
       </section>
 
-      <dl className={styles['figures']}>
-        <div>
-          <dt>{t('figures.gross')}</dt>
-          <dd>{formatMoney(figures.gross)}</dd>
+      <section className={styles['card']} aria-label={t('festDetail.figures')}>
+        <div className={styles['heroBlock']}>
+          <p className={styles['label']}>{t('figures.net')}</p>
+          <p className={styles['net']} data-testid="net">
+            {formatMoney(figures.net, figures.hasEstimates)}
+          </p>
+          {figures.hasEstimates ? (
+            <p className={styles['label']}>{t('common.hasEstimates')}</p>
+          ) : null}
         </div>
-        <div>
-          <dt>{t('figures.deductions')}</dt>
-          <dd>{formatMoney(subtractCents(ZERO_CENT, figures.deductions))}</dd>
-        </div>
-        <div>
-          <dt>{t('figures.grossPerDay')}</dt>
-          <dd>
-            {figures.grossPerDay === null ? t('common.none') : formatMoney(figures.grossPerDay)}
-          </dd>
-        </div>
-        <div>
-          <dt>{t('figures.workdaysLabel')}</dt>
-          <dd>{String(figures.workdays)}</dd>
-        </div>
-        {figures.workedMinutes !== null ? (
-          <div>
-            <dt>{t('figures.hours')}</dt>
-            <dd>{t('figures.hoursValue', { hours: HOURS.format(figures.workedMinutes / 60) })}</dd>
-          </div>
-        ) : null}
-        {figures.grossPerHour !== null ? (
-          <div>
-            <dt>{t('figures.grossPerHour')}</dt>
-            <dd>{formatMoney(figures.grossPerHour)}</dd>
-          </div>
-        ) : null}
-        {figures.withheldTax > 0 ? (
-          <div>
-            <dt>{t('figures.withheldTax')}</dt>
-            <dd className={styles['info']}>{formatMoney(figures.withheldTax)}</dd>
-          </div>
-        ) : null}
-      </dl>
 
-      <section className={styles['section']} aria-labelledby="fest-days">
-        <h3 id="fest-days" className={styles['sectionTitle']}>
-          {t('festDetail.days')}
-        </h3>
-        {days.length === 0 ? <p className={styles['muted']}>{t('festDetail.noDays')}</p> : null}
-        {days.map((day) => (
-          <div key={day.shiftId} className={styles['day']}>
-            <Link
-              to={`${base}/tage/${day.shiftId}`}
-              className={styles['dayHead']}
-              data-cancelled={day.status === 'cancelled' ? 'true' : undefined}
-            >
-              <span className={styles['entryText']}>
-                <span>{formatDay(day.date)}</span>
-                {dayMeta(day) ? <span className={styles['dayMeta']}>{dayMeta(day)}</span> : null}
-              </span>
-              <span>{formatMoney(day.income, day.hasEstimates)}</span>
-            </Link>
-            <ul className={styles['entries']}>
-              {day.entries.map((entry) => (
-                <EntryRow
-                  key={entry.entryId}
-                  to={`${base}/buchungen/${entry.entryId}`}
-                  category={entry.category}
-                  amount={entry.amount}
-                  certainty={entry.certainty}
-                  note={
-                    [entry.isShared ? t('festDetail.shared') : null, entry.note]
-                      .filter(Boolean)
-                      .join(' · ') || undefined
-                  }
-                />
-              ))}
-            </ul>
+        <dl className={styles['calc']}>
+          <div>
+            <dt>{t('figures.gross')}</dt>
+            <dd data-testid="gross-detail">{formatMoney(figures.gross)}</dd>
           </div>
-        ))}
+          <div>
+            <dt>{t('festDetail.minusDeductions')}</dt>
+            <dd data-testid="deductions">{formatMoney(figures.deductions)}</dd>
+          </div>
+          <div className={styles['calcTotal']}>
+            <dt>{t('festDetail.equalsNet')}</dt>
+            <dd>{formatMoney(figures.net, figures.hasEstimates)}</dd>
+          </div>
+        </dl>
+
+        <dl className={styles['tiles']}>
+          <div>
+            <dt>{t('figures.grossPerDay')}</dt>
+            <dd>
+              {figures.grossPerDay === null ? t('common.none') : formatMoney(figures.grossPerDay)}
+            </dd>
+          </div>
+          <div>
+            <dt>{t('figures.workdaysLabel')}</dt>
+            <dd>{String(figures.workdays)}</dd>
+          </div>
+          {figures.workedMinutes !== null ? (
+            <div>
+              <dt>{t('figures.hours')}</dt>
+              <dd>
+                {t('figures.hoursValue', { hours: HOURS.format(figures.workedMinutes / 60) })}
+              </dd>
+            </div>
+          ) : null}
+          {figures.grossPerHour !== null ? (
+            <div>
+              <dt>{t('figures.grossPerHour')}</dt>
+              <dd>{formatMoney(figures.grossPerHour)}</dd>
+            </div>
+          ) : null}
+        </dl>
       </section>
 
-      <section className={styles['section']} aria-labelledby="fest-posts">
-        <h3 id="fest-posts" className={styles['sectionTitle']}>
-          {t('festDetail.festEntries')}
-        </h3>
-        {fest.status === 'awaiting_back_payment' && !hasBackPayment ? (
-          <Link to={`${base}/posten`} className={styles['open']}>
-            <span>{t('festDetail.backPaymentOpen')}</span>
-            <span>{t('festDetail.addBackPayment')}</span>
-          </Link>
-        ) : null}
-        {festEntries.length === 0 ? (
-          <p className={styles['muted']}>{t('festDetail.noFestEntries')}</p>
+      <Section id="fest-days" title={t('festDetail.days')}>
+        {days.length === 0 ? (
+          <p className={listStyles['hint']}>{t('festDetail.noDays')}</p>
         ) : (
-          <ul className={styles['entries']}>
-            {festEntries.map((entry) => (
-              <EntryRow
-                key={entry.id}
-                to={`${base}/buchungen/${entry.id}`}
-                category={entry.category}
-                amount={entry.amount}
-                certainty={entry.certainty}
-                note={entry.note ?? undefined}
-              />
-            ))}
+          <ul className={listStyles['group']}>
+            {days.map((day) => {
+              const shown = day.entries.filter(
+                (entry) => directionOf(entry.category) !== 'expense',
+              );
+              const expenseCount = day.entries.length - shown.length;
+              const meta = [
+                dayMeta(day),
+                expenseCount > 0 ? plural('festDetail.deductionCount', expenseCount) : null,
+              ]
+                .filter(Boolean)
+                .join(' · ');
+              return (
+                <li key={day.shiftId}>
+                  <Link
+                    to={`${base}/tage/${day.shiftId}`}
+                    className={`${String(listStyles['row'])} ${String(styles['dayHead'])}`}
+                    data-cancelled={day.status === 'cancelled' ? 'true' : undefined}
+                  >
+                    <span className={listStyles['rowText']}>
+                      <span>{formatDay(day.date)}</span>
+                      {meta ? <span className={listStyles['sub']}>{meta}</span> : null}
+                    </span>
+                    <span className={listStyles['value']}>
+                      {formatMoney(day.income, day.hasEstimates)}
+                    </span>
+                    <Chevron />
+                  </Link>
+                  {shown.length > 0 ? (
+                    <ul className={styles['entries']}>
+                      {shown.map((entry) => (
+                        <EntryRow
+                          key={entry.entryId}
+                          nested
+                          to={`${base}/buchungen/${entry.entryId}`}
+                          category={entry.category}
+                          amount={entry.amount}
+                          certainty={entry.certainty}
+                          meta={
+                            [entry.isShared ? t('festDetail.shared') : null, entry.note]
+                              .filter(Boolean)
+                              .join(' · ') || undefined
+                          }
+                        />
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
           </ul>
         )}
-      </section>
+      </Section>
 
-      <section className={styles['actions']}>
-        <Link to={`${base}/eintragen`} className={styles['primary']}>
-          {t('today.addShift')}
-        </Link>
-        <Link to={`${base}/posten`} className={styles['secondary']}>
-          {t('today.addFestEntry')}
-        </Link>
-        {fest.status === 'running' ? (
-          <Button
-            fullWidth
-            onClick={() => {
-              setDialog('end');
-            }}
-          >
-            {t('festDetail.end')}
-          </Button>
+      <Section id="fest-deductions" title={t('festDetail.deductions')}>
+        {deductions.length === 0 ? (
+          <p className={listStyles['hint']}>{t('festDetail.noDeductions')}</p>
+        ) : (
+          <ul className={listStyles['group']}>
+            {deductions.map((item) => (
+              <EntryRow
+                key={item.key}
+                to={`${base}/buchungen/${item.entryId}`}
+                category={item.category}
+                amount={item.amount}
+                certainty={item.certainty}
+                meta={item.meta}
+              />
+            ))}
+            <li className={`${String(listStyles['row'])} ${String(listStyles['total'])}`}>
+              <span className={listStyles['rowText']}>{t('festDetail.deductionsTotal')}</span>
+              <span className={listStyles['value']} data-testid="deductions-total">
+                {formatMoney(subtractCents(ZERO_CENT, figures.deductions))}
+              </span>
+            </li>
+          </ul>
+        )}
+      </Section>
+
+      <Section id="fest-posts" title={t('festDetail.festEntries')}>
+        <ul className={listStyles['group']}>
+          {fest.status === 'awaiting_back_payment' && !hasBackPayment ? (
+            <li>
+              <Link to={`${base}/posten`} className={listStyles['row']}>
+                <span className={listStyles['rowText']}>{t('festDetail.backPaymentOpen')}</span>
+                <span className={`${String(listStyles['value'])} ${String(listStyles['action'])}`}>
+                  {t('festDetail.addBackPayment')}
+                </span>
+              </Link>
+            </li>
+          ) : null}
+          {otherFestEntries.map((entry) => (
+            <EntryRow
+              key={entry.id}
+              to={`${base}/buchungen/${entry.id}`}
+              category={entry.category}
+              amount={entry.amount}
+              certainty={entry.certainty}
+              meta={entry.note ?? undefined}
+            />
+          ))}
+          <li>
+            <Link
+              to={`${base}/posten`}
+              className={`${String(listStyles['row'])} ${String(listStyles['action'])}`}
+            >
+              <Plus size={18} strokeWidth={2} aria-hidden="true" />
+              <span className={listStyles['rowText']}>{t('festDetail.addPost')}</span>
+            </Link>
+          </li>
+        </ul>
+        {festEntries.length === 0 ? (
+          <p className={listStyles['hint']}>{t('festDetail.noFestEntries')}</p>
         ) : null}
-        {fest.status === 'awaiting_back_payment' ? (
-          <Button
-            fullWidth
-            onClick={() => {
-              void useCases.changeFestStatus(fest.id, { type: 'close' }).then(() => {
-                showToast({ text: t('toast.festClosed') });
-              });
-            }}
-          >
-            {t('festDetail.close')}
-          </Button>
-        ) : null}
-        {fest.status === 'closed' ? (
-          <Button
-            fullWidth
-            onClick={() => {
-              void useCases
-                .changeFestStatus(fest.id, { type: 'reopen', to: 'running' })
-                .then(() => {
-                  showToast({ text: t('toast.festReopened') });
+      </Section>
+
+      <Section id="fest-manage" label={t('festDetail.manage')}>
+        <div className={listStyles['group']}>
+          {fest.status === 'running' ? (
+            <button
+              type="button"
+              className={`${String(listStyles['row'])} ${String(listStyles['action'])}`}
+              onClick={() => {
+                setDialog('end');
+              }}
+            >
+              {t('festDetail.end')}
+            </button>
+          ) : null}
+          {fest.status === 'awaiting_back_payment' ? (
+            <button
+              type="button"
+              className={`${String(listStyles['row'])} ${String(listStyles['action'])}`}
+              onClick={() => {
+                void useCases.changeFestStatus(fest.id, { type: 'close' }).then(() => {
+                  showToast({ text: t('toast.festClosed') });
                 });
+              }}
+            >
+              {t('festDetail.close')}
+            </button>
+          ) : null}
+          {fest.status === 'closed' ? (
+            <button
+              type="button"
+              className={`${String(listStyles['row'])} ${String(listStyles['action'])}`}
+              onClick={() => {
+                void useCases
+                  .changeFestStatus(fest.id, { type: 'reopen', to: 'running' })
+                  .then(() => {
+                    showToast({ text: t('toast.festReopened') });
+                  });
+              }}
+            >
+              {t('festDetail.reopen')}
+            </button>
+          ) : null}
+          <Link
+            to={`${base}/bearbeiten`}
+            className={`${String(listStyles['row'])} ${String(listStyles['action'])}`}
+          >
+            {t('festDetail.edit')}
+          </Link>
+          <button
+            type="button"
+            className={`${String(listStyles['row'])} ${String(listStyles['danger'])}`}
+            onClick={() => {
+              setDialog('delete');
             }}
           >
-            {t('festDetail.reopen')}
-          </Button>
-        ) : null}
-        <Link to={`${base}/bearbeiten`} className={styles['secondary']}>
-          {t('today.editFest')}
-        </Link>
-        <button
-          type="button"
-          className={styles['danger']}
-          onClick={() => {
-            setDialog('delete');
-          }}
-        >
-          {t('festDetail.delete')}
-        </button>
-      </section>
+            {t('festDetail.delete')}
+          </button>
+        </div>
+      </Section>
+
+      <EntryActionBar festId={fest.id} />
 
       {dialog === 'end' ? (
         <ConfirmDialog

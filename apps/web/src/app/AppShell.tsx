@@ -50,7 +50,7 @@ export function AppShell() {
 
   return (
     <div className={styles['shell']}>
-      <header className={styles['header']}>
+      <header className={styles['header']} data-sub={handle?.back ? 'true' : 'false'}>
         {handle?.back ? (
           <button
             type="button"

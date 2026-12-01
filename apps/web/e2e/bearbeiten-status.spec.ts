@@ -11,10 +11,10 @@ async function festWithDay(page: Page) {
   await page.goto('./#/feste/neu');
   await page.getByLabel('Name').fill('Volksfest Musterstadt');
   await page.getByRole('button', { name: 'Fest anlegen' }).click();
-  await page.getByRole('link', { name: 'Schicht eintragen' }).click();
+  await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
   await tap(page, '333');
   await page.getByRole('button', { name: 'Speichern' }).click();
-  await page.getByRole('link', { name: 'Volksfest Musterstadt', exact: true }).click();
+  await page.getByRole('link', { name: 'Details zu Volksfest Musterstadt' }).click();
   await expect(page.getByTestId('net')).toHaveText(/^333,00\s€$/);
 }
 
@@ -68,7 +68,7 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
       .getByRole('dialog')
       .getByRole('button', { name: 'Ja, Nachzahlung kommt noch' })
       .click();
-    await expect(page.getByText('Nachzahlung offen · Volksfest / Bierzelt')).toBeVisible();
+    await expect(page.getByTestId('fest-status')).toHaveText('Nachzahlung offen');
 
     // Auf „Heute“ erscheint der Hinweis.
     await page
@@ -96,7 +96,7 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
     await expect(page.getByTestId('net')).toHaveText(/^399,00\s€$/);
 
     await page.getByRole('button', { name: 'Wieder öffnen' }).click();
-    await expect(page.getByText('Läuft · Volksfest / Bierzelt')).toBeVisible();
+    await expect(page.getByTestId('fest-status')).toHaveText('Läuft');
   });
 
   test('[FA-FEST-03] Fest löschen mit Rückfrage', async ({ page }) => {

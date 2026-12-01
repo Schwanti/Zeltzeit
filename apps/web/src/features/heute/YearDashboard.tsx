@@ -2,7 +2,7 @@
  * Dashboard „Dein Jahr“ auf der Startseite (Konzept, Abschnitt 6a; FA-DSH-01 bis -12).
  * Listen mit Zahlen im Vordergrund, keine Kacheln. Blöcke ohne Daten entfallen.
  */
-import { ZERO_CENT, subtractCents, type Dashboard } from '@zeltzeit/core';
+import { ZERO_CENT, subtractCents, type Cent, type Dashboard } from '@zeltzeit/core';
 import { Link } from 'react-router';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { plural, t, type MessageKey } from '../../i18n/index.ts';
@@ -28,40 +28,45 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
         {t('dashboard.title', { year })}
       </h2>
 
-      {yearSummary ? (
-        <Link to="/auswertung" className={styles['hero']}>
-          <span className={styles['label']}>{t('dashboard.netYear', { year })}</span>
-          <span className={styles['heroNumber']} data-testid="dashboard-net">
-            {formatMoney(yearSummary.net, yearSummary.hasEstimates)}
-          </span>
-          {yearSummary.hasEstimates ? (
-            <span className={styles['muted']}>{t('common.hasEstimates')}</span>
-          ) : null}
-        </Link>
-      ) : (
-        <p className={styles['muted']}>{t('dashboard.noYear', { year })}</p>
-      )}
+      <div className={styles['card']}>
+        {yearSummary ? (
+          <Link to="/auswertung" className={styles['hero']}>
+            <span className={styles['label']}>{t('dashboard.netYear', { year })}</span>
+            <span className={styles['heroNumber']} data-testid="dashboard-net">
+              {formatMoney(yearSummary.net, yearSummary.hasEstimates)}
+            </span>
+            {yearSummary.hasEstimates ? (
+              <span className={styles['muted']}>{t('common.hasEstimates')}</span>
+            ) : null}
+          </Link>
+        ) : (
+          <p className={styles['muted']}>{t('dashboard.noYear', { year })}</p>
+        )}
 
-      {yearSummary ? (
-        <dl className={styles['figures']}>
-          <div>
-            <dt>{t('dashboard.fests')}</dt>
-            <dd>{String(yearSummary.festCount)}</dd>
-          </div>
-          <div>
-            <dt>{t('figures.workdaysLabel')}</dt>
-            <dd>{String(yearSummary.workdays)}</dd>
-          </div>
-          <div>
-            <dt>{t('dashboard.netPerDay')}</dt>
-            <dd>
-              {yearSummary.netPerDay === null
-                ? t('common.none')
-                : formatMoney(yearSummary.netPerDay)}
-            </dd>
-          </div>
-        </dl>
-      ) : null}
+        {yearSummary ? (
+          <dl className={styles['figures']}>
+            <div>
+              <dt>{t('dashboard.fests')}</dt>
+              <dd>{String(yearSummary.festCount)}</dd>
+            </div>
+            <div>
+              <dt>{t('figures.workdaysLabel')}</dt>
+              <dd>{String(yearSummary.workdays)}</dd>
+            </div>
+            <div>
+              <dt>{t('dashboard.netPerDay')}</dt>
+              <dd>
+                {yearSummary.netPerDay === null
+                  ? t('common.none')
+                  : formatMoney(yearSummary.netPerDay)}
+              </dd>
+            </div>
+          </dl>
+        ) : null}
+        {yearSummary ? (
+          <MonthBars months={dashboard.months.current} today={dashboard.today} />
+        ) : null}
+      </div>
 
       <ul className={styles['list']}>
         {comparison ? (
@@ -161,6 +166,46 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
         {t('dashboard.more')}
       </Link>
     </section>
+  );
+}
+
+const MONTH_SHORT = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+
+/** Netto je Monat als schlichte Balken; der laufende Monat in der Akzentfarbe (FA-DSH-01). */
+function MonthBars({
+  months,
+  today,
+}: {
+  readonly months: readonly Cent[];
+  readonly today: string;
+}) {
+  const current = Number(today.slice(5, 7)) - 1;
+  const highest = Math.max(1, ...months);
+  return (
+    <ol className={styles['bars']} aria-label={t('dashboard.months')}>
+      {months.map((amount, index) => (
+        <li
+          key={index}
+          className={styles['bar']}
+          data-current={index === current ? 'true' : undefined}
+        >
+          <span
+            className={styles['barFill']}
+            style={{ height: `${String(Math.max(0, Math.round((amount / highest) * 100)))}%` }}
+            aria-hidden="true"
+          />
+          <span className={styles['barLabel']} aria-hidden="true">
+            {MONTH_SHORT[index]}
+          </span>
+          <span className="visually-hidden">
+            {t('dashboard.monthValue', {
+              month: t(`month.${String(index)}` as MessageKey),
+              amount: formatMoney(amount),
+            })}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }
 

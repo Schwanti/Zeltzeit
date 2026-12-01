@@ -3,23 +3,30 @@
  * kommen ausschließlich von hier. Keine Einzelwerte in Komponenten.
  *
  * Gestaltungsregeln (ANFORDERUNGEN.md, 3.2): Graustufen plus genau eine Akzentfarbe,
- * Systemschrift, kleine Radien, keine Verläufe, keine Schatten-Stapel.
+ * Systemschrift, gruppierte Listen auf grauer Fläche, keine Verläufe, keine Schatten-Stapel.
  * Kontraste erfüllen WCAG 2.2 AA in Hell und Dunkel (NFA-BAR-01).
  */
 
 :root {
   color-scheme: light dark;
 
-  /* Farben – hell */
-  --color-bg: #ffffff;
-  --color-surface: #f2f2ef;
-  --color-text: #1a1a18;
-  --color-text-muted: #5f5f5a;
-  --color-line: #e2e2de;
+  /* Farben – hell: Graustufen plus eine Akzentfarbe, Gruppen wie in iOS-Listen */
+  --color-bg: #f2f2f4; /* Grundfläche hinter den Gruppen */
+  --color-surface: #ffffff; /* Karten und Listen-Gruppen */
+  --color-tile: #f2f2f4; /* Kennzahl-Kacheln innerhalb einer Karte */
+  --color-fill: #e3e3e8; /* Hintergrund von Umschaltern */
+  --color-bar: rgb(249 249 251 / 96%); /* Leisten unten und oben */
+  --color-text: #1c1c1e;
+  --color-text-muted: #5f5f64;
+  --color-line: #e5e5ea;
+  --color-chevron: #b4b4b9;
   --color-accent: #1d5ba6;
   --color-accent-text: #1d5ba6;
+  --color-accent-strong: #174a87;
+  --color-accent-soft: #e8f0fa;
+  --color-accent-muted: #a9c2e3;
   --color-on-accent: #ffffff;
-  --color-scrim: rgb(0 0 0 / 40%);
+  --color-scrim: rgb(0 0 0 / 35%);
   --color-focus: #1d5ba6;
 
   /* Abstände: 4/8-px-Raster (NFA-DES-07) */
@@ -32,25 +39,36 @@
   --space-7: 48px;
   --space-8: 64px;
 
-  /* Schrift: Systemschrift, zwei Stärken (NFA-DES-05) */
-  --font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Schrift: Systemschrift, zwei Stärken plus fett für große Titel (NFA-DES-05) */
+  --font-family: -apple-system, system-ui, 'Segoe UI', Roboto, sans-serif;
+  --font-size-xxs: 0.75rem; /* 12 px: Kachel-Beschriftung */
   --font-size-xs: 0.8125rem; /* 13 px: Beschriftungen */
   --font-size-sm: 0.9375rem; /* 15 px */
-  --font-size-md: 1rem; /* 16 px: Fließtext */
+  --font-size-md: 1.0625rem; /* 17 px: Fließtext und Listenzeilen */
   --font-size-lg: 1.0625rem; /* 17 px: Überschrift Kopfzeile */
   --font-size-xl: 1.25rem; /* 20 px */
-  --font-size-number: 2rem; /* 32 px: Summen */
+  --font-size-title: 1.875rem; /* 30 px: großer Seitentitel */
+  --font-size-number: 2.5rem; /* 40 px: Summen */
   --font-size-hero: 2.75rem; /* 44 px: wichtigste Zahl */
+  --font-size-amount: 3.5rem; /* 56 px: Betragseingabe */
   --font-weight-regular: 400;
   --font-weight-strong: 600;
+  --font-weight-bold: 700;
   --line-height: 1.35;
+  --letter-spacing-tight: -0.02em;
+  --letter-spacing-caps: 0.04em;
 
   /* Formen */
-  --radius-sm: 4px;
-  --radius-md: 8px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-pill: 999px;
   --touch-target: 44px; /* NFA-BAR-02 */
-  --header-height: 56px;
+  --row-height: 50px;
+  --header-height: 52px;
   --nav-height: 64px;
+  --action-bar-height: 74px;
 
   /* Bewegung: nur funktional, kurz (NFA-DES-09) */
   --motion-fast: 150ms;
@@ -59,13 +77,20 @@
 /* Dunkelmodus: folgt dem System, außer es ist manuell „hell“ gewählt (NFA-DES-10). */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-bg: #121212;
-    --color-surface: #232321;
-    --color-text: #f1f1ee;
-    --color-text-muted: #a6a6a0;
-    --color-line: #2e2e2b;
+    --color-bg: #000000;
+    --color-surface: #1c1c1e;
+    --color-tile: #2c2c2e;
+    --color-fill: #2c2c2e;
+    --color-bar: rgb(22 22 24 / 96%);
+    --color-text: #f2f2f7;
+    --color-text-muted: #a1a1a8;
+    --color-line: #38383a;
+    --color-chevron: #5a5a5f;
     --color-accent: #8db8f2;
     --color-accent-text: #8db8f2;
+    --color-accent-strong: #b5d0f5;
+    --color-accent-soft: #1b2c44;
+    --color-accent-muted: #3a5274;
     --color-on-accent: #0e1a2b;
     --color-scrim: rgb(0 0 0 / 60%);
     --color-focus: #8db8f2;
@@ -73,13 +98,20 @@
 }
 
 :root[data-theme='dark'] {
-  --color-bg: #121212;
-  --color-surface: #232321;
-  --color-text: #f1f1ee;
-  --color-text-muted: #a6a6a0;
-  --color-line: #2e2e2b;
+  --color-bg: #000000;
+  --color-surface: #1c1c1e;
+  --color-tile: #2c2c2e;
+  --color-fill: #2c2c2e;
+  --color-bar: rgb(22 22 24 / 96%);
+  --color-text: #f2f2f7;
+  --color-text-muted: #a1a1a8;
+  --color-line: #38383a;
+  --color-chevron: #5a5a5f;
   --color-accent: #8db8f2;
   --color-accent-text: #8db8f2;
+  --color-accent-strong: #b5d0f5;
+  --color-accent-soft: #1b2c44;
+  --color-accent-muted: #3a5274;
   --color-on-accent: #0e1a2b;
   --color-scrim: rgb(0 0 0 / 60%);
   --color-focus: #8db8f2;
