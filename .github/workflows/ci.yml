@@ -107,7 +107,7 @@ jobs:
   e2e:
     name: E2E (${{ matrix.project }})
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
@@ -129,7 +129,17 @@ jobs:
 
       - name: Playwright-Browser installieren
         working-directory: apps/web
-        run: npx playwright install --with-deps ${{ startsWith(matrix.project, 'mobile-webkit') && 'webkit' || 'chromium' }}
+        # Der Ubuntu-Spiegel fällt gelegentlich aus. apt versucht einzelne Pakete mit kurzem
+        # Timeout mehrfach, die ganze Installation wird bis zu dreimal wiederholt.
+        run: |
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' \
+            | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null
+          for attempt in 1 2 3; do
+            timeout 480 npx playwright install --with-deps ${{ startsWith(matrix.project, 'mobile-webkit') && 'webkit' || 'chromium' }} && exit 0
+            echo "::warning::Browser-Installation fehlgeschlagen (Versuch $attempt von 3)"
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       - name: E2E-Tests
         working-directory: apps/web
@@ -150,7 +160,7 @@ jobs:
     # Abgleich mit zwei Geräten gegen eine lokale Supabase (M6-07, E2E-23).
     name: E2E Abgleich (lokale Supabase)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - name: Code auschecken
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -184,7 +194,17 @@ jobs:
 
       - name: Playwright-Browser installieren
         working-directory: apps/web
-        run: npx playwright install --with-deps chromium
+        # Der Ubuntu-Spiegel fällt gelegentlich aus. apt versucht einzelne Pakete mit kurzem
+        # Timeout mehrfach, die ganze Installation wird bis zu dreimal wiederholt.
+        run: |
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' \
+            | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null
+          for attempt in 1 2 3; do
+            timeout 480 npx playwright install --with-deps chromium && exit 0
+            echo "::warning::Browser-Installation fehlgeschlagen (Versuch $attempt von 3)"
+            sleep $((attempt * 30))
+          done
+          exit 1
 
       - name: Test mit zwei Geräten
         working-directory: apps/web
