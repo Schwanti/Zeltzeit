@@ -28,3 +28,15 @@ Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Vol
 ## Sprache der Domäne
 
 Fest · Schicht · Buchung (Einnahme, Ausgabe, Info-Posten) · Sammelbuchung · Nachzahlung · einbehaltene Steuer (nur Info, zählt nie) · Brutto (alles Erhaltene) · Netto (Brutto − eigene Ausgaben) · Arbeitstag (endet um 06:00).
+
+## Agent-Skills
+
+Projekt-Skills aus `mattpocock/skills` liegen in `.claude/skills/` (Stand in `skills-lock.json`, aktualisieren mit `npx skills update -p`). Bei Widersprüchen gelten die Harten Regeln oben.
+
+### Issue-Tracker
+
+Specs und Tickets als GitHub Issues in `Schwanti/Zeltzeit`, `docs/BACKLOG.md` bleibt die Meilenstein-Übersicht. Siehe `docs/agents/issue-tracker.md`.
+
+### Domänendoku
+
+Single-context: Glossar in `docs/KONZEPT.md` Abschnitt 3 (kein `GLOSSARY.md`), ADRs in `docs/adr/`. Siehe `docs/agents/domain.md`.

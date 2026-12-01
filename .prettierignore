@@ -6,3 +6,4 @@ package-lock.json
 private
 docs
 *.md
+.claude/skills
