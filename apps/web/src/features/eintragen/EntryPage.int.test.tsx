@@ -310,25 +310,23 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/eintragen`, app);
 
-    // Endbetrag-Fest: startet mit „Betrag“, Stunden × Lohn auf Wunsch.
-    expect(await screen.findByRole('radio', { name: 'Gesamtbetrag' })).toBeChecked();
-    await user.click(screen.getByRole('radio', { name: 'Stunden × Lohn' }));
+    // Endbetrag-Fest: startet mit dem Betrag, Stunden × Lohn auf Wunsch.
+    expect(await screen.findByLabelText('Betrag')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Aus Stunden berechnen' }));
     expect(screen.getByTestId('category-value')).toHaveTextContent('Lohn');
     expect(screen.getByLabelText('Stunden')).toHaveFocus();
 
     // Erst der Stundenlohn, dann die Stunden.
     await user.type(screen.getByLabelText('Stundenlohn'), '13,50');
-    expect(screen.getByTestId('computed-amount')).toHaveTextContent(
-      'Stunden und Stundenlohn eingeben',
-    );
+    expect(screen.getByTestId('computed-amount')).toHaveTextContent(/^0\s€$/);
     await user.type(screen.getByLabelText('Stunden'), '6,5');
-    expect(screen.getByTestId('computed-amount')).toHaveTextContent(/^= 87,75\s€$/);
+    expect(screen.getByTestId('computed-amount')).toHaveTextContent(/^87,75\s€$/);
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('gross');
 
     const [entry] = await entriesOf(app, fest.id);
     expect(entry).toMatchObject({ category: 'wage', amount: euro(87.75) });
-    expect(entry?.note).toMatch(/^6,5 h × 13,50\s€$/);
+    expect(entry?.note).toMatch(/^6,5 Std\. × 13,50\s€$/);
     expect((await app.useCases.getFestDetails(fest.id)).fest.hourlyRate).toBe(euro(13.5));
   });
 
@@ -338,10 +336,11 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
     await app.useCases.updateFest(fest.id, { hourlyRate: euro(14) });
     renderApp(`/feste/${fest.id}/eintragen`, app);
 
-    expect(await screen.findByRole('radio', { name: 'Stunden × Lohn' })).toBeChecked();
+    expect(await screen.findByRole('button', { name: 'Betrag direkt eingeben' })).toBeVisible();
+    expect(screen.queryByLabelText('Betrag')).not.toBeInTheDocument();
     expect(screen.getByLabelText('Stundenlohn')).toHaveValue('14');
     await user.type(screen.getByLabelText('Stunden'), '7:30');
-    expect(screen.getByTestId('computed-amount')).toHaveTextContent(/^= 105,00\s€$/);
+    expect(screen.getByTestId('computed-amount')).toHaveTextContent(/^105,00\s€$/);
     await user.click(screen.getByText('Mehr Angaben'));
     await user.type(screen.getByLabelText(/Notiz/), 'Glühweinstand');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
@@ -349,14 +348,14 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
 
     const [entry] = await entriesOf(app, fest.id);
     expect(entry).toMatchObject({ category: 'wage', amount: euro(105) });
-    expect(entry?.note).toMatch(/^7,5 h × 14,00\s€ · Glühweinstand$/);
+    expect(entry?.note).toMatch(/^7,5 Std\. × 14,00\s€ · Glühweinstand$/);
   });
 
   it('erlaubt auch bei Stundenlohn den Gesamtbetrag ohne Stunden', async () => {
     const user = userEvent.setup();
     const { app, fest } = await prepare({ payModel: 'hourly' });
     renderApp(`/feste/${fest.id}/eintragen`, app);
-    await user.click(await screen.findByRole('radio', { name: 'Gesamtbetrag' }));
+    await user.click(await screen.findByRole('button', { name: 'Betrag direkt eingeben' }));
     await tap(user, '96');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('gross');
@@ -386,7 +385,7 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/eintragen`, app);
     await user.click(await screen.findByRole('radio', { name: 'Ausgabe' }));
-    expect(screen.queryByRole('radio', { name: 'Stunden × Lohn' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Aus Stunden berechnen' })).not.toBeInTheDocument();
   });
 });
 

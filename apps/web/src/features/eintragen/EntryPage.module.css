@@ -186,28 +186,97 @@
   text-align: right;
 }
 
-/* Stunden × Lohn (Regel 17): zwei Felder, darunter der ausgerechnete Betrag groß. */
-.hoursGroup {
-  width: 100%;
+/* Stunden × Lohn (Regel 17): Rechenzeile unter dem ausgerechneten Betrag. */
+.amountField[data-empty='true'] {
+  color: var(--color-chevron);
 }
 
-.hoursInput {
-  width: 6em;
-  min-height: var(--touch-target);
-  padding: 0 var(--space-2);
+.formula {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-2);
+}
+
+.factor {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.factorBox {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  min-height: 52px;
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.factorBox:focus-within {
+  border-color: var(--color-accent);
+}
+
+.factorBox[data-invalid='true'] {
+  border-color: var(--color-text);
+}
+
+.factorInput {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
   border: 0;
-  border-radius: var(--radius-sm);
-  background: var(--color-tile);
+  background: transparent;
   color: var(--color-text);
   font: inherit;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-strong);
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-bold);
   text-align: right;
 }
 
-.computed {
-  font-size: var(--font-size-number);
-  font-weight: var(--font-weight-bold);
-  letter-spacing: var(--letter-spacing-tight);
+.factorInput:focus {
+  outline: none;
+}
+
+.factorInput::placeholder {
+  color: var(--color-chevron);
+}
+
+.factorUnit {
+  flex-shrink: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.factorLabel {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
   text-align: center;
+}
+
+.times {
+  padding-top: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xl);
+}
+
+.modeLink {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 0;
+  background: none;
+  color: var(--color-accent-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
 }

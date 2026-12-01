@@ -98,18 +98,18 @@ test.describe('Eintragen', () => {
     await page.getByRole('button', { name: 'Fest anlegen' }).click();
 
     await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
-    await expect(page.getByRole('radio', { name: 'Stunden × Lohn' })).toBeChecked();
+    await expect(page.getByRole('button', { name: 'Betrag direkt eingeben' })).toBeVisible();
     // Reihenfolge egal: erst der Stundenlohn, dann die Stunden.
     await page.getByLabel('Stundenlohn').fill('13,50');
     await page.getByLabel('Stunden', { exact: true }).fill('6,5');
-    await expect(page.getByTestId('computed-amount')).toHaveText(/^= 87,75\s€$/);
+    await expect(page.getByTestId('computed-amount')).toHaveText(/^87,75\s€$/);
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByTestId('gross')).toHaveText(/^87,75\s€$/);
 
     // Am nächsten Tag ist der Stundenlohn vorbelegt; Gesamtbetrag geht weiterhin.
     await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
     await expect(page.getByLabel('Stundenlohn')).toHaveValue('13,50');
-    await page.getByRole('radio', { name: 'Gesamtbetrag' }).check({ force: true });
+    await page.getByRole('button', { name: 'Betrag direkt eingeben' }).click();
     await page.getByRole('radio', { name: /^Gestern,/ }).check({ force: true });
     await page.getByLabel('Betrag', { exact: true }).fill('100');
     await page.getByRole('button', { name: 'Speichern' }).click();

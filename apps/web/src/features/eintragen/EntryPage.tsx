@@ -29,7 +29,7 @@ import {
   type Id,
   type IsoDate,
 } from '@zeltzeit/core';
-import { Check } from 'lucide-react';
+import { Check, Clock, Pencil } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
@@ -302,7 +302,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
       setError(parsed.message);
       return;
     }
-    // Die Rechnung bleibt in der Notiz nachvollziehbar, z. B. „6,5 h × 13,50 €“.
+    // Die Rechnung bleibt in der Notiz nachvollziehbar, z. B. „6,5 Std. × 13,50 €“.
     const hourlyNote = parsed.hourly
       ? t('entry.hoursNote', {
           hours: formatHours(parsed.hourly.seconds),
@@ -437,128 +437,137 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
         }}
       />
 
-      {hoursAvailable ? (
-        <Segmented
-          legend={t('entry.amountMode')}
-          name="amount-mode"
-          value={amountMode}
-          options={[
-            { value: 'total', label: t('entry.modeTotal') },
-            { value: 'hours', label: t('entry.modeHours') },
-          ]}
-          onChange={(next) => {
-            setAmountMode(next);
-            setError(undefined);
-            // Stunden × Lohn ist Lohn; der Tagesverdienst wäre hier die falsche Kategorie.
-            if (next === 'hours' && category === defaultDailyCategory('commission')) {
-              setCategory('wage');
-            }
-          }}
-        />
-      ) : null}
-
-      {mode === 'hours' ? (
-        <div className={styles['amountRow']}>
-          <div className={`${String(listStyles['group'])} ${String(styles['hoursGroup'])}`}>
-            <div className={listStyles['row']}>
-              <label htmlFor={hoursId} className={listStyles['rowText']}>
-                {t('entry.hours')}
-              </label>
-              <input
-                ref={hoursRef}
-                id={hoursId}
-                className={styles['hoursInput']}
-                type="text"
-                inputMode="decimal"
-                autoComplete="off"
-                placeholder={t('entry.hoursPlaceholder')}
-                value={hoursInput}
-                aria-invalid={error ? true : undefined}
-                onChange={(event) => {
-                  setHoursInput(sanitizeHoursInput(event.target.value));
-                  setError(undefined);
-                }}
-              />
-              <span className={listStyles['valueMuted']} aria-hidden="true">
-                {t('entry.hoursUnit')}
+      <div className={styles['amountRow']}>
+        {mode === 'hours' ? (
+          <>
+            {/* Der Betrag bleibt an seinem Platz und wird aus der Rechenzeile ausgerechnet. */}
+            <p
+              className={styles['amountField']}
+              data-testid="computed-amount"
+              data-empty={parsedAmount.ok ? undefined : 'true'}
+              aria-live="polite"
+            >
+              {parsedAmount.ok ? formatMoney(parsedAmount.value) : t('entry.computedEmpty')}
+            </p>
+            <div className={styles['formula']}>
+              <div className={styles['factor']}>
+                <div className={styles['factorBox']} data-invalid={error ? 'true' : undefined}>
+                  <input
+                    ref={hoursRef}
+                    id={hoursId}
+                    className={styles['factorInput']}
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder={t('entry.hoursPlaceholder')}
+                    value={hoursInput}
+                    aria-invalid={error ? true : undefined}
+                    onChange={(event) => {
+                      setHoursInput(sanitizeHoursInput(event.target.value));
+                      setError(undefined);
+                    }}
+                  />
+                  <span className={styles['factorUnit']} aria-hidden="true">
+                    {t('entry.hoursUnit')}
+                  </span>
+                </div>
+                <label htmlFor={hoursId} className={styles['factorLabel']}>
+                  {t('entry.hours')}
+                </label>
+              </div>
+              <span className={styles['times']} aria-hidden="true">
+                {t('entry.times')}
               </span>
+              <div className={styles['factor']}>
+                <div className={styles['factorBox']} data-invalid={error ? 'true' : undefined}>
+                  <input
+                    id={rateId}
+                    className={styles['factorInput']}
+                    type="text"
+                    inputMode="decimal"
+                    autoComplete="off"
+                    placeholder={t('entry.ratePlaceholder')}
+                    value={rateInput}
+                    aria-invalid={error ? true : undefined}
+                    onChange={(event) => {
+                      setRateInput(sanitizeAmountInput(event.target.value));
+                      setError(undefined);
+                    }}
+                  />
+                  <span className={styles['factorUnit']} aria-hidden="true">
+                    {t('entry.rateUnit')}
+                  </span>
+                </div>
+                <label htmlFor={rateId} className={styles['factorLabel']}>
+                  {t('entry.rate')}
+                </label>
+              </div>
             </div>
-            <div className={listStyles['row']}>
-              <label htmlFor={rateId} className={listStyles['rowText']}>
-                {t('entry.rate')}
-              </label>
+          </>
+        ) : (
+          <>
+            <label htmlFor={amountId} className="visually-hidden">
+              {t('entry.amount')}
+            </label>
+            <div className={styles['amountField']} data-invalid={error ? 'true' : undefined}>
+              {direction === 'expense' ? (
+                <span className={styles['sign']} aria-hidden="true">
+                  {t('entry.minusSign')}
+                </span>
+              ) : null}
               <input
-                id={rateId}
-                className={styles['hoursInput']}
+                ref={amountRef}
+                id={amountId}
+                className={styles['amountInput']}
                 type="text"
                 inputMode="decimal"
+                enterKeyHint="done"
                 autoComplete="off"
                 placeholder={t('entry.amountPlaceholder')}
-                value={rateInput}
+                value={input}
+                size={Math.max(1, input.length)}
                 aria-invalid={error ? true : undefined}
+                aria-describedby={error ? `${amountId}-error` : undefined}
                 onChange={(event) => {
-                  setRateInput(sanitizeAmountInput(event.target.value));
+                  setInput(sanitizeAmountInput(event.target.value));
                   setError(undefined);
                 }}
               />
-              <span className={listStyles['valueMuted']} aria-hidden="true">
-                {t('entry.rateUnit')}
+              <span className={styles['currency']} aria-hidden="true">
+                {t('entry.currency')}
               </span>
             </div>
-          </div>
-          <p className={styles['computed']} data-testid="computed-amount" aria-live="polite">
-            {parsedAmount.ok
-              ? t('entry.computed', { amount: formatMoney(parsedAmount.value) })
-              : t('entry.computedEmpty')}
+          </>
+        )}
+        {amountHint ? <p className={styles['amountHint']}>{amountHint}</p> : null}
+        {error ? (
+          <p id={`${amountId}-error`} role="alert" className={styles['error']}>
+            {error}
           </p>
-          {amountHint ? <p className={styles['amountHint']}>{amountHint}</p> : null}
-          {error ? (
-            <p role="alert" className={styles['error']}>
-              {error}
-            </p>
-          ) : null}
-        </div>
-      ) : (
-        <div className={styles['amountRow']}>
-          <label htmlFor={amountId} className="visually-hidden">
-            {t('entry.amount')}
-          </label>
-          <div className={styles['amountField']} data-invalid={error ? 'true' : undefined}>
-            {direction === 'expense' ? (
-              <span className={styles['sign']} aria-hidden="true">
-                {t('entry.minusSign')}
-              </span>
-            ) : null}
-            <input
-              ref={amountRef}
-              id={amountId}
-              className={styles['amountInput']}
-              type="text"
-              inputMode="decimal"
-              enterKeyHint="done"
-              autoComplete="off"
-              placeholder={t('entry.amountPlaceholder')}
-              value={input}
-              size={Math.max(1, input.length)}
-              aria-invalid={error ? true : undefined}
-              aria-describedby={error ? `${amountId}-error` : undefined}
-              onChange={(event) => {
-                setInput(sanitizeAmountInput(event.target.value));
-                setError(undefined);
-              }}
-            />
-            <span className={styles['currency']} aria-hidden="true">
-              {t('entry.currency')}
-            </span>
-          </div>
-          {amountHint ? <p className={styles['amountHint']}>{amountHint}</p> : null}
-          {error ? (
-            <p id={`${amountId}-error`} role="alert" className={styles['error']}>
-              {error}
-            </p>
-          ) : null}
-        </div>
-      )}
+        ) : null}
+        {hoursAvailable ? (
+          <button
+            type="button"
+            className={styles['modeLink']}
+            onClick={() => {
+              const next = amountMode === 'hours' ? 'total' : 'hours';
+              setAmountMode(next);
+              setError(undefined);
+              // Stunden × Lohn ist Lohn; der Tagesverdienst wäre hier die falsche Kategorie.
+              if (next === 'hours' && category === defaultDailyCategory('commission')) {
+                setCategory('wage');
+              }
+            }}
+          >
+            {amountMode === 'hours' ? (
+              <Pencil size={16} strokeWidth={2} aria-hidden="true" />
+            ) : (
+              <Clock size={16} strokeWidth={2} aria-hidden="true" />
+            )}
+            {t(amountMode === 'hours' ? 'entry.useTotal' : 'entry.useHours')}
+          </button>
+        ) : null}
+      </div>
 
       {canPickDay ? (
         <Segmented
