@@ -65,6 +65,8 @@
   --radius-xl: 16px;
   --radius-pill: 999px;
   --touch-target: 44px; /* NFA-BAR-02 */
+  /* Abstand zum Home-Balken des iPhones; als Token, damit Tests ihn nachstellen können. */
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
   --row-height: 50px;
   --header-height: 52px;
   --nav-height: 64px;
