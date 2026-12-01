@@ -3,11 +3,13 @@
  * Adaptern (Dexie, Anmeldung, Uhr, ID-Generator, Protokoll) verbunden werden.
  */
 import {
+  createSync,
   createUseCases,
   parseSettings,
   type AuthPort,
   type AuthUser,
   type Id,
+  type RemoteStore,
 } from '@zeltzeit/core';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -17,12 +19,14 @@ import { createDexieRepositories } from './adapters/dexieRepositories.ts';
 import {
   consoleLogger,
   createDexieSettingsStore,
+  createDexieSyncStateStore,
   createIdGenerator,
   createStoragePersistence,
   loadLocalUser,
   systemClock,
 } from './adapters/environment.ts';
 import { createAuthClient, createLocalAuth, createSupabaseAuth } from './adapters/supabaseAuth.ts';
+import { createSupabaseRemote } from './adapters/supabaseRemote.ts';
 import { AuthGate } from './app/AuthGate.tsx';
 import { t } from './i18n/index.ts';
 import './ui/global.css';
@@ -32,14 +36,23 @@ import { applyTheme } from './ui/theme.ts';
  * Supabase, wenn konfiguriert (apps/web/.env.production). Ohne Konfiguration oder mit
  * VITE_AUTH_MODE=local (E2E-Tests) läuft die App lokal ohne Konto und ohne Netzwerk.
  */
-function chooseAuth(localUserId: Id): { auth: AuthPort; legacyOwnerId: Id | null } {
+function chooseAuth(localUserId: Id): {
+  auth: AuthPort;
+  legacyOwnerId: Id | null;
+  remote: RemoteStore | null;
+} {
   const url = import.meta.env['VITE_SUPABASE_URL'] as string | undefined;
   const anonKey = import.meta.env['VITE_SUPABASE_ANON_KEY'] as string | undefined;
   if (import.meta.env['VITE_AUTH_MODE'] === 'local' || !url || !anonKey) {
-    return { auth: createLocalAuth(localUserId), legacyOwnerId: null };
+    return { auth: createLocalAuth(localUserId), legacyOwnerId: null, remote: null };
   }
   const config = { url, anonKey };
-  return { auth: createSupabaseAuth(config, createAuthClient(config)), legacyOwnerId: localUserId };
+  const client = createAuthClient(config);
+  const remote = createSupabaseRemote(config, async () => {
+    const { data } = await client.getSession();
+    return data.session?.access_token ?? null;
+  });
+  return { auth: createSupabaseAuth(config, client), legacyOwnerId: localUserId, remote };
 }
 
 async function bootstrap(rootElement: HTMLElement) {
@@ -47,7 +60,7 @@ async function bootstrap(rootElement: HTMLElement) {
   const ids = createIdGenerator(systemClock);
   const settings = createDexieSettingsStore(db);
   const localUser = await loadLocalUser(db, ids);
-  const { auth, legacyOwnerId } = chooseAuth(localUser.id());
+  const { auth, legacyOwnerId, remote } = chooseAuth(localUser.id());
   // Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt; nach der
   // Anmeldung gelten die Einstellungen des Kontos.
   applyTheme(parseSettings(await settings.load(localUser.id())).theme);
@@ -65,9 +78,27 @@ async function bootstrap(rootElement: HTMLElement) {
       storage,
     });
 
+  const syncState = createDexieSyncStateStore(db);
+  const syncFor = remote
+    ? (user: AuthUser) =>
+        createSync({
+          ...repositories,
+          remote,
+          syncState,
+          currentUser: { id: () => user.id },
+          clock: systemClock,
+          logger: consoleLogger,
+        })
+    : undefined;
+
   createRoot(rootElement).render(
     <StrictMode>
-      <AuthGate auth={auth} createUseCases={useCasesFor} legacyOwnerId={legacyOwnerId}>
+      <AuthGate
+        auth={auth}
+        createUseCases={useCasesFor}
+        createSync={syncFor}
+        legacyOwnerId={legacyOwnerId}
+      >
         <App />
       </AuthGate>
     </StrictMode>,

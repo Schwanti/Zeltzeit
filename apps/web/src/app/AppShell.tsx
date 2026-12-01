@@ -1,12 +1,21 @@
-import { ChartColumn, ChevronLeft, Clock, List, Settings, type LucideIcon } from 'lucide-react';
-import { NavLink, Outlet, useMatches, useNavigate } from 'react-router';
-import { t, type MessageKey } from '../i18n/index.ts';
+import {
+  ChartColumn,
+  ChevronLeft,
+  Clock,
+  CloudOff,
+  List,
+  Settings,
+  type LucideIcon,
+} from 'lucide-react';
+import { Link, NavLink, Outlet, useMatches, useNavigate } from 'react-router';
+import { plural, t, type MessageKey } from '../i18n/index.ts';
 import styles from './AppShell.module.css';
 import type { RouteHandle } from './routes.tsx';
 import { ToastProvider } from './Toast.tsx';
 import { useEffect } from 'react';
 import { applyTheme } from '../ui/theme.ts';
 import { useLiveQuery } from './useLiveQuery.ts';
+import { useSync } from './SyncContext.tsx';
 
 interface NavItem {
   readonly to: string;
@@ -54,6 +63,7 @@ export function AppShell() {
           </button>
         ) : null}
         <h1 className={styles['title']}>{t(titleKey)}</h1>
+        <SyncIndicator />
       </header>
 
       <ToastProvider>
@@ -80,5 +90,31 @@ export function AppShell() {
         ))}
       </nav>
     </div>
+  );
+}
+
+/**
+ * Hinweis in der Kopfzeile, solange etwas nicht abgeglichen ist (FA-SYN-03). Führt zu
+ * den Einstellungen mit Status und „Jetzt abgleichen“.
+ */
+function SyncIndicator() {
+  const sync = useSync();
+  if (!sync) return null;
+  const { state, pending } = sync.status;
+  const show = state === 'offline' || state === 'error' || (state === 'idle' && pending > 0);
+  if (!show) return null;
+  return (
+    <Link
+      to="/einstellungen"
+      className={styles['sync']}
+      aria-label={
+        pending > 0
+          ? `${t('sync.indicator')}: ${plural('sync.pending', pending)}`
+          : t('sync.indicator')
+      }
+    >
+      <CloudOff size={20} strokeWidth={1.75} aria-hidden="true" />
+      {pending > 0 ? <span>{String(pending)}</span> : null}
+    </Link>
   );
 }

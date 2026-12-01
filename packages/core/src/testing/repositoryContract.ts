@@ -330,6 +330,46 @@ export function describeRepositoryContract(
       });
     });
 
+    describe('[IT-CON-08] Fassungen vom Server übernehmen (Abgleich)', () => {
+      it('putSynced schreibt neue und vorhandene Datensätze unverändert, mit beliebiger Revision', async () => {
+        const adapters = await createAdapters();
+        const data = sample();
+        await store(adapters, data);
+        const changes: Id[] = [];
+        adapters.fests.subscribe((change) => changes.push(change.id));
+        const remoteFest = { ...data.fest, name: 'Vom Server', rev: 7, updatedAt: LATER };
+        const { fest: newFest } = aFest({ name: 'Neu vom Server' }).build();
+        const deleted = { ...newFest, rev: 3, deletedAt: LATER };
+
+        await adapters.fests.putSynced(TEST_OWNER_ID, [remoteFest, deleted]);
+
+        expect(await adapters.fests.get(TEST_OWNER_ID, data.fest.id)).toEqual(remoteFest);
+        expect(await adapters.fests.get(TEST_OWNER_ID, newFest.id)).toBeUndefined();
+        expect(
+          await adapters.fests.get(TEST_OWNER_ID, newFest.id, { includeDeleted: true }),
+        ).toEqual(deleted);
+        expect(changes.sort()).toEqual([data.fest.id, newFest.id].sort());
+        // Danach geht es mit der nächsten Revision normal weiter.
+        await adapters.fests.update(next(remoteFest, { name: 'Wieder lokal' }));
+        expect((await adapters.fests.get(TEST_OWNER_ID, data.fest.id))?.rev).toBe(8);
+      });
+
+      it('putSynced lehnt fremde Besitzer ab und ändert nichts', async () => {
+        const adapters = await createAdapters();
+        const data = sample();
+        await store(adapters, data);
+        const { fest: foreign } = aFest({ ownerId: OTHER_OWNER }).build();
+        await expect(adapters.fests.putSynced(TEST_OWNER_ID, [foreign])).rejects.toThrow(
+          ConflictError,
+        );
+        await adapters.fests.create(foreign);
+        await expect(
+          adapters.fests.putSynced(TEST_OWNER_ID, [{ ...foreign, ownerId: TEST_OWNER_ID }]),
+        ).rejects.toThrow(ConflictError);
+        expect(await adapters.fests.listAll(TEST_OWNER_ID)).toEqual([data.fest]);
+      });
+    });
+
     describe('[IT-CON-05] IDs', () => {
       it('übernimmt die vom Gerät erzeugte ID unverändert', async () => {
         const adapters = await createAdapters();

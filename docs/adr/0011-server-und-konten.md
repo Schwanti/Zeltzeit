@@ -36,7 +36,7 @@ Die Architektur ist darauf vorbereitet (ADR 0009): Ports und Adapter, UUIDv7, `o
 
 - Die Oberfläche liest und schreibt weiter über die Use Cases in die **lokale Datenbank (Dexie)**. Dadurch bleibt alles schnell, und Eintragen geht auch ohne Netz.
 - Ein **Sync-Dienst** im Adapter-Bereich gleicht die lokale Datenbank mit dem Server ab:
-  - **Hochladen:** Datensätze, deren lokale `rev` größer ist als die zuletzt hochgeladene, werden gesendet. Die Warteschlange ergibt sich aus einer Tabelle `syncState` (Schema-Version 2).
+  - **Hochladen:** Datensätze, deren lokale `rev` größer ist als die zuletzt hochgeladene, werden gesendet. Welche Revision der Server sicher kennt, steht je Konto als JSON in der Tabelle `meta` (`sync:<ownerId>`); eine neue Schema-Version ist dafür nicht nötig. Der Server meldet beim Hochladen, welche Datensätze er übernommen hat (`return=representation`); verworfene gelten weiter als ausstehend.
   - **Herunterladen:** alles mit `server_updated_at` nach dem letzten Abgleich.
   - **Konflikte:** Höhere `rev` gewinnt; bei gleicher `rev` gewinnt das spätere `updatedAt`. Die unterlegene Fassung wird protokolliert, nicht still verworfen.
   - **Auslöser:** App-Start, Anmeldung, Netz wieder da (`online`), kurz nach jeder lokalen Änderung, und alle paar Minuten, solange die App offen ist.
@@ -68,3 +68,5 @@ Die Architektur ist darauf vorbereitet (ADR 0009): Ports und Adapter, UUIDv7, `o
 - Verdienstdaten liegen auf Servern in der EU. Sobald andere Personen die App nutzen, sind Datenschutzerklärung, Impressum und Konto-Löschung Pflicht.
 - Bestehende Regeln werden angepasst: CLAUDE.md Regel 8, RB-01, RB-02, NFA-SIC-01, NFA-KOM-04.
 - Neue Tests: Row-Level-Security-Tests gegen eine lokale Supabase in der CI, Sync-Tests mit Fake-Server, E2E mit lokaler Supabase.
+- Umgesetzt (M6-03): Abgleichsregel `isNewerVersion` im Core (`domain/sync.ts`), Dienst `createSync` (`application/sync.ts`), REST-Adapter ohne zusätzliche Bibliothek (`apps/web/src/adapters/supabaseRemote.ts`). „Alle Daten löschen“ löscht weich, damit die Löschung andere Geräte erreicht.
+- Bekannte Grenze: „Backup wiederherstellen“ setzt die Revisionen nicht hoch. Ist eine Fassung auf dem Server neuer, gewinnt beim nächsten Abgleich der Server. Für das Wiederherstellen mit Konto braucht es später eine eigene Lösung.

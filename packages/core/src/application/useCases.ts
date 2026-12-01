@@ -64,6 +64,7 @@ import type {
   FestRepository,
   IdGenerator,
   Logger,
+  Repository,
   ShiftRepository,
   TransactionRunner,
 } from '../ports/index.ts';
@@ -1083,14 +1084,19 @@ export function createUseCases(deps: Dependencies) {
     },
 
     /**
-     * Alle eigenen Daten endgültig löschen (FA-DAT-07). Die Oberfläche verlangt vorher
-     * die Eingabe „LÖSCHEN“. Einstellungen des Geräts bleiben erhalten.
+     * Alle eigenen Daten löschen (FA-DAT-07). Die Oberfläche verlangt vorher die Eingabe
+     * „LÖSCHEN“. Gelöscht wird weich (Soft Delete), damit der Abgleich die Löschung auf
+     * Server und andere Geräte bringt (ADR 0011). Einstellungen des Geräts bleiben.
      */
     async deleteAllData(): Promise<void> {
       await transaction.run(async () => {
-        await entries.replaceAll(owner(), []);
-        await shifts.replaceAll(owner(), []);
-        await fests.replaceAll(owner(), []);
+        const deletedAt = toTimestamp(clock.now());
+        for (const repository of [entries, shifts, fests] as const) {
+          for (const record of await repository.listAll(owner())) {
+            if (record.deletedAt !== null) continue;
+            await (repository as Repository<BaseRecord>).update(touch(record, { deletedAt }));
+          }
+        }
       });
       logger.info('Alle Daten gelöscht');
     },

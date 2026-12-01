@@ -6,3 +6,4 @@ export * from './builders.ts';
 export * from './inMemory.ts';
 export * from './repositoryContract.ts';
 export * from './memoryAuth.ts';
+export * from './memoryRemote.ts';

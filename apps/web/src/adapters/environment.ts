@@ -6,12 +6,12 @@ import {
   uuidV7,
   type Clock,
   type CurrentUser,
-  type DeviceSettings,
   type DeviceSettingsStore,
   type Id,
   type IdGenerator,
   type Logger,
   type StoragePersistence,
+  type SyncStateStore,
 } from '@zeltzeit/core';
 import type { ZeltzeitDb } from './db.ts';
 
@@ -47,9 +47,18 @@ export async function loadLocalUser(db: ZeltzeitDb, ids: IdGenerator): Promise<C
  * Kaputte Werte liefert `load` als `undefined`; der Core setzt dann Standardwerte ein.
  */
 export function createDexieSettingsStore(db: ZeltzeitDb): DeviceSettingsStore {
-  const key = (ownerId: Id) => `settings:${ownerId}`;
+  return createDexieJsonStore(db, 'settings');
+}
+
+/** Fortschritt des Abgleichs je Konto (ADR 0011), ebenfalls als JSON in `meta`. */
+export function createDexieSyncStateStore(db: ZeltzeitDb): SyncStateStore {
+  return createDexieJsonStore(db, 'sync');
+}
+
+function createDexieJsonStore(db: ZeltzeitDb, prefix: string) {
+  const key = (ownerId: Id) => `${prefix}:${ownerId}`;
   return {
-    async load(ownerId) {
+    async load(ownerId: Id): Promise<unknown> {
       const stored = await db.meta.get(key(ownerId));
       if (!stored) return undefined;
       try {
@@ -58,8 +67,8 @@ export function createDexieSettingsStore(db: ZeltzeitDb): DeviceSettingsStore {
         return undefined;
       }
     },
-    async save(ownerId, settings: DeviceSettings) {
-      await db.meta.put({ key: key(ownerId), value: JSON.stringify(settings) });
+    async save(ownerId: Id, value: unknown): Promise<void> {
+      await db.meta.put({ key: key(ownerId), value: JSON.stringify(value) });
     },
   };
 }

@@ -19,6 +19,7 @@ import {
 } from '@zeltzeit/core';
 import { useId, useState } from 'react';
 import { useAuth } from '../../app/AuthContext.tsx';
+import { useSync, type SyncStatus } from '../../app/SyncContext.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useNavigate } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
@@ -381,11 +382,27 @@ function Defaults({ settings }: { readonly settings: DeviceSettings }) {
   );
 }
 
-/** Konto und Abmelden (FA-KON-03); im lokalen Modus ohne Konto nur ein Hinweis. */
+const TIME = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' });
+
+/** Stand des Abgleichs in Worten (FA-SYN-03). */
+export function syncStatusText(status: SyncStatus): string {
+  if (status.state === 'syncing') return t('sync.syncing');
+  if (status.state === 'offline') return t('sync.offline');
+  if (status.state === 'error') return t('sync.error');
+  if (status.pending > 0) return plural('sync.pending', status.pending);
+  return status.lastSyncedAt
+    ? t('sync.syncedAt', { time: TIME.format(status.lastSyncedAt) })
+    : t('sync.notYet');
+}
+
+/** Konto, Abgleich und Abmelden (FA-KON-03, FA-SYN-03); im lokalen Modus nur ein Hinweis. */
 function AccountSection() {
   const session = useAuth();
+  const sync = useSync();
+  const [confirmSignOut, setConfirmSignOut] = useState(false);
   if (!session) return null;
   const { auth, user } = session;
+  const pending = sync?.status.pending ?? 0;
   return (
     <section className={styles['section']} aria-labelledby="account-title">
       <h2 id="account-title" className={styles['title']}>
@@ -396,11 +413,49 @@ function AccountSection() {
       ) : (
         <>
           <p className={styles['text']}>{t('settings.signedInAs', { email: user.email })}</p>
-          <Button fullWidth onClick={() => void auth.signOut()}>
+          {sync ? (
+            <>
+              <p className={styles['muted']} role="status" data-testid="sync-status">
+                {syncStatusText(sync.status)}
+              </p>
+              <Button
+                fullWidth
+                disabled={sync.status.state === 'syncing'}
+                onClick={() => void sync.runNow()}
+              >
+                {t('sync.now')}
+              </Button>
+            </>
+          ) : null}
+          <Button
+            fullWidth
+            onClick={() => {
+              if (pending > 0) setConfirmSignOut(true);
+              else void auth.signOut();
+            }}
+          >
             {t('settings.signOut')}
           </Button>
         </>
       )}
+      {confirmSignOut ? (
+        <ConfirmDialog
+          title={t('settings.signOut')}
+          message={plural('settings.signOutPending', pending)}
+          actions={[
+            {
+              label: t('settings.signOutConfirm'),
+              onSelect: () => {
+                setConfirmSignOut(false);
+                void auth.signOut();
+              },
+            },
+          ]}
+          onCancel={() => {
+            setConfirmSignOut(false);
+          }}
+        />
+      ) : null}
     </section>
   );
 }

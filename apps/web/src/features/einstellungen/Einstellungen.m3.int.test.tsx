@@ -130,7 +130,7 @@ describe('[FA-DAT-07] Alle Daten löschen', () => {
 
     expect(await screen.findByText('Gerade läuft kein Fest.')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
-    expect(await app.fests.listAll(IN_MEMORY_OWNER_ID)).toEqual([]);
+    expect(await app.fests.listByOwner(IN_MEMORY_OWNER_ID)).toEqual([]);
   });
 
   it('bricht ab, ohne etwas zu löschen', async () => {
