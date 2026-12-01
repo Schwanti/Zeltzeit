@@ -98,7 +98,7 @@ button.row {
 /* Aktionsleiste über der Navigation: Einnahme | Ausgabe (NFA-BED-01, im Daumenbereich). */
 .actionBar {
   position: fixed;
-  inset: auto 0 calc(var(--nav-height) + env(safe-area-inset-bottom));
+  inset: auto 0 calc(var(--nav-height) + var(--safe-bottom));
   z-index: 1;
   display: grid;
   grid-template-columns: 3fr 2fr;
