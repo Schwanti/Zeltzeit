@@ -129,6 +129,8 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen G
 
 **Pull Requests:** PWA (M5-01, M5-02) · Härtung (M5-03, M5-04, M5-05) · Release (M5-06 bis M5-09)
 
+**Stand Härtung:** M5-03 Content Security Policy im Build (nur App und eigene Supabase-Adresse), geprüft per Unit- und E2E-Test sowie gegen den echten Server; Fremdanfragen prüft E2E-18. M5-04: axe-Prüfung nach WCAG 2.2 AA auf allen Bildschirmen hell und dunkel ohne Befund (E2E-19); schmale Bildschirme bereits mit NFA-KOM-03 geprüft. M5-05: Budget nach Entscheidung vom 01.12.2026 auf 230 KB angehoben (NFA-PER-04), Prüfung `npm run size` in der CI; Stand 214 KB gzip (react-dom 68, React Router 32, Dexie 31, Zod 27, Supabase-Anmeldung 23, App und Core 39). Nachladen einzelner Seiten spart nur ~4 KB und wurde verworfen; `zod/mini` spart geschätzt 15–20 KB.
+
 ## Nach 1.0
 
 Alle Soll- und Kann-Anforderungen, priorisiert nach dem Feedback aus der ersten Saison mit der App.

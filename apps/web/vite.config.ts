@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 import { VitePWA } from 'vite-plugin-pwa';
+import { contentSecurityPolicy } from './src/csp.ts';
 
 /** Version aus package.json, angezeigt in den Einstellungen (FA-APP-04). */
 const { version } = JSON.parse(
@@ -17,6 +18,17 @@ export default defineConfig(({ mode }) => {
     base: env['VITE_BASE'] ?? '/',
     plugins: [
       react(),
+      {
+        name: 'zeltzeit-csp',
+        apply: 'build',
+        transformIndexHtml: (html: string) =>
+          html.replace(
+            '<meta charset="utf-8" />',
+            `<meta charset="utf-8" />\n    <meta http-equiv="Content-Security-Policy" content="${contentSecurityPolicy(
+              process.env['VITE_AUTH_MODE'] === 'local' ? undefined : env['VITE_SUPABASE_URL'],
+            )}" />`,
+          ),
+      },
       // Installierbar und offline startbar (FA-APP-01, NFA-KOM-04, ADR 0001). Updates
       // werden nur auf Bestätigung übernommen (FA-APP-02): registerType 'prompt'.
       VitePWA({
