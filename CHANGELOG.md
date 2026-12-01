@@ -1,0 +1,47 @@
+# Änderungsprotokoll
+
+Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semver.org/lang/de/), Aufbau nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/) (ADR 0008).
+
+## [Unveröffentlicht]
+
+## [0.9.0] – 2026-12-01 (Release-Kandidat für 1.0.0)
+
+Erste vollständige Fassung. Version 1.0.0 folgt nach der Prüfung auf echten Geräten (TESTKONZEPT.md, Abschnitt 7).
+
+### Erfassen
+
+- Feste anlegen, bearbeiten, beenden, mit offener Nachzahlung führen, abschließen und wieder öffnen
+- Schicht eintragen mit wenigen Taps: Tagesverdienst als Standard, Zahlentastatur des Handys, Arbeitstag endet um 06:00
+- Beträge für mehrere Tage, gleichmäßig oder selbst verteilt
+- Fest-Posten: Nachzahlung, Bonus, Unterkunft, einbehaltene Steuer (nur Info)
+- Tage bearbeiten: Uhrzeiten (auch über Mitternacht), Rolle, Schichtart, ausgefallen; Tag löschen
+- Buchungen bearbeiten und löschen mit „Rückgängig“
+
+### Auswerten
+
+- Fest-Detail mit Brutto, Abzügen, Netto, Ø pro Tag und Stunde
+- Startseite mit „Dein Jahr“: Netto, Vergleich zum Vorjahr bis heute, bestes Fest, bester Tag, offene Nachzahlungen, Ø pro Wochentag, Abzüge nach Art
+- Fest-Liste nach Jahren mit Filter „Nachzahlung offen“, Auswertung über alle Jahre
+
+### Konto und Abgleich
+
+- Anmeldung mit Google oder mit E-Mail und Passwort, Passwort vergessen
+- Daten auf dem Server (Supabase, EU) mit Zugriffsschutz je Konto
+- Offline eintragen; Abgleich, sobald wieder Netz da ist, auch zwischen mehreren Geräten
+- Daten aus der Zeit vor den Konten einmalig ins Konto übernehmen
+
+### Daten
+
+- Backup exportieren und wiederherstellen, auch mit Konto
+- Import aus einem einfachen Format, z. B. aus Notizen mit Hilfe einer KI
+- CSV-Export für Excel und Numbers
+- Backup-Erinnerung, Alle Daten löschen
+
+### App
+
+- Installierbar auf iPhone, Android und PC; startet offline; Updates nur auf Bestätigung
+- Hell und Dunkel, Vergütung bei neuen Festen voreinstellbar
+- Content Security Policy, geprüft auf Barrierefreiheit nach WCAG 2.2 AA
+
+[Unveröffentlicht]: https://github.com/Schwanti/Zeltzeit/compare/v0.9.0...HEAD
+[0.9.0]: https://github.com/Schwanti/Zeltzeit/releases/tag/v0.9.0
