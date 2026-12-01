@@ -5,13 +5,28 @@ import { describe, expect, it } from 'vitest';
 import { renderApp, setupApp } from '../../test/renderApp.tsx';
 
 describe('Heute', () => {
-  it('[FA-APP-05] zeigt ohne Fest einen leeren Zustand mit „Neues Fest anlegen“', async () => {
+  it('[FA-APP-05] zeigt ohne Fest eine schmale Zeile „Neues Fest anlegen“', async () => {
     renderApp('/');
     expect(await screen.findByText('Gerade läuft kein Fest.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Neues Fest anlegen' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Neues Fest anlegen/ })).toHaveAttribute(
       'href',
       '/feste/neu',
     );
+    expect(screen.queryByRole('link', { name: 'Einnahme' })).not.toBeInTheDocument();
+  });
+
+  it('[FA-APP-05] bietet ohne laufendes Fest das letzte Fest an', async () => {
+    const app = setupApp();
+    const fest = await app.useCases.createFest({
+      name: 'Kellerfest Beispielhausen',
+      kind: 'folk_festival',
+    });
+    await app.useCases.addDayEntry({ festId: fest.id, amount: euro(222) });
+    await app.useCases.changeFestStatus(fest.id, { type: 'end', expectsBackPayment: false });
+    renderApp('/', app);
+    const last = await screen.findByRole('link', { name: /Zuletzt.*Kellerfest Beispielhausen/ });
+    expect(last).toHaveAttribute('href', `/feste/${fest.id}`);
+    expect(last).toHaveTextContent('222,00');
   });
 
   it('[FA-AUS-01] zeigt Zwischenstand und letzte Tage des laufenden Festes', async () => {
@@ -38,16 +53,21 @@ describe('Heute', () => {
     expect(
       await screen.findByRole('heading', { name: 'Volksfest Musterstadt' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Läuft seit Fr 11.09. · 4 Arbeitstage')).toBeInTheDocument();
+    expect(screen.getByText('Läuft seit Fr 11.09.')).toBeInTheDocument();
+    expect(screen.getByTestId('workdays')).toHaveTextContent('4');
     expect(screen.getByTestId('gross')).toHaveTextContent(/^≈ 1\.525,00\s€$/);
     expect(screen.getByText('enthält Schätzungen')).toBeInTheDocument();
     expect(screen.getByText('Ø Brutto/Tag').nextSibling).toHaveTextContent(/381,25/);
     expect(screen.getByText('Netto').nextSibling).toHaveTextContent(/1\.505,00/);
-    expect(screen.getByText('Abzüge').nextSibling).toHaveTextContent(/−20,00/);
+    expect(screen.getByRole('link', { name: 'Details zu Volksfest Musterstadt' })).toHaveAttribute(
+      'href',
+      `/feste/${fest.id}`,
+    );
 
-    const recent = within(screen.getByRole('region', { name: 'Letzte Tage' }));
+    // Heute (Fr 11.09.) ist eingetragen, deshalb keine Zeile „noch nichts eingetragen“.
+    const recent = within(screen.getByRole('region', { name: 'Tage dieses Festes' }));
     expect(recent.getAllByRole('listitem').map((li) => li.textContent.replace(/\s/g, ' '))).toEqual(
-      ['Mo 14.09.255,00 €', 'So 13.09.≈ 360,00 €', 'Sa 12.09.560,00 €'],
+      ['Mo 14.09.255,00 €', 'So 13.09.geschätzt≈ 360,00 €', 'Sa 12.09.560,00 €'],
     );
   });
 
@@ -55,8 +75,11 @@ describe('Heute', () => {
     const app = setupApp();
     await app.useCases.createFest({ name: 'Hochzeit Familie Muster', kind: 'wedding' });
     renderApp('/', app);
-    expect(await screen.findByText('Noch keine Tage eingetragen.')).toBeInTheDocument();
-    expect(screen.getByText('0 Arbeitstage')).toBeInTheDocument();
+    const open = await screen.findByRole('link', {
+      name: /Fr 11\.09\. · heute.*noch nichts eingetragen/,
+    });
+    expect(open).toHaveAttribute('href', expect.stringMatching(/\/eintragen$/));
+    expect(screen.getByTestId('workdays')).toHaveTextContent('0');
     expect(screen.getByText('Ø Brutto/Tag').nextSibling).toHaveTextContent('–');
   });
 

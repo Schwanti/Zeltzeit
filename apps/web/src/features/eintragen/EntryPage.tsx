@@ -11,6 +11,8 @@ import {
   addDays,
   datesBetween,
   defaultDailyCategory,
+  directionOf,
+  divideCents,
   isIsoDate,
   parseAmount,
   subtractCents,
@@ -23,8 +25,9 @@ import {
   type Id,
   type IsoDate,
 } from '@zeltzeit/core';
+import { Check } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
@@ -34,7 +37,11 @@ import { Chip, ChipGroup } from '../../ui/Chip.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
 import { TextField } from '../../ui/Field.tsx';
 import { amountErrorText, formatDay, formatMoney } from '../../ui/format.ts';
+import { Chevron, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
+import { Segmented } from '../../ui/Segmented.tsx';
+import { Sheet } from '../../ui/Sheet.tsx';
+import sheetStyles from '../../ui/Sheet.module.css';
 import { categoryLabel } from '../feste/labels.ts';
 import styles from './EntryPage.module.css';
 import { inputFromCents, sanitizeAmountInput } from './amountInput.ts';
@@ -64,6 +71,13 @@ const FEST_CATEGORIES: readonly Category[] = [
   'other_expense',
 ];
 
+/** Einnahme oder Ausgabe; Info-Posten (Steuer) stehen bei den Einnahmen, zählen aber nie. */
+export type EntryDirection = 'income' | 'expense';
+
+export function directionGroup(category: Category): EntryDirection {
+  return directionOf(category) === 'expense' ? 'expense' : 'income';
+}
+
 function categoriesFor(level: EntryLevel, fest: Fest, current?: Category): Category[] {
   const standard = defaultDailyCategory(fest.payModel);
   const list =
@@ -75,6 +89,7 @@ function categoriesFor(level: EntryLevel, fest: Fest, current?: Category): Categ
 }
 
 type DateChoice = 'today' | 'yesterday' | 'other' | 'range';
+type DayMode = 'today' | 'yesterday' | 'other';
 
 /** Ergebnis der Datumswahl: Standard (aktueller Arbeitstag), ein Tag, mehrere Tage oder Fehler. */
 type ResolvedDates =
@@ -82,6 +97,10 @@ type ResolvedDates =
   | { readonly kind: 'single'; readonly date: IsoDate }
   | { readonly kind: 'multi'; readonly dates: IsoDate[] }
   | { readonly kind: 'invalid'; readonly message: string };
+
+function estimatedInitially(entry: EntryDetails['entry'] | undefined): boolean {
+  return entry?.certainty === 'estimated';
+}
 
 /** Anteil aus dem Eingabefeld; „0“ ist hier erlaubt (ein Tag kann leer ausgehen). */
 function parseShare(input: string): { ok: true; value: Cent } | { ok: false; message: string } {
@@ -103,6 +122,12 @@ export function EntryPage({ level }: { readonly level: EntryLevel }) {
   return <EntryForm key={query.data.fest.id} fest={query.data.fest} level={level} />;
 }
 
+/** Start als Ausgabe, wenn „− Ausgabe“ gewählt wurde (`?art=ausgabe`). */
+function useInitialDirection(): EntryDirection {
+  const [params] = useSearchParams();
+  return params.get('art') === 'ausgabe' ? 'expense' : 'income';
+}
+
 interface EntryFormProps {
   readonly fest: Fest;
   readonly level: EntryLevel;
@@ -115,7 +140,13 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
   const navigate = useNavigate();
   const showToast = useToast();
   const original = edit?.entry;
-  const categories = categoriesFor(level, fest, original?.category);
+  const allCategories = categoriesFor(level, fest, original?.category);
+  const initialDirection = useInitialDirection();
+  const [direction, setDirection] = useState<EntryDirection>(
+    original ? directionGroup(original.category) : initialDirection,
+  );
+  const categories = allCategories.filter((option) => directionGroup(option) === direction);
+  const [pickingCategory, setPickingCategory] = useState(false);
   const workday = useCases.currentWorkday();
   const editDates = edit?.dates ?? [];
 
@@ -123,6 +154,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
   const [category, setCategory] = useState<Category>(
     original?.category ?? categories[0] ?? 'other_income',
   );
+  const [showMore, setShowMore] = useState(Boolean(original?.note) || estimatedInitially(original));
   const [dateChoice, setDateChoice] = useState<DateChoice>(edit ? 'other' : 'today');
   const [otherDate, setOtherDate] = useState<string>(
     editDates.length === 1 ? (editDates[0] ?? '') : '',
@@ -294,6 +326,31 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
     }
   }
 
+  const dayMode: DayMode =
+    dateChoice === 'today' ? 'today' : dateChoice === 'yesterday' ? 'yesterday' : 'other';
+  const evenShare =
+    multiDates.length > 1 && parsedAmount.ok && !manual
+      ? divideCents(parsedAmount.value, multiDates.length)
+      : null;
+  const amountHint =
+    multiDates.length > 1
+      ? t('entry.multiHint', {
+          days: multiDates.length,
+          share:
+            evenShare === null || !parsedAmount.ok
+              ? ''
+              : t('entry.multiShare', {
+                  amount: formatMoney(
+                    evenShare,
+                    evenShare * multiDates.length !== parsedAmount.value,
+                  ),
+                }),
+        })
+      : direction === 'expense'
+        ? t('entry.expenseHint')
+        : null;
+  const canPickDay = level === 'day' && !edit;
+
   return (
     <form
       className={styles['form']}
@@ -305,11 +362,31 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
     >
       <p className={styles['festName']}>{fest.name}</p>
 
+      <Segmented
+        legend={t('entry.direction')}
+        name="direction"
+        value={direction}
+        options={[
+          { value: 'income', label: t('entry.income') },
+          { value: 'expense', label: t('entry.expense') },
+        ]}
+        onChange={(next) => {
+          setDirection(next);
+          const first = allCategories.find((option) => directionGroup(option) === next);
+          if (first) setCategory(first);
+        }}
+      />
+
       <div className={styles['amountRow']}>
-        <label htmlFor={amountId} className={styles['amountLabel']}>
+        <label htmlFor={amountId} className="visually-hidden">
           {t('entry.amount')}
         </label>
         <div className={styles['amountField']} data-invalid={error ? 'true' : undefined}>
+          {direction === 'expense' ? (
+            <span className={styles['sign']} aria-hidden="true">
+              {t('entry.minusSign')}
+            </span>
+          ) : null}
           <input
             ref={amountRef}
             id={amountId}
@@ -320,6 +397,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
             autoComplete="off"
             placeholder={t('entry.amountPlaceholder')}
             value={input}
+            size={Math.max(1, input.length)}
             aria-invalid={error ? true : undefined}
             aria-describedby={error ? `${amountId}-error` : undefined}
             onChange={(event) => {
@@ -331,6 +409,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
             {t('entry.currency')}
           </span>
         </div>
+        {amountHint ? <p className={styles['amountHint']}>{amountHint}</p> : null}
         {error ? (
           <p id={`${amountId}-error`} role="alert" className={styles['error']}>
             {error}
@@ -338,66 +417,58 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
         ) : null}
       </div>
 
-      {/* „Speichern“ direkt unter dem Betrag: auch bei offener Handy-Tastatur erreichbar. */}
-      <Button type="submit" variant="primary" fullWidth disabled={saving}>
-        {t('entry.save')}
-      </Button>
-
-      {edit && level === 'day' && editDates.length === 1 ? (
-        <label className={styles['rangeField']}>
-          <span>{t('entry.date')}</span>
-          <input
-            type="date"
-            className={styles['dateInput']}
-            value={otherDate}
-            max={workday}
-            onChange={(event) => {
-              setOtherDate(event.target.value);
-              setError(undefined);
-            }}
-          />
-        </label>
+      {canPickDay ? (
+        <Segmented
+          legend={t('entry.date')}
+          name="day"
+          value={dayMode}
+          options={[
+            {
+              value: 'today',
+              label: t('entry.todayShort'),
+              sub: formatDay(workday),
+              ariaLabel: t('entry.today', { date: formatDay(workday) }),
+            },
+            {
+              value: 'yesterday',
+              label: t('entry.yesterdayShort'),
+              sub: formatDay(addDays(workday, -1)),
+              ariaLabel: t('entry.yesterday', { date: formatDay(addDays(workday, -1)) }),
+            },
+            {
+              value: 'other',
+              label: t('entry.otherShort'),
+              sub: t('entry.otherSub'),
+              ariaLabel: t('entry.otherDays'),
+            },
+          ]}
+          onChange={(next) => {
+            setDateChoice(next === 'other' ? 'other' : next);
+            setError(undefined);
+          }}
+        />
       ) : null}
-      {edit && editDates.length > 1 ? (
-        <p className={styles['hint']}>
-          {t('entry.daysFixed', { dates: editDates.map(formatDay).join(', ') })}
-        </p>
-      ) : null}
 
-      {level === 'day' && !edit ? (
-        <ChipGroup legend={t('entry.date')}>
-          <Chip
-            name="date"
-            checked={dateChoice === 'today'}
-            onChange={() => {
-              setDateChoice('today');
-            }}
-            label={t('entry.today', { date: formatDay(workday) })}
-          />
-          <Chip
-            name="date"
-            checked={dateChoice === 'yesterday'}
-            onChange={() => {
-              setDateChoice('yesterday');
-            }}
-            label={t('entry.yesterday', { date: formatDay(addDays(workday, -1)) })}
-          />
-          <Chip
-            name="date"
-            checked={dateChoice === 'other'}
-            onChange={() => {
-              setDateChoice('other');
-            }}
-            label={t('entry.otherDate')}
-          />
-          <Chip
-            name="date"
-            checked={dateChoice === 'range'}
-            onChange={() => {
-              setDateChoice('range');
-            }}
-            label={t('entry.multiDay')}
-          />
+      {canPickDay && dayMode === 'other' ? (
+        <div className={styles['panel']}>
+          <ChipGroup legend={t('entry.otherKind')}>
+            <Chip
+              name="date-kind"
+              checked={dateChoice === 'other'}
+              onChange={() => {
+                setDateChoice('other');
+              }}
+              label={t('entry.otherDate')}
+            />
+            <Chip
+              name="date-kind"
+              checked={dateChoice === 'range'}
+              onChange={() => {
+                setDateChoice('range');
+              }}
+              label={t('entry.multiDay')}
+            />
+          </ChipGroup>
           {dateChoice === 'other' ? (
             <input
               type="date"
@@ -410,8 +481,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
                 setError(undefined);
               }}
             />
-          ) : null}
-          {dateChoice === 'range' ? (
+          ) : (
             <div className={styles['range']}>
               <label className={styles['rangeField']}>
                 <span>{t('entry.from')}</span>
@@ -440,12 +510,33 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
                 />
               </label>
             </div>
-          ) : null}
-        </ChipGroup>
+          )}
+        </div>
+      ) : null}
+
+      {edit && level === 'day' && editDates.length === 1 ? (
+        <label className={`${String(styles['panel'])} ${String(styles['rangeField'])}`}>
+          <span>{t('entry.date')}</span>
+          <input
+            type="date"
+            className={styles['dateInput']}
+            value={otherDate}
+            max={workday}
+            onChange={(event) => {
+              setOtherDate(event.target.value);
+              setError(undefined);
+            }}
+          />
+        </label>
+      ) : null}
+      {edit && editDates.length > 1 ? (
+        <p className={styles['hint']}>
+          {t('entry.daysFixed', { dates: editDates.map(formatDay).join(', ') })}
+        </p>
       ) : null}
 
       {multiDates.length > 1 ? (
-        <div className={styles['shares']}>
+        <div className={styles['panel']}>
           <label className={styles['switch']}>
             <span>{t('entry.manualShares')}</span>
             <input
@@ -505,32 +596,65 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
         </div>
       ) : null}
 
-      <ChipGroup legend={t('entry.category')}>
-        {categories.map((option) => (
-          <Chip
-            key={option}
-            name="category"
-            checked={category === option}
-            onChange={() => {
-              setCategory(option);
-            }}
-            label={categoryLabel(option)}
-          />
-        ))}
-      </ChipGroup>
+      <div className={listStyles['group']}>
+        <button
+          type="button"
+          className={listStyles['row']}
+          aria-haspopup="dialog"
+          onClick={() => {
+            setPickingCategory(true);
+          }}
+        >
+          <span className={listStyles['rowText']}>{t('entry.category')}</span>
+          <span className={listStyles['valueMuted']} data-testid="category-value">
+            {categoryLabel(category)}
+          </span>
+          <Chevron />
+        </button>
+        <details
+          className={styles['more']}
+          open={showMore}
+          onToggle={(event) => {
+            setShowMore(event.currentTarget.open);
+          }}
+        >
+          <summary className={listStyles['row']}>
+            <span className={listStyles['rowText']}>{t('entry.more')}</span>
+            <span className={listStyles['valueMuted']}>
+              {estimated ? t('entry.moreEstimated') : t('entry.moreSummary')}
+            </span>
+          </summary>
+          <label className={`${String(listStyles['row'])} ${String(styles['switchRow'])}`}>
+            <span className={listStyles['rowText']}>{t('entry.estimated')}</span>
+            <input
+              type="checkbox"
+              role="switch"
+              className={styles['switchInput']}
+              checked={estimated}
+              onChange={(event) => {
+                setEstimated(event.target.checked);
+              }}
+            />
+          </label>
+          <div className={styles['noteField']}>
+            <TextField
+              label={t('entry.note')}
+              value={note}
+              onChange={setNote}
+              maxLength={1000}
+              multiline
+              optional
+            />
+          </div>
+        </details>
+      </div>
       {category === 'tax_withheld' ? <p className={styles['hint']}>{t('entry.taxInfo')}</p> : null}
 
-      <label className={styles['switch']}>
-        <span>{t('entry.estimated')}</span>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={estimated}
-          onChange={(event) => {
-            setEstimated(event.target.checked);
-          }}
-        />
-      </label>
+      <Button type="submit" variant="primary" fullWidth disabled={saving}>
+        {multiDates.length > 1 && !edit
+          ? t('entry.saveDays', { days: multiDates.length })
+          : t('entry.save')}
+      </Button>
 
       {original ? (
         <Button
@@ -557,17 +681,46 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
         </Button>
       ) : null}
 
-      <details className={styles['note']} open={original?.note ? true : undefined}>
-        <summary>{t('entry.addNote')}</summary>
-        <TextField
-          label={t('entry.note')}
-          value={note}
-          onChange={setNote}
-          maxLength={1000}
-          multiline
-          optional
-        />
-      </details>
+      {pickingCategory ? (
+        <Sheet
+          title={t('entry.categoryTitle', {
+            direction: t(direction === 'expense' ? 'entry.expense' : 'entry.income'),
+          })}
+          onClose={() => {
+            setPickingCategory(false);
+          }}
+        >
+          <fieldset className={sheetStyles['options']}>
+            <legend className="visually-hidden">{t('entry.category')}</legend>
+            {categories.map((option) => (
+              <label key={option} className={sheetStyles['option']}>
+                <input
+                  type="radio"
+                  name="category"
+                  className="visually-hidden"
+                  checked={category === option}
+                  onChange={() => {
+                    setCategory(option);
+                    setPickingCategory(false);
+                  }}
+                />
+                <span className={sheetStyles['optionText']}>
+                  <span>{categoryLabel(option)}</span>
+                  {directionOf(option) === 'info' ? (
+                    <span className={sheetStyles['optionSub']}>{t('entry.infoOnly')}</span>
+                  ) : null}
+                </span>
+                <Check
+                  className={sheetStyles['check']}
+                  size={20}
+                  strokeWidth={2.4}
+                  aria-hidden="true"
+                />
+              </label>
+            ))}
+          </fieldset>
+        </Sheet>
+      ) : null}
     </form>
   );
 }

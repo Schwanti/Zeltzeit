@@ -2,7 +2,7 @@
   width: min(100% - 2 * var(--space-5), 420px);
   padding: var(--space-5);
   border: 0;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-xl);
   background: var(--color-bg);
   color: var(--color-text);
 }

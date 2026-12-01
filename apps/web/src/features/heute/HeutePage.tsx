@@ -1,17 +1,20 @@
 /**
  * Startbildschirm „Heute“ (Konzept, Abschnitt 6a; FA-FEST-09, FA-APP-05, FA-ABR-04).
  * Zeigt das laufende Fest mit dem jüngsten Eintrag; andere laufende Feste lassen sich
- * mit einem Tap wählen (`?fest=<id>`).
+ * mit einem Tap wählen (`?fest=<id>`). Ohne laufendes Fest bleibt oben nur eine schmale
+ * Karte, damit „Dein Jahr“ gleich sichtbar ist.
  */
-import { ZERO_CENT, subtractCents, type FestDetails, type Id } from '@zeltzeit/core';
+import type { FestDetails, Id } from '@zeltzeit/core';
+import { Plus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
-import { plural, t } from '../../i18n/index.ts';
-import { EmptyState } from '../../ui/EmptyState.tsx';
+import { useUseCases } from '../../app/UseCasesContext.tsx';
+import { t } from '../../i18n/index.ts';
 import { formatDay, formatMoney } from '../../ui/format.ts';
+import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
-import styles from './HeutePage.module.css';
 import { BackupReminderNotice } from './BackupReminderNotice.tsx';
+import styles from './HeutePage.module.css';
 import { YearDashboard } from './YearDashboard.tsx';
 
 const RECENT_DAYS = 3;
@@ -27,121 +30,163 @@ export function HeutePage() {
   return (
     <>
       <BackupReminderNotice />
-      {current ? (
-        <CurrentFest details={current} />
-      ) : (
-        <EmptyState
-          title={t('today.empty')}
-          hint={t('today.emptyHint')}
-          action={
-            <Link to="/feste/neu" className={styles['primaryLink']}>
-              {t('today.newFest')}
-            </Link>
-          }
-        />
-      )}
+      {current ? <CurrentFest details={current} /> : <NoRunningFest />}
 
       {otherRunning.length > 0 ? (
-        <section className={styles['section']} aria-labelledby="other-running">
-          <h2 id="other-running" className={styles['sectionTitle']}>
-            {t('today.otherRunning')}
-          </h2>
-          <ul className={styles['list']}>
+        <Section id="other-running" title={t('today.otherRunning')}>
+          <ul className={listStyles['group']}>
             {otherRunning.map((fest) => (
               <li key={fest.id}>
-                <Link to={`/?fest=${fest.id}`} className={styles['rowLink']}>
-                  {fest.name}
+                <Link to={`/?fest=${fest.id}`} className={listStyles['row']}>
+                  <span className={listStyles['rowText']}>{fest.name}</span>
+                  <Chevron />
                 </Link>
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
       ) : null}
 
       <YearDashboard />
 
-      {/* Hauptaktion unten angeheftet, mit dem Daumen erreichbar (NFA-BED-01, FA-DSH-01). */}
-      {current ? (
-        <div className={styles['primaryAction']}>
-          <Link to={`/feste/${current.fest.id}/eintragen`} className={styles['primaryLink']}>
-            {t('today.addShift')}
-          </Link>
-        </div>
-      ) : null}
+      {current ? <EntryActionBar festId={current.fest.id} /> : null}
     </>
   );
 }
 
+/** Schmale Karte statt eines großen Blocks: neues Fest anlegen, letztes Fest öffnen. */
+function NoRunningFest() {
+  const overview = useLiveQuery((uc) => uc.getOverview());
+  const last =
+    overview.status === 'ready'
+      ? overview.data.fests.find((item) => item.fest.status !== 'running')
+      : undefined;
+
+  return (
+    <ul className={listStyles['group']} aria-label={t('today.festCard')}>
+      <li>
+        <Link
+          to="/feste/neu"
+          className={`${String(listStyles['row'])} ${String(styles['newFest'])}`}
+        >
+          <Plus size={20} strokeWidth={2.2} aria-hidden="true" />
+          <span className={listStyles['rowText']}>
+            <span>{t('today.newFest')}</span>
+            <span className={listStyles['sub']}>{t('today.empty')}</span>
+          </span>
+        </Link>
+      </li>
+      {last ? (
+        <li>
+          <Link to={`/feste/${last.fest.id}`} className={listStyles['row']}>
+            <span className={listStyles['rowText']}>
+              <span className={listStyles['sub']}>{t('today.lastFest')}</span>
+              <span>{last.fest.name}</span>
+            </span>
+            <span className={listStyles['value']}>
+              {formatMoney(last.figures.net, last.figures.hasEstimates)}
+            </span>
+            <Chevron />
+          </Link>
+        </li>
+      ) : null}
+    </ul>
+  );
+}
+
 function CurrentFest({ details }: { readonly details: FestDetails }) {
+  const useCases = useUseCases();
   const { fest, figures, days } = details;
+  const workday = useCases.currentWorkday();
   const firstDay = days[0];
-  const since = firstDay ? t('today.since', { date: formatDay(firstDay.date) }) : null;
-  const workdays = plural('figures.workdays', figures.workdays);
   const recent = days.slice(-RECENT_DAYS).reverse();
+  const todayOpen = !days.some((day) => day.date === workday);
+  const base = `/feste/${fest.id}`;
 
   return (
     <>
-      <section className={styles['hero']}>
-        <h2 className={styles['festName']}>
-          <Link to={`/feste/${fest.id}`} className={styles['festLink']}>
-            {fest.name}
+      <section className={styles['card']} aria-label={t('today.runningFest')}>
+        <div className={styles['cardHead']}>
+          <div className={styles['cardTitle']}>
+            <span className={styles['since']}>
+              {firstDay ? t('today.since', { date: formatDay(firstDay.date) }) : t('today.running')}
+            </span>
+            <h2 className={styles['festName']}>{fest.name}</h2>
+          </div>
+          <Link
+            to={base}
+            className={styles['details']}
+            aria-label={t('today.detailsFor', { name: fest.name })}
+          >
+            {t('today.details')}
           </Link>
-        </h2>
-        <p className={styles['muted']}>{since ? t('today.meta', { since, workdays }) : workdays}</p>
-        <p className={styles['label']}>{t('figures.grossSoFar')}</p>
-        <p className={styles['hero-number']} data-testid="gross">
-          {formatMoney(figures.gross, figures.hasEstimates)}
-        </p>
-        {figures.hasEstimates ? (
-          <p className={styles['muted']}>{t('common.hasEstimates')}</p>
-        ) : null}
+        </div>
+
+        <div className={styles['heroBlock']}>
+          <p className={styles['label']}>{t('figures.grossSoFar')}</p>
+          <p className={styles['hero']} data-testid="gross">
+            {formatMoney(figures.gross, figures.hasEstimates)}
+          </p>
+          {figures.hasEstimates ? (
+            <p className={styles['label']}>{t('common.hasEstimates')}</p>
+          ) : null}
+        </div>
+
+        <dl className={styles['tiles']}>
+          <div>
+            <dt>{t('today.days')}</dt>
+            <dd data-testid="workdays">{String(figures.workdays)}</dd>
+          </div>
+          <div>
+            <dt>{t('figures.grossPerDay')}</dt>
+            <dd>
+              {figures.grossPerDay === null ? t('common.none') : formatMoney(figures.grossPerDay)}
+            </dd>
+          </div>
+          <div>
+            <dt>{t('figures.net')}</dt>
+            <dd data-testid="today-net">{formatMoney(figures.net, figures.hasEstimates)}</dd>
+          </div>
+        </dl>
       </section>
 
-      <dl className={styles['figures']}>
-        <div>
-          <dt>{t('figures.grossPerDay')}</dt>
-          <dd>
-            {figures.grossPerDay === null ? t('common.none') : formatMoney(figures.grossPerDay)}
-          </dd>
-        </div>
-        <div>
-          <dt>{t('figures.net')}</dt>
-          <dd>{formatMoney(figures.net)}</dd>
-        </div>
-        <div>
-          <dt>{t('figures.deductions')}</dt>
-          <dd>{formatMoney(subtractCents(ZERO_CENT, figures.deductions))}</dd>
-        </div>
-      </dl>
-
-      <section className={styles['section']} aria-labelledby="recent-days">
-        <h2 id="recent-days" className={styles['sectionTitle']}>
-          {t('today.recentDays')}
-        </h2>
-        {recent.length === 0 ? (
-          <p className={styles['muted']}>{t('today.noDays')}</p>
-        ) : (
-          <ul className={styles['list']}>
-            {recent.map((day) => (
-              <li key={day.shiftId} className={styles['row']}>
-                <span>{formatDay(day.date)}</span>
-                <span className={styles['amount']}>
+      <Section id="fest-days" title={t('today.festDays')}>
+        <ul className={listStyles['group']}>
+          {todayOpen ? (
+            <li>
+              <Link to={`${base}/eintragen`} className={listStyles['row']}>
+                <span className={listStyles['rowText']}>
+                  <span>{t('today.todayRow', { date: formatDay(workday) })}</span>
+                  <span className={listStyles['sub']}>{t('today.nothingYet')}</span>
+                </span>
+                <span className={`${String(listStyles['value'])} ${String(listStyles['action'])}`}>
+                  {t('today.enter')}
+                </span>
+              </Link>
+            </li>
+          ) : null}
+          {recent.map((day) => (
+            <li key={day.shiftId}>
+              <Link to={`${base}/tage/${day.shiftId}`} className={listStyles['row']}>
+                <span className={listStyles['rowText']}>
+                  <span>
+                    {day.date === workday
+                      ? t('today.todayRow', { date: formatDay(day.date) })
+                      : formatDay(day.date)}
+                  </span>
+                  {day.hasEstimates ? (
+                    <span className={listStyles['sub']}>{t('today.estimated')}</span>
+                  ) : null}
+                </span>
+                <span className={listStyles['value']}>
                   {formatMoney(day.income, day.hasEstimates)}
                 </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
-
-      <section className={`${String(styles['section'])} ${String(styles['secondaryActions'])}`}>
-        <Link to={`/feste/${fest.id}/posten`} className={styles['secondaryLink']}>
-          {t('today.addFestEntry')}
-        </Link>
-        <Link to={`/feste/${fest.id}/bearbeiten`} className={styles['secondaryLink']}>
-          {t('today.editFest')}
-        </Link>
-      </section>
+                <Chevron />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </Section>
     </>
   );
 }

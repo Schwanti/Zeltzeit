@@ -21,14 +21,15 @@ async function prepare() {
 }
 
 describe('[FA-BUC-07] Buchung bearbeiten', () => {
-  it('füllt Betrag, Art, Datum und Notiz vor und speichert Änderungen', async () => {
+  it('füllt Betrag, Kategorie, Datum und Notiz vor und speichert Änderungen', async () => {
     const user = userEvent.setup();
     const { app, fest, entry } = await prepare();
     const { router } = renderApp(`/feste/${fest.id}/buchungen/${entry.id}`, app);
 
     expect(await screen.findByLabelText('Betrag')).toHaveValue('333,50');
     expect(screen.getByLabelText('Betrag')).not.toHaveFocus();
-    expect(screen.getByRole('radio', { name: 'Tagesverdienst' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Einnahme' })).toBeChecked();
+    expect(screen.getByTestId('category-value')).toHaveTextContent('Tagesverdienst');
     expect(screen.getByLabelText('Tag')).toHaveValue('2026-09-11');
     expect(screen.getByLabelText(/Notiz/)).toHaveValue('Box 7');
 
@@ -62,7 +63,7 @@ describe('[FA-BUC-07] Buchung bearbeiten', () => {
     expect(await screen.findByText('Gilt für: Sa 12.09., So 13.09.')).toBeInTheDocument();
     expect(screen.queryByLabelText('Tag')).not.toBeInTheDocument();
     // „Lohn“ ist bei einem Endbetrag-Fest sonst keine Standard-Wahl, bleibt aber wählbar.
-    expect(screen.getByRole('radio', { name: 'Lohn' })).toBeChecked();
+    expect(screen.getByTestId('category-value')).toHaveTextContent('Lohn');
   });
 
   it('[FA-BUC-04] ändert Betrag und Verteilung einer Sammelbuchung', async () => {

@@ -25,6 +25,8 @@ async function sampleFest() {
   return { app, fest };
 }
 
+const STATUS = '[data-testid="fest-status"]';
+
 describe('[FA-AUS-01] Fest-Detail', () => {
   it('zeigt Kennzahlen, Tage mit Buchungen und Fest-Posten', async () => {
     const { app, fest } = await sampleFest();
@@ -33,23 +35,38 @@ describe('[FA-AUS-01] Fest-Detail', () => {
     expect(
       await screen.findByRole('heading', { level: 2, name: 'Volksfest Musterstadt' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Läuft · Volksfest / Bierzelt')).toBeInTheDocument();
+    expect(screen.getByTestId('fest-status')).toHaveTextContent('Läuft');
+    expect(screen.getByText('Volksfest / Bierzelt · Fr 11.09. – Mo 14.09.')).toBeInTheDocument();
     // 333 + 888 = 1.221 brutto, −11 Abzug, theoretisch und Steuer zählen nicht.
     expect(screen.getByTestId('net')).toHaveTextContent(/^≈ 1\.210,00\s€$/);
-    expect(screen.getByText('Einbehaltene Steuer (Info)').nextSibling).toHaveTextContent(/99,00/);
-    expect(screen.getByText('Arbeitstage').nextSibling).toHaveTextContent('4');
+    // Die Rechnung steht ausgeschrieben da: Brutto − Abzüge = Netto.
+    const figures = within(screen.getByRole('region', { name: 'Kennzahlen' }));
+    expect(screen.getByTestId('gross-detail')).toHaveTextContent(/1\.221,00/);
+    expect(screen.getByTestId('deductions')).toHaveTextContent(/^11,00/);
+    expect(figures.getByText('= Netto').nextSibling).toHaveTextContent(/≈ 1\.210,00/);
+    expect(figures.getByText('Arbeitstage').nextSibling).toHaveTextContent('4');
 
     const days = within(screen.getByRole('region', { name: 'Tage' }));
     expect(days.getByText('Fr 11.09.')).toBeInTheDocument();
-    expect(days.getByRole('link', { name: /Trinkgeld abgegeben.*Küche/ })).toHaveTextContent(
-      /−11,00/,
-    );
+    expect(days.getByText('1 Abzug')).toBeInTheDocument();
+    expect(days.queryByRole('link', { name: /Trinkgeld abgegeben/ })).not.toBeInTheDocument();
     expect(days.getAllByText('Anteil mehrerer Tage')).toHaveLength(2);
     const hypothetical = days.getByRole('link', { name: /theoretisch, zählt nicht/ });
     expect(within(hypothetical).getByText(/666,66/)).toHaveAttribute('data-hypothetical', 'true');
 
-    const posts = within(screen.getByRole('region', { name: 'Fest-Posten' }));
-    expect(posts.getByRole('link', { name: /Einbehaltene Steuer/ })).toBeInTheDocument();
+    // [FA-AUS-01] Abzüge einzeln mit Herkunft und Summe.
+    const deductions = within(screen.getByRole('region', { name: 'Abzüge' }));
+    expect(
+      deductions.getByRole('link', { name: /Trinkgeld abgegeben.*Fr 11\.09\. · Küche/ }),
+    ).toHaveTextContent(/−11,00/);
+    expect(deductions.getByTestId('deductions-total')).toHaveTextContent(/−11,00/);
+
+    const posts = within(screen.getByRole('region', { name: 'Weitere Fest-Posten' }));
+    expect(posts.getByRole('link', { name: /Einbehaltene Steuer.*nur Info/ })).toBeInTheDocument();
+    expect(posts.getByRole('link', { name: 'Posten hinzufügen' })).toHaveAttribute(
+      'href',
+      `/feste/${fest.id}/posten`,
+    );
   });
 
   it('[FA-FEST-05] beendet ein Fest mit erwarteter Nachzahlung', async () => {
@@ -62,7 +79,7 @@ describe('[FA-AUS-01] Fest-Detail', () => {
     expect(dialog).toHaveTextContent('Kommt für „Volksfest Musterstadt“ noch eine Nachzahlung?');
     await user.click(within(dialog).getByRole('button', { name: 'Ja, Nachzahlung kommt noch' }));
 
-    expect(await screen.findByText('Nachzahlung offen · Volksfest / Bierzelt')).toBeInTheDocument();
+    expect(await screen.findByText('Nachzahlung offen', { selector: STATUS })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Fest wartet auf die Nachzahlung');
     expect(screen.getByRole('link', { name: /Nachzahlung eintragen/ })).toHaveAttribute(
       'href',
@@ -70,10 +87,10 @@ describe('[FA-AUS-01] Fest-Detail', () => {
     );
 
     await user.click(screen.getByRole('button', { name: 'Ohne Nachzahlung abschließen' }));
-    expect(await screen.findByText('Abgeschlossen · Volksfest / Bierzelt')).toBeInTheDocument();
+    expect(await screen.findByText('Abgeschlossen', { selector: STATUS })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Wieder öffnen' }));
-    expect(await screen.findByText('Läuft · Volksfest / Bierzelt')).toBeInTheDocument();
+    expect(await screen.findByText('Läuft', { selector: STATUS })).toBeInTheDocument();
     expect(screen.getByRole('status')).toHaveTextContent('Fest wieder geöffnet');
   });
 
@@ -88,7 +105,7 @@ describe('[FA-AUS-01] Fest-Detail', () => {
 
     await user.click(screen.getByRole('button', { name: 'Fest beenden' }));
     await user.click(screen.getByRole('button', { name: 'Nein, Fest abschließen' }));
-    expect(await screen.findByText('Abgeschlossen · Volksfest / Bierzelt')).toBeInTheDocument();
+    expect(await screen.findByText('Abgeschlossen', { selector: STATUS })).toBeInTheDocument();
   });
 
   it('[FA-FEST-03] löscht ein Fest nach Rückfrage mit Anzahl der Tage und Buchungen', async () => {

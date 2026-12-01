@@ -132,7 +132,7 @@ Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorit
 
 | #   | Bildschirm        | Inhalt                                                                                                                                                                                                                                              |
 | --- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1   | **Heute** (Start) | Oben das laufende Fest mit Zwischenstand und großer Button „Schicht eintragen“ (ohne laufendes Fest: „Neues Fest“). Darunter das **Dashboard „Dein Jahr“** mit den interessantesten Zahlen, siehe unten.                                            |
+| 1   | **Heute** (Start) | Oben das laufende Fest mit Zwischenstand; unten die Knöpfe „+ Einnahme“ und „− Ausgabe“ (ohne laufendes Fest: schmale Zeile „Neues Fest anlegen“). Darunter das **Dashboard „Dein Jahr“** mit den interessantesten Zahlen, siehe unten.                                            |
 | 2   | **Feste**         | Liste pro Jahr: Name, Zeitraum, Brutto, Netto, Ø/Tag, Status-Badge; Filter „Nachzahlung offen“                                                                                                                                                      |
 | 3   | **Fest-Detail**   | Kennzahlen, Tage mit Beträgen, Posten auf Fest-Ebene, Aktionen (Eintragen, Fest beenden, Bearbeiten)                                                                                                                                                |
 | 4   | **Eintragen**     | Großes Betragsfeld oben mit der Zahlentastatur des Handys, direkt darunter „Speichern“ (auch bei offener Tastatur erreichbar), Tag (Standard: heute), Kategorie (Standard aus dem Vergütungsmodell), Schalter „geschätzt“, Link „+ weiterer Posten“ |
@@ -141,7 +141,7 @@ Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorit
 
 **Startseite mit Dashboard (Abschnitt „Dein Jahr“ auf „Heute“):**
 
-Die Startseite bleibt zuerst ein Werkzeug für den Festabend: Das laufende Fest und „Schicht eintragen“ stehen immer oben. Darunter folgt, ohne Umweg, der Überblick über das Jahr. Zwischen den Festen, wenn nichts läuft, ist das Dashboard der Hauptinhalt.
+Die Startseite bleibt zuerst ein Werkzeug für den Festabend: Das laufende Fest steht immer oben, „Einnahme“ und „Ausgabe“ immer unten im Daumenbereich. Darunter folgt, ohne Umweg, der Überblick über das Jahr. Zwischen den Festen, wenn nichts läuft, ist das Dashboard der Hauptinhalt.
 
 | Block                     | Inhalt                                                                                              | Warum                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
@@ -165,7 +165,7 @@ Die Seite **„Auswertung“** bleibt die ausführliche Ansicht: alle Jahre, all
 
 ```
 App öffnen → „Heute“: Volksfest Musterstadt · Tag 5
-→ „Schicht eintragen“ → 480 → Speichern
+→ „Einnahme“ → 480 → Speichern
 ```
 
 **Neues Fest:** über „Neues Fest“ auf „Heute“ oder in der Fest-Liste. Name und Art sind Pflicht. Ort, Veranstalter, Vergütung und Notiz sind optional; Standard ist „Endbetrag (Provision und Trinkgeld)“. Ein Stundensatz wird nicht abgefragt. Danach geht es zurück auf „Heute“.

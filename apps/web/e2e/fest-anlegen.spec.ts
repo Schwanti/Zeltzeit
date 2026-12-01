@@ -38,6 +38,7 @@ test.describe('Fest anlegen', () => {
     await page.goto('./#/feste/neu');
     await page.getByLabel('Name').fill('Fest');
     await page.getByRole('button', { name: 'Fest anlegen' }).click();
+    await page.getByRole('link', { name: 'Details zu Fest' }).click();
     await page.getByRole('link', { name: 'Fest bearbeiten' }).click();
 
     await page.getByLabel('Name').fill('Hochzeit Familie Muster');

@@ -94,12 +94,12 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     expect(await screen.findByTestId('reports-total')).toHaveTextContent(/^1\.176,00/);
   });
 
-  it('[FA-DSH-01] „Schicht eintragen“ steht bei laufendem Fest nach dem Dashboard', async () => {
+  it('[FA-DSH-01] „Einnahme“ und „Ausgabe“ stehen bei laufendem Fest nach dem Dashboard', async () => {
     const { app } = await withData();
     await app.useCases.createFest({ name: 'Volksfest Musterstadt', kind: 'folk_festival' });
     renderApp('/', app);
     const dashboard = await screen.findByRole('region', { name: 'Dein Jahr 2026' });
-    const action = screen.getByRole('link', { name: 'Schicht eintragen' });
+    const action = screen.getByRole('link', { name: 'Einnahme' });
     expect(
       dashboard.compareDocumentPosition(action) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();

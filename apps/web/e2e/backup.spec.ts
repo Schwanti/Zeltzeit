@@ -11,7 +11,7 @@ test.describe('Backup', () => {
     await page.goto('./#/feste/neu');
     await page.getByLabel('Name').fill('Volksfest Musterstadt');
     await page.getByRole('button', { name: 'Fest anlegen' }).click();
-    await page.getByRole('link', { name: 'Schicht eintragen' }).click();
+    await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
     await page.getByLabel('Betrag', { exact: true }).fill('333');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByTestId('gross')).toHaveText(/^333,00\s€$/);
