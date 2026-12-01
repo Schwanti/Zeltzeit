@@ -11,6 +11,8 @@ export const test = base.extend<{ guards: undefined }>({
   guards: [
     async ({ page, baseURL }, use) => {
       const appOrigin = new URL(baseURL ?? 'http://localhost').origin;
+      // Nur im Abgleichs-Test (playwright.sync.config.ts): die lokale Supabase.
+      const allowedOrigin = process.env['E2E_ALLOWED_ORIGIN'];
       const consoleErrors: string[] = [];
       const foreignRequests: string[] = [];
 
@@ -23,7 +25,10 @@ export const test = base.extend<{ guards: undefined }>({
       page.on('request', (request) => {
         const url = new URL(request.url());
         const isLocal =
-          url.origin === appOrigin || url.protocol === 'data:' || url.protocol === 'blob:';
+          url.origin === appOrigin ||
+          url.origin === allowedOrigin ||
+          url.protocol === 'data:' ||
+          url.protocol === 'blob:';
         if (!isLocal) foreignRequests.push(request.url());
       });
 
