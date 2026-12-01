@@ -72,6 +72,7 @@ const stateSchema = z.object({
 });
 
 const TABLES: readonly SyncTable[] = ['fests', 'shifts', 'entries'];
+const PULL_ORDER: readonly SyncTable[] = ['entries', 'shifts', 'fests'];
 
 const EMPTY_STATE: SyncState = { pushed: {}, cursors: {} };
 
@@ -137,8 +138,9 @@ export function createSync(deps: SyncDependencies) {
       }
     }
 
-    // 2. Herunterladen
-    for (const table of TABLES) {
+    // 2. Herunterladen, Buchungen zuerst: Ein Fest erscheint in der Oberfläche erst mit
+    //    seinem Datensatz, und dann sind seine Tage und Beträge schon da.
+    for (const table of PULL_ORDER) {
       const { repo, schema } = tables[table];
       let after = rewindCursor(cursors[table]);
       for (;;) {

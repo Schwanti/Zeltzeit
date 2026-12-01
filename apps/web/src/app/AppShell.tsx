@@ -12,6 +12,7 @@ import { plural, t, type MessageKey } from '../i18n/index.ts';
 import styles from './AppShell.module.css';
 import type { RouteHandle } from './routes.tsx';
 import { ToastProvider } from './Toast.tsx';
+import { UpdateNotice } from './UpdateNotice.tsx';
 import { useEffect } from 'react';
 import { applyTheme } from '../ui/theme.ts';
 import { useLiveQuery } from './useLiveQuery.ts';
@@ -68,6 +69,7 @@ export function AppShell() {
 
       <ToastProvider>
         <main className={styles['main']}>
+          <UpdateNotice />
           <Outlet />
         </main>
       </ToastProvider>
