@@ -1,0 +1,44 @@
+# Lokale Supabase nur für Tests in der CI (M6-07, TESTKONZEPT.md 5.4): Datenbank mit
+# den Migrationen aus supabase/migrations, Anmeldung und REST-Schnittstelle.
+# Das echte Projekt wird im Supabase-Dashboard eingestellt (docs/SUPABASE.md).
+project_id = "zeltzeit"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[studio]
+enabled = false
+
+[inbucket]
+enabled = false
+
+[storage]
+enabled = false
+
+[realtime]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false
+
+[auth]
+enabled = true
+site_url = "http://localhost:4175"
+additional_redirect_urls = ["http://localhost:4175"]
+enable_signup = true
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false

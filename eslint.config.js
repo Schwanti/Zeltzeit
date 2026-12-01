@@ -91,7 +91,9 @@ export default defineConfig(
     files: [
       'apps/web/vite.config.ts',
       'apps/web/playwright.config.ts',
+      'apps/web/playwright.sync.config.ts',
       'apps/web/e2e/**/*.ts',
+      'apps/web/e2e-sync/**/*.ts',
       'apps/web/scripts/**/*.ts',
     ],
     languageOptions: {

@@ -145,3 +145,55 @@ jobs:
             apps/web/playwright-report/
             apps/web/test-results/
           retention-days: 14
+
+  e2e-sync:
+    # Abgleich mit zwei Geräten gegen eine lokale Supabase (M6-07, E2E-23).
+    name: E2E Abgleich (lokale Supabase)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Code auschecken
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Node.js einrichten
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Supabase-CLI einrichten
+        uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: 2.122.1
+
+      - name: Lokale Supabase starten (mit den Migrationen)
+        run: >-
+          supabase start
+          -x studio,imgproxy,storage-api,realtime,edge-runtime,logflare,vector,supavisor,postgres-meta,mailpit
+
+      - name: Adresse und öffentlichen Schlüssel übernehmen
+        run: |
+          supabase status -o json > "$RUNNER_TEMP/supabase.json"
+          echo "SUPABASE_URL=$(jq -r '.API_URL' "$RUNNER_TEMP/supabase.json")" >> "$GITHUB_ENV"
+          echo "SUPABASE_ANON_KEY=$(jq -r '.ANON_KEY' "$RUNNER_TEMP/supabase.json")" >> "$GITHUB_ENV"
+
+      - name: Abhängigkeiten installieren
+        run: npm ci --no-audit --no-fund
+
+      - name: Playwright-Browser installieren
+        working-directory: apps/web
+        run: npx playwright install --with-deps chromium
+
+      - name: Test mit zwei Geräten
+        working-directory: apps/web
+        run: npx playwright test --config playwright.sync.config.ts
+
+      - name: Bericht hochladen
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: e2e-sync-report
+          path: apps/web/playwright-report/
+          retention-days: 7
