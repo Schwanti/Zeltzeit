@@ -212,6 +212,7 @@ Einiges lässt sich nur auf echten Geräten verlässlich prüfen. Diese Checklis
 - [ ] App über „Zum Home-Bildschirm“ installieren; Icon und Name „Zeltzeit“ korrekt
 - [ ] Persistenter Speicher wird gewährt (Anzeige in den Einstellungen)
 - [ ] Ein kompletter Fest-Ablauf mit echter Bedienung, auch im Flugmodus
+- [ ] App im Flugmodus neu starten (vom Startbildschirm): sie öffnet sich, Eintragen geht, nach dem Ausschalten des Flugmodus wird abgeglichen. Auf dem iPhone nur manuell prüfbar, weil Playwright-WebKit Service Worker offline nicht nachstellt (E2E-12 läuft nur in Chromium)
 - [ ] Backup über den Teilen-Dialog in iCloud Drive bzw. Google Drive speichern und wiederherstellen
 - [ ] VoiceOver bzw. TalkBack: Hauptablauf bedienbar, Beträge korrekt vorgelesen
 - [ ] Dunkelmodus und große Systemschrift

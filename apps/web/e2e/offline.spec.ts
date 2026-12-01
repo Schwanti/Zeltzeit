@@ -20,7 +20,16 @@ test.describe('PWA', () => {
   test('[NFA-KOM-04] [E2E-12] startet offline und speichert Eintragungen', async ({
     page,
     context,
+    browserName,
   }) => {
+    // Im WebKit von Playwright antwortet der Service Worker nicht, wenn das Netz mit
+    // setOffline abgeschaltet ist; das Neuladen scheitert dort im Browser-Kern. Safari auf
+    // echten iPhones startet offline; geprüft in der manuellen Release-Checkliste
+    // (TESTKONZEPT.md, Abschnitt 7).
+    test.skip(
+      browserName === 'webkit',
+      'Service Worker offline in Playwright-WebKit nicht nachstellbar',
+    );
     await page.goto('./');
     // Warten, bis der Service Worker die App kontrolliert.
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
