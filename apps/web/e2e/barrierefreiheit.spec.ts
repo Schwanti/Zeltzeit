@@ -1,0 +1,66 @@
+/**
+ * Barrierefreiheit (E2E-19, NFA-BAR-01, NFA-DES-10): automatische Prüfung nach WCAG 2.2 AA
+ * mit axe auf allen Bildschirmen, im hellen und im dunklen Modus.
+ */
+import AxeBuilder from '@axe-core/playwright';
+import type { Page } from '@playwright/test';
+import { expect, test } from './fixtures.ts';
+
+async function checkAccessibility(page: Page, name: string) {
+  const results = await new AxeBuilder({ page })
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+    .analyze();
+  const problems = results.violations.map(
+    (violation) =>
+      `${name}: ${violation.id} – ${violation.help} (${violation.nodes
+        .map((node) => node.target.join(' '))
+        .join(', ')})`,
+  );
+  expect(problems, `Barrierefreiheit: ${name}`).toEqual([]);
+}
+
+for (const colorScheme of ['light', 'dark'] as const) {
+  test(`[NFA-BAR-01] [E2E-19] alle Bildschirme ohne WCAG-Verstöße (${colorScheme})`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme });
+    await page.goto('./');
+    await expect(page.getByText('Gerade läuft kein Fest.')).toBeVisible();
+    await checkAccessibility(page, 'Heute leer');
+
+    await page.getByRole('link', { name: 'Neues Fest anlegen' }).click();
+    await expect(page.getByLabel('Name')).toBeVisible();
+    await checkAccessibility(page, 'Neues Fest');
+    await page.getByLabel('Name').fill('Volksfest Musterstadt');
+    await page.getByRole('button', { name: 'Fest anlegen' }).click();
+
+    await page.getByRole('link', { name: 'Schicht eintragen' }).click();
+    await expect(page.getByLabel('Betrag', { exact: true })).toBeVisible();
+    await checkAccessibility(page, 'Eintragen');
+    await page.getByLabel('Betrag', { exact: true }).fill('333');
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByTestId('gross')).toBeVisible();
+    await checkAccessibility(page, 'Heute mit Fest und Dashboard');
+
+    await page.getByRole('link', { name: 'Volksfest Musterstadt', exact: true }).click();
+    await expect(page.getByTestId('net')).toBeVisible();
+    await checkAccessibility(page, 'Fest-Detail');
+
+    await page.getByRole('region', { name: 'Tage' }).getByRole('link').first().click();
+    await expect(page.getByLabel('Datum')).toBeVisible();
+    await checkAccessibility(page, 'Tag bearbeiten');
+
+    const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    await nav.getByRole('link', { name: 'Feste' }).click();
+    await expect(page.getByRole('radio', { name: 'Alle' })).toBeChecked();
+    await checkAccessibility(page, 'Feste');
+
+    await nav.getByRole('link', { name: 'Auswertung' }).click();
+    await expect(page.getByTestId('reports-total')).toBeVisible();
+    await checkAccessibility(page, 'Auswertung');
+
+    await nav.getByRole('link', { name: 'Einstellungen' }).click();
+    await expect(page.getByRole('heading', { name: 'Datensicherung' })).toBeVisible();
+    await checkAccessibility(page, 'Einstellungen');
+  });
+}
