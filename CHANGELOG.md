@@ -16,6 +16,7 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ### Neu
 
+- Lohn als Stunden × Stundenlohn eintragen: beide Felder in beliebiger Reihenfolge, Betrag wird sofort ausgerechnet; der Stundenlohn wird je Fest gemerkt. Der Gesamtbetrag geht weiterhin (FA-BUC-10, Regel 17)
 - Automatische Sicherung: einmal am Tag ein vollständiges Backup im Konto, die letzten 30 bleiben, wiederherstellen in den Einstellungen (ADR 0013)
 
 ### Entfernt

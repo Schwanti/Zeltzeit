@@ -119,6 +119,7 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 14. **Zeitliche Zuordnung von Beträgen** (für Monatsverlauf und Vergleich „bis heute“): Tagesbuchungen gehören zum Datum ihres Tages, Anteile von Sammelbuchungen zu ihren jeweiligen Tagen. Fest-Posten (Nachzahlung, Unterkunft …) haben kein eigenes Datum und gehören zum **letzten Tag** des Festes; ein Fest ohne Tage zum Tag seiner Anlage.
 15. **Vorjahresvergleich „bis heute“:** Netto des laufenden Jahres bis zum heutigen Kalendertag gegen Netto des Vorjahres bis zum selben Kalendertag (29. Februar zählt im Nicht-Schaltjahr als 28. Februar), jeweils nach Regel 14. Veränderung in Euro und Prozent; Prozent nur, wenn das Vorjahr größer als 0 ist.
 16. **Wochentags-Schnitt:** Ø Tageseinnahmen (Tageswerte nach Regel 8, ohne Fest-Posten) je Wochentag, nur über gearbeitete Tage.
+17. **Betrag aus Stunden × Stundenlohn** (Eingabehilfe, FA-BUC-10): Betrag = Stunden × Stundenlohn, kaufmännisch auf ganze Cent gerundet. Stunden werden als Dezimalzahl mit höchstens zwei Nachkommastellen („6,5“) oder als Stunden:Minuten („6:30“) eingegeben und intern in ganzen Sekunden gerechnet. Gespeichert wird nur der Betrag als Lohn-Buchung; die Rechnung steht in der Notiz, der Stundenlohn wird am Fest für die nächste Eingabe gemerkt.
 
 ## 6. Anforderungen
 
@@ -168,7 +169,7 @@ App öffnen → „Heute“: Volksfest Musterstadt · Tag 5
 → „Einnahme“ → 480 → Speichern
 ```
 
-**Neues Fest:** über „Neues Fest“ auf „Heute“ oder in der Fest-Liste. Name und Art sind Pflicht. Ort, Veranstalter, Vergütung und Notiz sind optional; Standard ist „Endbetrag (Provision und Trinkgeld)“. Ein Stundensatz wird nicht abgefragt. Danach geht es zurück auf „Heute“.
+**Neues Fest:** über „Neues Fest“ auf „Heute“ oder in der Fest-Liste. Name und Art sind Pflicht. Ort, Veranstalter, Vergütung und Notiz sind optional; Standard ist „Endbetrag (Provision und Trinkgeld)“. Ein Stundensatz wird nicht abgefragt; er wird beim ersten Eintragen mit „Stunden × Lohn“ am Fest gemerkt (Regel 17). Danach geht es zurück auf „Heute“.
 
 **Lohn für mehrere Tage:** Beim Eintragen gibt es neben „Heute“, „Gestern“ und „Anderes Datum“ die Wahl „Mehrere Tage“ (Von–Bis). Der Betrag wird als Sammelbuchung gleichmäßig verteilt (Regel 8).
 

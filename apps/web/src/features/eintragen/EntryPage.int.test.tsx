@@ -304,6 +304,92 @@ describe('[FA-BUC-03] Fest-Posten', () => {
   });
 });
 
+describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
+  it('rechnet in beliebiger Reihenfolge aus und merkt sich den Stundenlohn', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+
+    // Endbetrag-Fest: startet mit „Betrag“, Stunden × Lohn auf Wunsch.
+    expect(await screen.findByRole('radio', { name: 'Gesamtbetrag' })).toBeChecked();
+    await user.click(screen.getByRole('radio', { name: 'Stunden × Lohn' }));
+    expect(screen.getByTestId('category-value')).toHaveTextContent('Lohn');
+    expect(screen.getByLabelText('Stunden')).toHaveFocus();
+
+    // Erst der Stundenlohn, dann die Stunden.
+    await user.type(screen.getByLabelText('Stundenlohn'), '13,50');
+    expect(screen.getByTestId('computed-amount')).toHaveTextContent(
+      'Stunden und Stundenlohn eingeben',
+    );
+    await user.type(screen.getByLabelText('Stunden'), '6,5');
+    expect(screen.getByTestId('computed-amount')).toHaveTextContent(/^= 87,75\s€$/);
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+
+    const [entry] = await entriesOf(app, fest.id);
+    expect(entry).toMatchObject({ category: 'wage', amount: euro(87.75) });
+    expect(entry?.note).toMatch(/^6,5 h × 13,50\s€$/);
+    expect((await app.useCases.getFestDetails(fest.id)).fest.hourlyRate).toBe(euro(13.5));
+  });
+
+  it('startet bei Stundenlohn-Festen mit Stunden und schlägt den gemerkten Satz vor', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare({ payModel: 'hourly' });
+    await app.useCases.updateFest(fest.id, { hourlyRate: euro(14) });
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+
+    expect(await screen.findByRole('radio', { name: 'Stunden × Lohn' })).toBeChecked();
+    expect(screen.getByLabelText('Stundenlohn')).toHaveValue('14');
+    await user.type(screen.getByLabelText('Stunden'), '7:30');
+    expect(screen.getByTestId('computed-amount')).toHaveTextContent(/^= 105,00\s€$/);
+    await user.click(screen.getByText('Mehr Angaben'));
+    await user.type(screen.getByLabelText(/Notiz/), 'Glühweinstand');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+
+    const [entry] = await entriesOf(app, fest.id);
+    expect(entry).toMatchObject({ category: 'wage', amount: euro(105) });
+    expect(entry?.note).toMatch(/^7,5 h × 14,00\s€ · Glühweinstand$/);
+  });
+
+  it('erlaubt auch bei Stundenlohn den Gesamtbetrag ohne Stunden', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare({ payModel: 'hourly' });
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    await user.click(await screen.findByRole('radio', { name: 'Gesamtbetrag' }));
+    await tap(user, '96');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+    const [entry] = await entriesOf(app, fest.id);
+    expect(entry).toMatchObject({ category: 'wage', amount: euro(96), note: null });
+    expect((await app.useCases.getFestDetails(fest.id)).fest.hourlyRate).toBeNull();
+  });
+
+  it('erklärt fehlende oder ungültige Angaben', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare({ payModel: 'hourly' });
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    await user.click(await screen.findByRole('button', { name: 'Speichern' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Gib die Stunden ein.');
+    await user.type(screen.getByLabelText('Stunden'), '6:75');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Stunden als Zahl, z. B. 6,5 oder 6:30.');
+    await user.clear(screen.getByLabelText('Stunden'));
+    await user.type(screen.getByLabelText('Stunden'), '6');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Stundenlohn: Gib einen Betrag ein.');
+    expect(await entriesOf(app, fest.id)).toEqual([]);
+  });
+
+  it('gibt es nicht bei Ausgaben und nicht bei Fest-Posten', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    await user.click(await screen.findByRole('radio', { name: 'Ausgabe' }));
+    expect(screen.queryByRole('radio', { name: 'Stunden × Lohn' })).not.toBeInTheDocument();
+  });
+});
+
 describe('[FA-BUC-02] Ausgabe direkt eintragen', () => {
   it('startet über „Ausgabe“ als Ausgabe mit passender Kategorie', async () => {
     const user = userEvent.setup();

@@ -185,3 +185,29 @@
   font-size: var(--font-size-md);
   text-align: right;
 }
+
+/* Stunden × Lohn (Regel 17): zwei Felder, darunter der ausgerechnete Betrag groß. */
+.hoursGroup {
+  width: 100%;
+}
+
+.hoursInput {
+  width: 6em;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-tile);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-strong);
+  text-align: right;
+}
+
+.computed {
+  font-size: var(--font-size-number);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-tight);
+  text-align: center;
+}

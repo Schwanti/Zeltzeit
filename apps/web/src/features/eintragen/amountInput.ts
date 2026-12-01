@@ -14,3 +14,8 @@ export function inputFromCents(cents: number): string {
   const rest = cents % 100;
   return rest === 0 ? String(euros) : `${String(euros)},${String(rest).padStart(2, '0')}`;
 }
+
+/** Stunden: Ziffern, Komma, Punkt und Doppelpunkt („6,5“ oder „6:30“, Regel 17). */
+export function sanitizeHoursInput(value: string): string {
+  return value.replace(/[^\d.,:]/g, '');
+}
