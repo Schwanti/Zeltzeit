@@ -107,7 +107,7 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen G
 | M6-07 | E2E gegen lokale Supabase: zwei Browser = zwei Geräte, offline eintragen und abgleichen                                                                 | FA-SYN-02, FA-SYN-05                       |
 | M6-08 | Konto löschen; Impressum und Datenschutzerklärung (erst bevor andere Nutzer zugelassen werden)                                                         | FA-KON-07                                  |
 
-**Stand:** M6-01 bis M6-06 umgesetzt; Schema am 30.11.2026 in Supabase eingespielt. M6-07 (E2E gegen lokale Supabase in der CI) offen; der Ablauf mit zwei Geräten ist bisher gegen den echten Server mit einem vorübergehenden Test-Konto geprüft. Offen außerdem: Wiederherstellen eines Backups mit Konto (siehe ADR 0011).
+**Stand:** M6-01 bis M6-06 umgesetzt; Schema am 30.11.2026 in Supabase eingespielt. M6-07 (E2E gegen lokale Supabase in der CI) offen; der Ablauf mit zwei Geräten ist bisher gegen den echten Server mit einem vorübergehenden Test-Konto geprüft. Backup wiederherstellen mit Konto gelöst (ADR 0011).
 
 **Pull Requests:** Server-Fundament und Anmeldung (M6-01, M6-02, M6-04, M6-06; die Übernahme der lokalen Daten muss mit der Anmeldung kommen, sonst wären vorhandene Daten nach dem Anmelden nicht sichtbar) · Sync (M6-03, M6-05, M6-07) · später: Öffnen für andere (M6-08)
 

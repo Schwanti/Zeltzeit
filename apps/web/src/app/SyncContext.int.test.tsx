@@ -181,3 +181,38 @@ describe('[FA-KON-03] Abmelden mit wartenden Änderungen', () => {
     expect(await screen.findByRole('button', { name: 'Mit Google anmelden' })).toBeInTheDocument();
   });
 });
+
+describe('[FA-DAT-02] Backup wiederherstellen mit Konto', () => {
+  it('gleicht vorher ab und bringt das Backup auf den Server', async () => {
+    const user = userEvent.setup();
+    const server = new MemoryRemote();
+    const laptop = setup(server);
+    const phone = setup(server);
+    const fest = await phone.useCases.createFest({
+      name: 'Volksfest Musterstadt',
+      kind: 'folk_festival',
+    });
+    await phone.sync.run();
+    const backup = JSON.stringify(await phone.useCases.exportBackup());
+
+    await laptop.sync.run();
+    await laptop.useCases.updateFest(fest.id, { name: 'Versehentlich umbenannt' });
+    await laptop.sync.run();
+
+    phone.view('/einstellungen');
+    await screen.findByText(/^Abgeglichen um/);
+    await user.upload(
+      screen.getByLabelText('Backup wiederherstellen'),
+      new File([backup], 'backup.json', { type: 'application/json' }),
+    );
+    await user.click(
+      within(await screen.findByRole('dialog')).getByRole('button', { name: 'Ersetzen' }),
+    );
+
+    await waitFor(() => {
+      expect(server.rows('fests').find((f) => f.id === fest.id)).toMatchObject({
+        name: 'Volksfest Musterstadt',
+      });
+    });
+  });
+});

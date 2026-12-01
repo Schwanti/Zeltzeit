@@ -199,6 +199,44 @@ describe('[FA-SYN-04] Konflikte', () => {
     ));
 });
 
+describe('[FA-DAT-02] Backup wiederherstellen mit Konto', () => {
+  it('setzt sich gegen den Server durch und gilt danach auf allen Geräten', async () => {
+    const server = new MemoryRemote();
+    const phone = device(server);
+    const laptop = device(server, ACCOUNT, 1);
+    const { fest } = await festWithDay(phone.useCases, 'Volksfest Musterstadt');
+    await phone.sync.run();
+    await laptop.sync.run();
+    const backup = await phone.useCases.exportBackup();
+
+    // Danach ändert sich einiges, auch über den anderen Rechner.
+    laptop.adapters.clock.advance(60_000);
+    await laptop.useCases.updateFest(fest.id, { name: 'Versehentlich umbenannt' });
+    await laptop.useCases.updateFest(fest.id, { name: 'Noch einmal umbenannt' });
+    await laptop.useCases.createFest({ name: 'Hochzeit Muster', kind: 'wedding' });
+    await laptop.sync.run();
+    await phone.sync.run();
+
+    // Das Backup wird auf dem Handy wiederhergestellt.
+    phone.adapters.clock.advance(120_000);
+    await phone.useCases.restoreBackup(JSON.parse(JSON.stringify(backup)));
+    await phone.sync.run();
+    await laptop.sync.run();
+
+    for (const d of [phone, laptop]) {
+      const overview = await d.useCases.getOverview();
+      expect(overview.fests.map((f) => f.fest.name)).toEqual(['Volksfest Musterstadt']);
+      expect(overview.total.net).toBe(euro(333));
+    }
+    const onServer = server.rows('fests');
+    expect(onServer.filter((f) => f.deletedAt === null)).toHaveLength(1);
+    expect(onServer.find((f) => f.id === fest.id)).toMatchObject({
+      deletedAt: null,
+      name: 'Volksfest Musterstadt',
+    });
+  });
+});
+
 describe('[IT-SYN-03] Netzfehler', () => {
   it('verliert nichts und setzt beim nächsten Durchgang fort', async () => {
     const server = new MemoryRemote();
