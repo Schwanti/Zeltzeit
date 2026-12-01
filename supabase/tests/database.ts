@@ -54,10 +54,11 @@ export async function createTestDatabase(): Promise<TestDatabase> {
   await client.connect();
 
   // Rollen gibt es pro Cluster nur einmal; bei weiteren Testdateien schon vorhanden.
+  // Laufen Testdateien gleichzeitig, meldet Postgres das als `unique_violation`.
   const stub = readFileSync(new URL('tests/auth-stub.sql', dir), 'utf8').replace(
     /create role (\w+) nologin( bypassrls)?;/g,
     (_m, role: string, bypass: string | undefined) =>
-      `do $$ begin create role ${role} nologin${bypass ?? ''}; exception when duplicate_object then null; end $$;`,
+      `do $$ begin create role ${role} nologin${bypass ?? ''}; exception when duplicate_object or unique_violation then null; end $$;`,
   );
   await client.query(stub);
   for (const file of migrationFiles()) {
