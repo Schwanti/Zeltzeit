@@ -86,6 +86,7 @@ export function EinstellungenPage() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleteWord, setDeleteWord] = useState('');
   const exports = useExports();
+  const sync = useSync();
   const settings = useLiveQuery((uc) => uc.getSettings());
   const storage = useLiveQuery((uc) => uc.ensurePersistentStorage());
 
@@ -161,7 +162,11 @@ export function EinstellungenPage() {
     setPending(null);
     try {
       if (current.kind === 'restore') {
+        // Erst abgleichen, damit das Backup auch gegen neuere Stände vom Server gewinnt
+        // (ADR 0011); danach lädt der Abgleich das Wiederhergestellte hoch.
+        await sync?.runNow();
         await useCases.restoreBackup(current.raw);
+        void sync?.runNow();
         showToast({ text: t('settings.restored') });
         await navigate('/');
       } else {

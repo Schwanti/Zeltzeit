@@ -1117,12 +1117,40 @@ export function createUseCases(deps: Dependencies) {
     async restoreBackup(raw: unknown): Promise<void> {
       const backup = parseBackup(raw);
       const ownerId = owner();
-      const own = <T extends BaseRecord>(records: readonly T[]): T[] =>
-        records.map((record) => ({ ...record, ownerId }));
+      const now = toTimestamp(clock.now());
+      /**
+       * Damit das Backup beim Abgleich gewinnt (ADR 0011), bekommt jeder Datensatz eine
+       * Revision über der bisher bekannten und den Zeitpunkt jetzt. Was es auf dem Gerät
+       * gibt, aber nicht im Backup, wird weich gelöscht und verschwindet so auch auf dem
+       * Server und den anderen Geräten.
+       */
+      const restore = async <T extends BaseRecord>(
+        repository: Repository<T>,
+        records: readonly T[],
+      ) => {
+        const existing = new Map(
+          (await repository.listAll(ownerId)).map((record) => [record.id, record]),
+        );
+        const restored = records.map((record) => ({
+          ...record,
+          ownerId,
+          rev: Math.max(record.rev, existing.get(record.id)?.rev ?? 0) + 1,
+          updatedAt: now,
+        }));
+        const inBackup = new Set(records.map((record) => record.id));
+        const removed = [...existing.values()]
+          .filter((record) => !inBackup.has(record.id))
+          .map((record) =>
+            record.deletedAt === null
+              ? { ...record, deletedAt: now, updatedAt: now, rev: record.rev + 1 }
+              : record,
+          );
+        await repository.replaceAll(ownerId, [...restored, ...removed]);
+      };
       await transaction.run(async () => {
-        await entries.replaceAll(ownerId, own(backup.entries));
-        await shifts.replaceAll(ownerId, own(backup.shifts));
-        await fests.replaceAll(ownerId, own(backup.fests));
+        await restore(entries as Repository<Entry>, backup.entries);
+        await restore(shifts as Repository<Shift>, backup.shifts);
+        await restore(fests as Repository<Fest>, backup.fests);
       });
       logger.info('Backup wiederhergestellt', summarizeBackup(backup));
     },
