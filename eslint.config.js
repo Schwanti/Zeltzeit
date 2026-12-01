@@ -88,7 +88,12 @@ export default defineConfig(
   },
   {
     // Werkzeug-Konfigurationen und E2E-Tests haben eigene tsconfigs mit Node-Typen.
-    files: ['apps/web/vite.config.ts', 'apps/web/playwright.config.ts', 'apps/web/e2e/**/*.ts'],
+    files: [
+      'apps/web/vite.config.ts',
+      'apps/web/playwright.config.ts',
+      'apps/web/e2e/**/*.ts',
+      'apps/web/scripts/**/*.ts',
+    ],
     languageOptions: {
       globals: globals.node,
       parserOptions: {

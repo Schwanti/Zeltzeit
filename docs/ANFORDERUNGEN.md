@@ -227,7 +227,7 @@ ADR 0011. Umsetzung in Meilenstein M6, vor Release 1.0.
 | NFA-PER-01 | Start der installierten App bis bedienbar ≤ 1,5 s auf einem Mittelklasse-Smartphone |  M   | Lighthouse/Messung             |
 | NFA-PER-02 | Speichern einer Buchung ≤ 100 ms                                                    |  M   | —                              |
 | NFA-PER-03 | Auswertungen bei 10 Jahren Daten (≈ 300 Feste, 5.000 Buchungen) ≤ 200 ms            |  M   | Lasttest mit generierten Daten |
-| NFA-PER-04 | Initiales JavaScript ≤ 200 KB (gzip)                                                |  S   | Prüfung in der CI              |
+| NFA-PER-04 | Initiales JavaScript ≤ 230 KB (gzip); angehoben von 200 KB, weil mit Konten die Supabase-Anmeldung dazukam und der Service Worker die App nur beim ersten Öffnen und nach Updates lädt |  S   | Prüfung in der CI (`npm run size`) |
 
 ### 3.5 Sicherheit und Datenschutz (SIC)
 
