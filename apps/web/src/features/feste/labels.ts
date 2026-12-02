@@ -67,7 +67,16 @@ export const FEST_KIND_OPTIONS = FEST_KINDS.map((value) => ({
   value,
   label: festKindLabel(value),
 }));
-export const PAY_MODEL_OPTIONS = PAY_MODELS.map((value) => ({
-  value,
-  label: payModelLabel(value),
-}));
+/**
+ * Vergütungen zur Auswahl. „Provision und Lohn“ kommt im Alltag nicht vor und wird nur
+ * angeboten, wenn ein Fest oder die Vorgabe sie schon hat (ältere Daten bleiben gültig).
+ */
+const OFFERED_PAY_MODELS: readonly PayModel[] = PAY_MODELS.filter((model) => model !== 'mixed');
+
+export function payModelOptions(current?: PayModel) {
+  const models =
+    current !== undefined && !OFFERED_PAY_MODELS.includes(current)
+      ? [...OFFERED_PAY_MODELS, current]
+      : OFFERED_PAY_MODELS;
+  return models.map((value) => ({ value, label: payModelLabel(value) }));
+}

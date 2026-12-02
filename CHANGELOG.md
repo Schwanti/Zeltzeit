@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ## [Unveröffentlicht]
 
+### Geändert (Tag und Vergütung)
+
+- „Tag bearbeiten“ neu: der Tag groß mit seinen Einnahmen, alle Buchungen des Tages zum Antippen, „+ Einnahme“ und „− Ausgabe“ für genau diesen Tag; Schicht als Gruppe mit Dauer, Rolle zur Auswahl und Schalter „Ausgefallen“
+- „Provision und Lohn“ wird als Vergütung nicht mehr angeboten; bestehende Feste behalten sie
+
 ### Geändert
 
 - Neue Gestaltung im Stil einer iPhone-App, ruhig und reduziert: graue Fläche, weiße Gruppen, große Titel, Dunkelmodus angepasst (ADR 0012)
