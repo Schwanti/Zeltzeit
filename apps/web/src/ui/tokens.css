@@ -27,6 +27,7 @@
   --color-accent-muted: #a9c2e3;
   --color-on-accent: #ffffff;
   --color-scrim: rgb(0 0 0 / 35%);
+  --color-knob: #ffffff; /* Knopf von Schaltern, hell und dunkel gleich */
   --color-focus: #1d5ba6;
 
   /* Abstände: 4/8-px-Raster (NFA-DES-07) */

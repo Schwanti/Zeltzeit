@@ -33,10 +33,18 @@ describe('[FA-SCH-08] Tag bearbeiten', () => {
     const { app, fest, sat } = await prepare();
     const { router } = renderApp(`/feste/${fest.id}/tage/${sat.shift.id}`, app);
 
-    expect(await screen.findByRole('radio', { name: 'Keine Angabe' })).toBeChecked();
+    expect(await screen.findByTestId('role-value')).toHaveTextContent('Keine Angabe');
     await user.type(screen.getByLabelText('Von'), '18:00');
     await user.type(screen.getByLabelText('Bis'), '01:30');
-    await user.click(screen.getByRole('radio', { name: 'Abräumer' }));
+    // Über Mitternacht: 7,5 Stunden, gezeigt noch vor dem Speichern.
+    expect(screen.getByTestId('shift-duration')).toHaveTextContent('7,5 Std.');
+    await user.click(screen.getByRole('button', { name: /^Rolle/ }));
+    await user.click(
+      within(screen.getByRole('dialog', { name: 'Rolle' })).getByRole('radio', {
+        name: 'Abräumer',
+      }),
+    );
+    expect(screen.getByTestId('role-value')).toHaveTextContent('Abräumer');
     await user.type(screen.getByLabelText(/Schichtart/), 'Mittelschicht');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
 
@@ -51,6 +59,42 @@ describe('[FA-SCH-08] Tag bearbeiten', () => {
       role: 'busser',
       roleNote: 'Mittelschicht',
     });
+  });
+
+  it('zeigt die Buchungen des Tages und trägt für genau diesen Tag ein', async () => {
+    const user = userEvent.setup();
+    const { app, fest, sat } = await prepare();
+    await app.useCases.addDayEntry({
+      festId: fest.id,
+      date: SAT,
+      category: 'tip_out',
+      amount: euro(11),
+      note: 'Küche',
+    });
+    const { router } = renderApp(`/feste/${fest.id}/tage/${sat.shift.id}`, app);
+
+    expect(await screen.findByRole('heading', { level: 2, name: 'Sa 12.09.' })).toBeInTheDocument();
+    expect(await screen.findByTestId('day-income')).toHaveTextContent(/^333,00/);
+    const entries = within(screen.getByRole('region', { name: 'Buchungen' }));
+    expect(entries.getByRole('link', { name: /Tagesverdienst/ })).toHaveAttribute(
+      'href',
+      `/feste/${fest.id}/buchungen/${sat.entry.id}`,
+    );
+    expect(entries.getByRole('link', { name: /Trinkgeld abgegeben.*Küche/ })).toHaveTextContent(
+      /−11,00/,
+    );
+    expect(entries.getByRole('link', { name: 'Ausgabe' })).toHaveAttribute(
+      'href',
+      `/feste/${fest.id}/eintragen?tag=2026-09-12&art=ausgabe`,
+    );
+
+    // „+ Einnahme“ öffnet das Eintragen mit diesem Tag vorgewählt.
+    await user.click(entries.getByRole('link', { name: 'Einnahme' }));
+    expect(router.state.location.search).toBe('?tag=2026-09-12');
+    expect(await screen.findByRole('radio', { name: 'Andere Tage' })).toBeChecked();
+    expect(screen.getByLabelText('Anderes Datum', { selector: 'input[type="date"]' })).toHaveValue(
+      '2026-09-12',
+    );
   });
 
   it('[FA-SCH-04] verlangt Beginn und Ende zusammen', async () => {

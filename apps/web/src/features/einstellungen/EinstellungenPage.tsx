@@ -33,7 +33,7 @@ import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { Chip, ChipGroup } from '../../ui/Chip.tsx';
 import { SelectField, TextField } from '../../ui/Field.tsx';
 import { formatDay } from '../../ui/format.ts';
-import { PAY_MODEL_OPTIONS } from '../feste/labels.ts';
+import { payModelOptions } from '../feste/labels.ts';
 import styles from './EinstellungenPage.module.css';
 import { useExports } from './useExports.ts';
 
@@ -485,7 +485,7 @@ function Defaults({ settings }: { readonly settings: DeviceSettings }) {
       <SelectField
         label={t('settings.defaultPayModel')}
         value={settings.defaultPayModel}
-        options={PAY_MODEL_OPTIONS}
+        options={payModelOptions(settings.defaultPayModel)}
         onChange={(defaultPayModel) => void useCases.updateSettings({ defaultPayModel })}
       />
       <p className={styles['label']} aria-hidden="true">

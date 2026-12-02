@@ -11,7 +11,7 @@ import { t } from '../../i18n/index.ts';
 import { Button } from '../../ui/Button.tsx';
 import { SelectField, TextField } from '../../ui/Field.tsx';
 import styles from './FestForm.module.css';
-import { FEST_KIND_OPTIONS, PAY_MODEL_OPTIONS } from './labels.ts';
+import { FEST_KIND_OPTIONS, payModelOptions } from './labels.ts';
 
 interface FestFormProps {
   readonly initial?: Fest;
@@ -70,7 +70,7 @@ export function FestForm({ initial, defaultPayModel, submitLabel, onSubmit }: Fe
       <SelectField
         label={t('festForm.payModel')}
         value={payModel}
-        options={PAY_MODEL_OPTIONS}
+        options={payModelOptions(payModel)}
         onChange={setPayModel}
       />
       <TextField

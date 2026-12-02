@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { IN_MEMORY_OWNER_ID, euro } from '@zeltzeit/core/testing';
 import { describe, expect, it, vi } from 'vitest';
@@ -66,6 +66,27 @@ describe('[FA-FEST-01] Neues Fest', () => {
     expect(screen.getByLabelText('Vergütung')).toHaveDisplayValue(
       'Endbetrag (Provision und Trinkgeld)',
     );
+  });
+
+  it('bietet „Provision und Lohn“ nicht mehr an, behält es aber bei alten Festen', async () => {
+    renderApp('/feste/neu');
+    const select = await screen.findByLabelText('Vergütung');
+    expect(
+      within(select)
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Endbetrag (Provision und Trinkgeld)', 'Lohn', 'Pauschale']);
+  });
+
+  it('zeigt „Provision und Lohn“ bei einem Fest, das es schon hat', async () => {
+    const app = setupApp();
+    const fest = await app.useCases.createFest({
+      name: 'Kellerfest Beispielhausen',
+      kind: 'folk_festival',
+      payModel: 'mixed',
+    });
+    renderApp(`/feste/${fest.id}/bearbeiten`, app);
+    expect(await screen.findByLabelText('Vergütung')).toHaveDisplayValue('Provision und Lohn');
   });
 
   it('[FA-APP-03] belegt die Vergütung aus den Einstellungen vor', async () => {

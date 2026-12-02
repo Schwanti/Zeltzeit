@@ -137,6 +137,13 @@ export function EntryPage({ level }: { readonly level: EntryLevel }) {
   return <EntryForm key={query.data.fest.id} fest={query.data.fest} level={level} />;
 }
 
+/** Vorgewählter Tag, z. B. aus „Tag bearbeiten“ (`?tag=2026-09-12`). */
+function useInitialDay(): IsoDate | null {
+  const [params] = useSearchParams();
+  const day = params.get('tag');
+  return isIsoDate(day) ? day : null;
+}
+
 /** Start als Ausgabe, wenn „− Ausgabe“ gewählt wurde (`?art=ausgabe`). */
 function useInitialDirection(): EntryDirection {
   const [params] = useSearchParams();
@@ -181,9 +188,14 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
     original?.category ?? categories[0] ?? 'other_income',
   );
   const [showMore, setShowMore] = useState(Boolean(original?.note) || estimatedInitially(original));
-  const [dateChoice, setDateChoice] = useState<DateChoice>(edit ? 'other' : 'today');
+  const initialDay = useInitialDay();
+  const [dateChoice, setDateChoice] = useState<DateChoice>(() => {
+    if (edit) return 'other';
+    if (initialDay === null || initialDay === workday) return 'today';
+    return initialDay === addDays(workday, -1) ? 'yesterday' : 'other';
+  });
   const [otherDate, setOtherDate] = useState<string>(
-    editDates.length === 1 ? (editDates[0] ?? '') : '',
+    editDates.length === 1 ? (editDates[0] ?? '') : (initialDay ?? ''),
   );
   const [rangeFrom, setRangeFrom] = useState('');
   const [rangeTo, setRangeTo] = useState('');
