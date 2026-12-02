@@ -110,6 +110,15 @@ export {
 export { UUID_V7_RANDOM_BYTES, uuidV7 } from './domain/uuid.ts';
 
 export {
+  MAX_HOURS,
+  formatHours,
+  hourlyAmount,
+  parseHours,
+  type HoursError,
+  type HoursParseResult,
+} from './domain/hours.ts';
+
+export {
   SYNC_PAGE_SIZE,
   SYNC_REWIND_MS,
   createSync,

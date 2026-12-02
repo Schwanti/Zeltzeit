@@ -1,5 +1,11 @@
 /** Anzeige-Formate der Oberfläche (de-DE). Rechnen passiert nur im Core. */
-import { formatAmount, type AmountParseError, type Cent, type IsoDate } from '@zeltzeit/core';
+import {
+  formatAmount,
+  type AmountParseError,
+  type Cent,
+  type HoursError,
+  type IsoDate,
+} from '@zeltzeit/core';
 import { t, type MessageKey } from '../i18n/index.ts';
 
 const WEEKDAY = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
@@ -36,6 +42,19 @@ const AMOUNT_ERROR_KEYS: Record<AmountParseError, MessageKey> = {
   zero: 'amount.error.zero',
   too_large: 'amount.error.too_large',
 };
+
+const HOURS_ERROR_KEYS: Record<HoursError, MessageKey> = {
+  empty: 'hours.error.empty',
+  invalid_format: 'hours.error.invalid_format',
+  too_many_decimals: 'hours.error.too_many_decimals',
+  zero: 'hours.error.zero',
+  too_large: 'hours.error.too_large',
+};
+
+/** Verständliche Meldung zu einer ungültigen Stundenzahl (NFA-BED-05, Regel 17). */
+export function hoursErrorText(error: HoursError): string {
+  return t(HOURS_ERROR_KEYS[error]);
+}
 
 /** Verständliche Meldung zu einem Eingabefehler bei Beträgen (NFA-BED-05). */
 export function amountErrorText(error: AmountParseError): string {
