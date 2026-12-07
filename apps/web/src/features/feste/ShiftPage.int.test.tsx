@@ -28,26 +28,34 @@ describe('[FA-SCH-08] Tag bearbeiten', () => {
     expect(await screen.findByLabelText('Datum')).toHaveValue('2026-09-12');
   });
 
-  it('[FA-SCH-04] [FA-SCH-06] speichert Uhrzeiten, Rolle und Schichtart und zeigt sie am Tag', async () => {
+  it('[FA-SCH-04] [FA-SCH-06] speichert Uhrzeiten und Rollen als Tags und zeigt sie am Tag', async () => {
     const user = userEvent.setup();
     const { app, fest, sat } = await prepare();
     const { router } = renderApp(`/feste/${fest.id}/tage/${sat.shift.id}`, app);
 
-    expect(await screen.findByTestId('role-value')).toHaveTextContent('Keine Angabe');
+    expect(await screen.findByTestId('tag-values')).toHaveTextContent('Keine');
     await user.type(screen.getByLabelText('Von'), '18:00');
     await user.type(screen.getByLabelText('Bis'), '01:30');
     // Über Mitternacht: 7,5 Stunden, gezeigt noch vor dem Speichern.
     expect(screen.getByTestId('shift-duration')).toHaveTextContent('7,5 Std.');
-    await user.click(screen.getByRole('button', { name: /^Rolle/ }));
-    await user.click(
-      within(screen.getByRole('dialog', { name: 'Rolle' })).getByRole('radio', {
-        name: 'Abräumer',
-      }),
-    );
-    expect(screen.getByTestId('role-value')).toHaveTextContent('Abräumer');
-    await user.type(screen.getByLabelText(/Schichtart/), 'Mittelschicht');
-    await user.click(screen.getByRole('button', { name: 'Speichern' }));
 
+    // Ohne eigene Tags gibt es übliche Vorschläge; neue Tags tippt man ein.
+    await user.click(screen.getByRole('button', { name: /^Rollen/ }));
+    const sheet = within(screen.getByRole('dialog', { name: 'Rollen' }));
+    expect(sheet.getAllByRole('checkbox').map((box) => box.parentElement?.textContent)).toEqual([
+      'Bedienung',
+      'Abräumer',
+      'Schänke',
+    ]);
+    await user.click(sheet.getByRole('checkbox', { name: 'Abräumer' }));
+    await user.type(sheet.getByLabelText('Neue Rolle'), 'Mittelschicht{Enter}');
+    expect(sheet.getByRole('checkbox', { name: 'Mittelschicht' })).toBeChecked();
+    await user.type(sheet.getByLabelText('Neue Rolle'), 'abräumer');
+    await user.click(sheet.getByRole('button', { name: 'Hinzufügen' }));
+    await user.click(sheet.getByRole('button', { name: 'Fertig' }));
+    expect(screen.getByTestId('tag-values')).toHaveTextContent('AbräumerMittelschicht');
+
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
     const days = within(await screen.findByRole('region', { name: 'Tage' }));
     expect(router.state.location.pathname).toBe(`/feste/${fest.id}`);
     expect(days.getByText('18:00–01:30 · Abräumer · Mittelschicht')).toBeInTheDocument();
@@ -56,9 +64,32 @@ describe('[FA-SCH-08] Tag bearbeiten', () => {
     expect(await app.shifts.get(IN_MEMORY_OWNER_ID, sat.shift.id)).toMatchObject({
       start: '18:00',
       end: '01:30',
-      role: 'busser',
-      roleNote: 'Mittelschicht',
+      tags: ['Abräumer', 'Mittelschicht'],
     });
+  });
+
+  it('[FA-SCH-06] schlägt eigene Tags vor und entfernt abgewählte', async () => {
+    const user = userEvent.setup();
+    const { app, fest, sat } = await prepare();
+    const sun = await app.useCases.addDayEntry({ festId: fest.id, date: SUN, amount: euro(111) });
+    await app.useCases.updateShift(sun.shift.id, { tags: ['Garderobe', 'Spätschicht'] });
+    await app.useCases.updateShift(sat.shift.id, { tags: ['Garderobe'] });
+    renderApp(`/feste/${fest.id}/tage/${sat.shift.id}`, app);
+
+    await user.click(await screen.findByRole('button', { name: /^Rollen/ }));
+    const sheet = within(screen.getByRole('dialog', { name: 'Rollen' }));
+    // Eigene Tags statt der üblichen Vorschläge, die häufigsten zuerst.
+    expect(sheet.getAllByRole('checkbox').map((box) => box.parentElement?.textContent)).toEqual([
+      'Garderobe',
+      'Spätschicht',
+    ]);
+    expect(sheet.getByRole('checkbox', { name: 'Garderobe' })).toBeChecked();
+    await user.click(sheet.getByRole('checkbox', { name: 'Garderobe' }));
+    await user.click(sheet.getByRole('button', { name: 'Fertig' }));
+    expect(screen.getByTestId('tag-values')).toHaveTextContent('Keine');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByRole('region', { name: 'Tage' });
+    expect((await app.shifts.get(IN_MEMORY_OWNER_ID, sat.shift.id))?.tags).toEqual([]);
   });
 
   it('zeigt die Buchungen des Tages und trägt für genau diesen Tag ein', async () => {

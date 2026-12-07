@@ -9,7 +9,7 @@
  * gelöschte Datensätze werden nach der Index-Abfrage herausgefiltert.
  */
 import { Dexie, type EntityTable } from 'dexie';
-import type { Entry, Fest, Shift } from '@zeltzeit/core';
+import { legacyShiftTags, type Entry, type Fest, type Shift } from '@zeltzeit/core';
 
 /** Technische Einstellungen der Installation, z. B. die ID des lokalen Nutzers. */
 export interface MetaRecord {
@@ -36,5 +36,21 @@ export class ZeltzeitDb extends Dexie {
   constructor(name: string = DB_NAME) {
     super(name);
     this.version(1).stores(SCHEMA_V1);
+    // Version 2 (FA-SCH-06): Rolle und Schichtart einer Schicht werden zu Tags. Die
+    // Revision bleibt gleich; der Server wandelt dieselben Zeilen genauso um.
+    this.version(2)
+      .stores(SCHEMA_V1)
+      .upgrade((tx) =>
+        tx
+          .table('shifts')
+          .toCollection()
+          .modify((shift: Record<string, unknown>) => {
+            if (!Array.isArray(shift['tags'])) {
+              shift['tags'] = legacyShiftTags(shift['role'], shift['roleNote']);
+            }
+            delete shift['role'];
+            delete shift['roleNote'];
+          }),
+      );
   }
 }

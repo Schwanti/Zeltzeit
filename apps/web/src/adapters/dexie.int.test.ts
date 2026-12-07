@@ -1,6 +1,13 @@
 import 'fake-indexeddb/auto';
-import { createUseCases, idSchema, isoDate, type Id } from '@zeltzeit/core';
-import { FixedClock, MemoryLogger, describeRepositoryContract, euro } from '@zeltzeit/core/testing';
+import { createUseCases, idSchema, isoDate, shiftSchema, type Id } from '@zeltzeit/core';
+import {
+  FixedClock,
+  MemoryLogger,
+  aFest,
+  describeRepositoryContract,
+  euro,
+} from '@zeltzeit/core/testing';
+import { Dexie } from 'dexie';
 import { afterEach, describe, expect, it } from 'vitest';
 import { SCHEMA_V1, ZeltzeitDb } from './db.ts';
 import { createDexieRepositories } from './dexieRepositories.ts';
@@ -27,11 +34,39 @@ afterEach(async () => {
 
 describeRepositoryContract('Dexie (IndexedDB)', () => createDexieRepositories(freshDb()));
 
+describe('[IT-DAT-07] [FA-SCH-06] Migration auf Version 2', () => {
+  it('wandelt Rolle und Schichtart vorhandener Schichten in Tags um', async () => {
+    const name = `migration-${String((counter += 1))}`;
+    // Datenbank im Stand von Version 1 mit Schichten im alten Format.
+    const v1 = new Dexie(name);
+    v1.version(1).stores(SCHEMA_V1);
+    const { shifts } = aFest().day('2026-09-11', 333).day('2026-09-12', 444).build();
+    const legacy = shifts.map((shift, index) => {
+      const old: Record<string, unknown> = { ...shift };
+      delete old['tags'];
+      return index === 0
+        ? { ...old, role: 'server', roleNote: 'Mittelschicht' }
+        : { ...old, role: null, roleNote: null };
+    });
+    await v1.table('shifts').bulkAdd(legacy);
+    v1.close();
+
+    const db = freshDb(name);
+    const stored = await db.shifts.toArray();
+    expect(stored.map((shift) => shift.tags)).toEqual([['Bedienung', 'Mittelschicht'], []]);
+    expect(stored[0]).not.toHaveProperty('role');
+    expect(stored[0]).not.toHaveProperty('roleNote');
+    // Revision unverändert: Der Server wandelt dieselbe Zeile genauso um.
+    expect(stored.map((shift) => shift.rev)).toEqual(shifts.map((shift) => shift.rev));
+    for (const shift of stored) expect(shiftSchema.safeParse(shift).success).toBe(true);
+  });
+});
+
 describe('Dexie-Datenbank', () => {
-  it('[NFA-ZUV-04] Schema Version 1 bleibt unverändert', async () => {
+  it('[NFA-ZUV-04] Indizes aus Version 1 bleiben unverändert, aktuell ist Version 2', async () => {
     const db = freshDb();
     await db.open();
-    expect(db.verno).toBe(1);
+    expect(db.verno).toBe(2);
     const indexes = Object.fromEntries(
       db.tables.map((table) => [
         table.name,

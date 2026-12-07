@@ -41,10 +41,10 @@ import {
   type Id,
   type PayModel,
   type Shift,
-  type ShiftRole,
   type ShiftStatus,
 } from '../domain/model.ts';
 import { divideCents, sumCents, type Cent } from '../domain/money.ts';
+import { normalizeTags, rankTags } from '../domain/tags.ts';
 import { entrySchema, festSchema, shiftSchema } from '../domain/schemas.ts';
 import {
   toTimestamp,
@@ -161,8 +161,8 @@ export interface UpdateShiftInput {
   /** Beginn und Ende nur zusammen setzen oder leeren (FA-SCH-04). */
   readonly start?: LocalTime | null;
   readonly end?: LocalTime | null;
-  readonly role?: ShiftRole | null;
-  readonly roleNote?: string | null;
+  /** Rollen und Schichtarten als Tags (FA-SCH-06); werden bereinigt. */
+  readonly tags?: readonly string[];
   readonly status?: ShiftStatus;
   readonly note?: string | null;
 }
@@ -339,8 +339,7 @@ export function createUseCases(deps: Dependencies) {
       date,
       start: null,
       end: null,
-      role: null,
-      roleNote: null,
+      tags: [],
       status: 'worked' as const,
       note: null,
       revenue: null,
@@ -748,6 +747,12 @@ export function createUseCases(deps: Dependencies) {
       };
     },
 
+    /** Alle benutzten Tags, die häufigsten zuerst (Vorschläge, FA-SCH-06). */
+    async listShiftTags(): Promise<string[]> {
+      const all = await shifts.listAll(owner());
+      return rankTags(all.filter((shift) => shift.deletedAt === null).map((shift) => shift.tags));
+    },
+
     /**
      * Tag bearbeiten: Uhrzeiten, Rolle, ausgefallen, Notiz, Datum (FA-SCH-04, -06, -07, -08).
      * Nicht übergebene Felder bleiben unverändert.
@@ -774,8 +779,7 @@ export function createUseCases(deps: Dependencies) {
             date: pick('date'),
             start: pick('start'),
             end: pick('end'),
-            role: pick('role'),
-            roleNote: changes.roleNote === undefined ? shift.roleNote : optional(changes.roleNote),
+            tags: changes.tags === undefined ? shift.tags : normalizeTags(changes.tags),
             status: pick('status'),
             note: changes.note === undefined ? shift.note : optional(changes.note),
           }),

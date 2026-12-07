@@ -48,7 +48,6 @@ export {
   FEST_KINDS,
   FEST_STATUSES,
   PAY_MODELS,
-  SHIFT_ROLES,
   SHIFT_STATUSES,
   active,
   defaultDailyCategory,
@@ -66,7 +65,6 @@ export {
   type ManualShare,
   type PayModel,
   type Shift,
-  type ShiftRole,
   type ShiftStatus,
 } from './domain/model.ts';
 
@@ -108,6 +106,15 @@ export {
 } from './domain/schemas.ts';
 
 export { UUID_V7_RANDOM_BYTES, uuidV7 } from './domain/uuid.ts';
+
+export {
+  LEGACY_ROLE_TAGS,
+  MAX_TAGS,
+  MAX_TAG_LENGTH,
+  legacyShiftTags,
+  normalizeTags,
+  rankTags,
+} from './domain/tags.ts';
 
 export {
   MAX_HOURS,

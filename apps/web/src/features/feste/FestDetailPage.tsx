@@ -28,16 +28,15 @@ import { formatDay, formatMoney } from '../../ui/format.ts';
 import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
 import styles from './FestDetailPage.module.css';
-import { categoryLabel, festKindLabel, festStatusLabel, shiftRoleLabel } from './labels.ts';
+import { categoryLabel, festKindLabel, festStatusLabel } from './labels.ts';
 
 const HOURS = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 2 });
 
-/** Uhrzeiten, Rolle, Schichtart und „ausgefallen“ eines Tages in einer Zeile. */
+/** Uhrzeiten, Tags und „ausgefallen“ eines Tages in einer Zeile. */
 function dayMeta(day: DayFigures): string {
   return [
     day.start !== null && day.end !== null ? `${day.start}\u2013${day.end}` : null,
-    day.role === null ? null : shiftRoleLabel(day.role),
-    day.roleNote,
+    ...day.tags,
     day.status === 'cancelled' ? t('shift.cancelled') : null,
   ]
     .filter(Boolean)

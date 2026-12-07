@@ -63,8 +63,7 @@
 }
 
 /* Eingaben rechts in der Zeile, ohne eigenen Rahmen. */
-.inlineInput,
-.inlineText {
+.inlineInput {
   min-height: 36px;
   padding: 0 var(--space-2);
   border: 0;
@@ -76,16 +75,8 @@
   text-align: right;
 }
 
-.inlineText {
-  width: 9em;
-}
-
 .inlineInput[aria-invalid='true'] {
   outline: 2px solid var(--color-text);
-}
-
-.inlineText::placeholder {
-  color: var(--color-chevron);
 }
 
 /* Schalter im Stil des Systems: echte Checkbox mit role="switch". */

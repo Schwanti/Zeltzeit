@@ -233,16 +233,26 @@ describe('[FA-SCH-08] Tag lesen und bearbeiten', () => {
     );
   });
 
-  it('[FA-SCH-06] speichert Rolle und Freitext, leere Texte werden zu null', async () => {
+  it('[FA-SCH-06] speichert Tags bereinigt, leere Texte werden zu null', async () => {
     const { useCases, sat } = await festWithDays();
     const updated = await useCases.updateShift(sat.shift.id, {
-      role: 'busser',
-      roleNote: '  Mittelschicht ',
+      tags: ['  Bedienung ', 'Mittelschicht', 'bedienung', ''],
       note: '   ',
     });
-    expect(updated).toMatchObject({ role: 'busser', roleNote: 'Mittelschicht', note: null });
-    const cleared = await useCases.updateShift(sat.shift.id, { role: null, roleNote: '' });
-    expect(cleared).toMatchObject({ role: null, roleNote: null });
+    expect(updated).toMatchObject({ tags: ['Bedienung', 'Mittelschicht'], note: null });
+    const cleared = await useCases.updateShift(sat.shift.id, { tags: [] });
+    expect(cleared.tags).toEqual([]);
+  });
+
+  it('[FA-SCH-06] schlägt benutzte Tags vor, die häufigsten zuerst', async () => {
+    const { useCases, fest, sat } = await festWithDays();
+    const sun = await useCases.addDayEntry({ festId: fest.id, date: SUN, amount: euro(111) });
+    expect(await useCases.listShiftTags()).toEqual([]);
+    await useCases.updateShift(sat.shift.id, { tags: ['Schänke', 'Bedienung'] });
+    await useCases.updateShift(sun.shift.id, { tags: ['Bedienung'] });
+    expect(await useCases.listShiftTags()).toEqual(['Bedienung', 'Schänke']);
+    await useCases.deleteShift(sun.shift.id);
+    expect(await useCases.listShiftTags()).toEqual(['Bedienung', 'Schänke']);
   });
 
   it('[FA-SCH-07] ein ausgefallener Tag zählt nicht als Arbeitstag', async () => {

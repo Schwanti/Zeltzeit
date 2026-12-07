@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { aFest, testId } from '../testing/builders.ts';
 import { cent } from './money.ts';
+import type { Shift } from './model.ts';
 import { SCHEMA_VERSION, entrySchema, festSchema, shiftSchema } from './schemas.ts';
 
 const sample = aFest({ payModel: 'hourly', hourlyRate: cent(1500), location: 'Musterstadt' })
@@ -21,8 +22,34 @@ const issues = (result: { success: boolean; error?: { issues: { path: PropertyKe
   result.error?.issues.map((issue) => issue.path.join('.')) ?? [];
 
 describe('[NFA-ERW-08] Schemas', () => {
-  it('Schema-Version ist 1', () => {
-    expect(SCHEMA_VERSION).toBe(1);
+  it('Schema-Version ist 2 (Tags statt Rolle, FA-SCH-06)', () => {
+    expect(SCHEMA_VERSION).toBe(2);
+  });
+
+  it('[FA-SCH-06] liest Schichten im alten Format mit Rolle und Schichtart als Tags', () => {
+    const legacy: Record<string, unknown> = {
+      ...(shift as Shift),
+      role: 'bar',
+      roleNote: 'Mittelschicht',
+    };
+    delete legacy['tags'];
+    const parsed = shiftSchema.parse(legacy);
+    expect(parsed.tags).toEqual(['Schänke', 'Mittelschicht']);
+    expect(parsed).not.toHaveProperty('role');
+    expect(parsed).not.toHaveProperty('roleNote');
+  });
+
+  it('lehnt Schichten ab, die keine Objekte sind', () => {
+    expect(shiftSchema.safeParse(null).success).toBe(false);
+  });
+
+  it('[FA-SCH-06] bereinigt Tags und bevorzugt sie vor alten Feldern', () => {
+    const parsed = shiftSchema.parse({
+      ...(shift as Shift),
+      tags: [' Bedienung ', 'bedienung'],
+      role: 'bar',
+    });
+    expect(parsed.tags).toEqual(['Bedienung']);
   });
 
   it('akzeptieren gültige Datensätze aus dem Builder', () => {

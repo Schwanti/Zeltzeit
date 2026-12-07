@@ -5,7 +5,6 @@
  */
 import {
   NotFoundError,
-  SHIFT_ROLES,
   ValidationError,
   ZERO_CENT,
   directionOf,
@@ -17,9 +16,8 @@ import {
   type DayFigures,
   type Id,
   type ShiftDetails,
-  type ShiftRole,
 } from '@zeltzeit/core';
-import { Check, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
@@ -32,10 +30,10 @@ import { EmptyState } from '../../ui/EmptyState.tsx';
 import { formatDay, formatMoney } from '../../ui/format.ts';
 import { Chevron, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
-import { Sheet } from '../../ui/Sheet.tsx';
-import sheetStyles from '../../ui/Sheet.module.css';
 import styles from './ShiftPage.module.css';
-import { categoryLabel, shiftRoleLabel } from './labels.ts';
+import { categoryLabel } from './labels.ts';
+import { TagPicker } from './TagPicker.tsx';
+import tagStyles from './TagPicker.module.css';
 
 export function ShiftPage() {
   const shiftId = (useParams()['shiftId'] ?? '') as Id;
@@ -116,14 +114,14 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
   const { shift, fest } = details;
   const festPath = `/feste/${fest.id}`;
   const day = useDayFigures(fest.id, shift.id);
-  const ids = { date: useId(), start: useId(), end: useId(), roleNote: useId(), note: useId() };
+  const ids = { date: useId(), start: useId(), end: useId(), note: useId() };
+  const tagSuggestions = useLiveQuery((uc) => uc.listShiftTags());
 
   const [date, setDate] = useState<string>(shift.date);
   const [start, setStart] = useState<string>(shift.start ?? '');
   const [end, setEnd] = useState<string>(shift.end ?? '');
-  const [role, setRole] = useState<ShiftRole | null>(shift.role);
-  const [pickingRole, setPickingRole] = useState(false);
-  const [roleNote, setRoleNote] = useState(shift.roleNote ?? '');
+  const [tags, setTags] = useState<string[]>([...shift.tags]);
+  const [pickingTags, setPickingTags] = useState(false);
   const [cancelled, setCancelled] = useState(shift.status === 'cancelled');
   const [note, setNote] = useState(shift.note ?? '');
   const [dateError, setDateError] = useState<string>();
@@ -159,8 +157,7 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
         date,
         start: hasStart ? start : null,
         end: hasEnd ? end : null,
-        role,
-        roleNote,
+        tags,
         status: cancelled ? 'cancelled' : 'worked',
         note,
       });
@@ -280,32 +277,25 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
             className={listStyles['row']}
             aria-haspopup="dialog"
             onClick={() => {
-              setPickingRole(true);
+              setPickingTags(true);
             }}
           >
-            <span className={listStyles['rowText']}>{t('shift.role')}</span>
-            <span className={listStyles['valueMuted']} data-testid="role-value">
-              {role === null ? t('shift.noRole') : shiftRoleLabel(role)}
-            </span>
+            <span className={listStyles['rowText']}>{t('shift.tags')}</span>
+            {tags.length > 0 ? (
+              <span className={tagStyles['pills']} data-testid="tag-values">
+                {tags.map((tag) => (
+                  <span key={tag} className={tagStyles['pill']}>
+                    {tag}
+                  </span>
+                ))}
+              </span>
+            ) : (
+              <span className={listStyles['valueMuted']} data-testid="tag-values">
+                {t('shift.noTags')}
+              </span>
+            )}
             <Chevron />
           </button>
-          <div className={listStyles['row']}>
-            <label htmlFor={ids.roleNote} className={listStyles['rowText']}>
-              {t('shift.roleNote')}
-            </label>
-            <input
-              id={ids.roleNote}
-              type="text"
-              className={styles['inlineText']}
-              value={roleNote}
-              maxLength={50}
-              placeholder={t('shift.optional')}
-              autoComplete="off"
-              onChange={(event) => {
-                setRoleNote(event.target.value);
-              }}
-            />
-          </div>
           <label className={listStyles['row']}>
             <span className={listStyles['rowText']}>{t('shift.cancelled')}</span>
             <input
@@ -369,40 +359,15 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
         </button>
       </div>
 
-      {pickingRole ? (
-        <Sheet
-          title={t('shift.role')}
+      {pickingTags ? (
+        <TagPicker
+          value={tags}
+          onChange={setTags}
+          suggestions={tagSuggestions.status === 'ready' ? tagSuggestions.data : []}
           onClose={() => {
-            setPickingRole(false);
+            setPickingTags(false);
           }}
-        >
-          <fieldset className={sheetStyles['options']}>
-            <legend className="visually-hidden">{t('shift.role')}</legend>
-            {[null, ...SHIFT_ROLES].map((option) => (
-              <label key={option ?? 'none'} className={sheetStyles['option']}>
-                <input
-                  type="radio"
-                  name="role"
-                  className="visually-hidden"
-                  checked={role === option}
-                  onChange={() => {
-                    setRole(option);
-                    setPickingRole(false);
-                  }}
-                />
-                <span className={sheetStyles['optionText']}>
-                  {option === null ? t('shift.noRole') : shiftRoleLabel(option)}
-                </span>
-                <Check
-                  className={sheetStyles['check']}
-                  size={20}
-                  strokeWidth={2.4}
-                  aria-hidden="true"
-                />
-              </label>
-            ))}
-          </fieldset>
-        </Sheet>
+        />
       ) : null}
 
       {confirmDelete ? (

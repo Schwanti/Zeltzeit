@@ -14,6 +14,7 @@ import {
   shiftSchema,
   timestampSchema,
 } from './schemas.ts';
+import { legacyShiftTags } from './tags.ts';
 import type { Timestamp } from './time.ts';
 
 export const BACKUP_FORMAT = 'zeltzeit-backup';
@@ -52,9 +53,21 @@ export type BackupMigration = (raw: Record<string, unknown>) => Record<string, u
 
 /**
  * Migrationen alter Backup-Versionen auf die aktuelle (NFA-ZUV-04, FA-DAT-03).
- * Schlüssel = Version, von der auf die nächste migriert wird. Heute gibt es nur Version 1.
+ * Schlüssel = Version, von der auf die nächste migriert wird.
  */
-export const BACKUP_MIGRATIONS: Readonly<Record<number, BackupMigration>> = {};
+export const BACKUP_MIGRATIONS: Readonly<Record<number, BackupMigration>> = {
+  /** 1 → 2: Rolle und Schichtart einer Schicht werden zu Tags (FA-SCH-06). */
+  1: (raw) => ({
+    ...raw,
+    shifts: Array.isArray(raw['shifts'])
+      ? raw['shifts'].map((shift: unknown) => {
+          if (typeof shift !== 'object' || shift === null) return shift;
+          const { role, roleNote, ...rest } = shift as Record<string, unknown>;
+          return { ...rest, tags: legacyShiftTags(role, roleNote) };
+        })
+      : raw['shifts'],
+  }),
+};
 
 /** Bringt ein Backup Schritt für Schritt auf die Zielversion. */
 export function migrateBackup(

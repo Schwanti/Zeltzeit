@@ -60,7 +60,7 @@
 | FA-SCH-03 | Datum frei wählbar, Standard ist heute                                                |  M   | Nachtragen vergangener Tage möglich                                              |
 | FA-SCH-04 | Optionale Uhrzeiten von/bis, auch über Mitternacht                                    |  M   | 18:00–01:30 ergibt 7,5 h; die Schicht gehört zum Datum des Beginns               |
 | FA-SCH-05 | „Heute“ endet nicht um Mitternacht: Bis 06:00 Uhr schlägt die App den Vortag vor      |  M   | Eintrag um 01:15 wird standardmäßig dem Vortag zugeordnet                        |
-| FA-SCH-06 | Optionale Rolle (Bedienung, Abräumer, Schänke, Sonstiges) und Freitext zur Schichtart |  S   | Rolle in Fest-Detail sichtbar                                                    |
+| FA-SCH-06 | Rollen und Schichtarten als frei wählbare Tags, mehrere je Tag; neue direkt bei der Auswahl anlegen, Vorschläge aus bisher benutzten | S | Tags in Fest-Detail sichtbar; alte Rollen bleiben als Tags erhalten |
 | FA-SCH-07 | Status GEARBEITET / AUSGEFALLEN                                                       |  M   | Ausgefallene Tage zählen nicht als Arbeitstag                                    |
 | FA-SCH-08 | Schicht bearbeiten und löschen                                                        |  M   | Löschen entfernt zugehörige Einzelbuchungen; Sammelbuchungen werden neu verteilt |
 

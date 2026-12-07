@@ -33,7 +33,7 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 | Begriff           | Bedeutung                                                                                                                            |
 | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | **Fest**          | Ein Einsatz bei einem Veranstalter, z. B. „Volksfest Musterstadt 2026“. Kann mehrere Wochenenden umfassen.                           |
-| **Schicht**       | Ein Arbeitstag bzw. Arbeitseinsatz innerhalb eines Festes (Datum, optional Uhrzeit und Rolle).                                       |
+| **Schicht**       | Ein Arbeitstag bzw. Arbeitseinsatz innerhalb eines Festes (Datum, optional Uhrzeit und Rollen als Tags).                                       |
 | **Buchung**       | Ein einzelner Geldbetrag: Einnahme oder Ausgabe, mit Kategorie. Gehört zu einer Schicht oder zum Fest.                               |
 | **Sammelbuchung** | Ein Betrag, der für mehrere Schichten zusammen ausgezahlt wurde („Sa+So zusammen 500 €“).                                            |
 | **Nachzahlung**   | Nachträgliche Auszahlung nach Festende, gehört zum Fest und keinem Tag.                                                              |
@@ -66,7 +66,7 @@ Fest
 
 **Art des Festes:** Volksfest/Bierzelt, Kellerfest, Hochzeit, Firmenfeier, Weihnachtsmarkt, Ausschank, Sonstiges.
 
-**Rolle:** Bedienung, Abräumer, Schänke, Sonstiges; Schichtzeit frei (früh, Mittelschicht, ganzer Tag …).
+**Rollen (Tags):** frei gewählt, mehrere je Tag, z. B. „Bedienung“, „Schänke“, „Mittelschicht“; höchstens 10 mit je 30 Zeichen. Neue Tags entstehen bei der Auswahl, Vorschläge sind alle bisher benutzten. Seit Datenformat 2 ersetzen sie die feste Rolle und den Freitext „Schichtart“; alte Daten werden umgewandelt (Rolle → „Bedienung“, „Abräumer“, „Schänke“, „Sonstiges“, Schichtart → eigener Tag).
 
 **Schicht-Status:** GEARBEITET, AUSGEFALLEN (z. B. Open Air abgesagt, Betrag nur theoretisch). Schichten werden **nur nachträglich** erfasst, eine Vorausplanung gibt es im MVP nicht.
 

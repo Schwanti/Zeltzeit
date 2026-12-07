@@ -8,6 +8,7 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 - „Tag bearbeiten“ neu: der Tag groß mit seinen Einnahmen, alle Buchungen des Tages zum Antippen, „+ Einnahme“ und „− Ausgabe“ für genau diesen Tag; Schicht als Gruppe mit Dauer, Rolle zur Auswahl und Schalter „Ausgefallen“
 - „Provision und Lohn“ wird als Vergütung nicht mehr angeboten; bestehende Feste behalten sie
+- Rollen sind jetzt frei wählbare Tags, mehrere je Tag; neue legst du direkt bei der Auswahl an. „Schichtart“ ist ein Tag wie jeder andere. Vorhandene Rollen und Schichtarten werden automatisch übernommen (Datenformat 2)
 
 ### Geändert
 

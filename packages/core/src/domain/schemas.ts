@@ -6,13 +6,13 @@
 import { z } from 'zod';
 import { isValidManualDistribution } from './calc.ts';
 import { MAX_INPUT_AMOUNT, type Cent } from './money.ts';
+import { MAX_TAGS, MAX_TAG_LENGTH, legacyShiftTags, normalizeTags } from './tags.ts';
 import {
   CATEGORIES,
   CERTAINTIES,
   FEST_KINDS,
   FEST_STATUSES,
   PAY_MODELS,
-  SHIFT_ROLES,
   SHIFT_STATUSES,
   type Category,
   type Distribution,
@@ -31,7 +31,7 @@ import {
 } from './time.ts';
 
 /** Version des Datenformats. Jede Änderung braucht eine Migration (NFA-ZUV-04). */
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 
 const UUID_V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
@@ -86,15 +86,27 @@ export const festSchema: z.ZodType<Fest> = z.object({
   note: optionalText(1000),
 });
 
-export const shiftSchema: z.ZodType<Shift> = z
+/**
+ * Schichten im Datenformat 1 (`role`, `roleNote`) bekommen ihre Tags beim Lesen, z. B.
+ * Zeilen vom Server, die ein älteres Gerät geschrieben hat. Tags werden immer bereinigt.
+ */
+function upgradeShift(raw: unknown): unknown {
+  if (typeof raw !== 'object' || raw === null) return raw;
+  const { role, roleNote, tags, ...rest } = raw as Record<string, unknown>;
+  return {
+    ...rest,
+    tags: Array.isArray(tags) ? normalizeTags(tags) : legacyShiftTags(role, roleNote),
+  };
+}
+
+const shiftObjectSchema = z
   .object({
     ...baseFields,
     festId: idSchema,
     date: isoDateSchema,
     start: localTimeSchema.nullable(),
     end: localTimeSchema.nullable(),
-    role: z.enum(SHIFT_ROLES).nullable(),
-    roleNote: optionalText(50),
+    tags: z.array(z.string().min(1).max(MAX_TAG_LENGTH)).max(MAX_TAGS),
     status: z.enum(SHIFT_STATUSES),
     note: optionalText(1000),
     revenue: centSchema.refine((v) => v >= 0).nullable(),
@@ -108,6 +120,8 @@ export const shiftSchema: z.ZodType<Shift> = z
     error: 'Beginn und Ende dürfen nicht gleich sein',
     path: ['end'],
   });
+
+export const shiftSchema: z.ZodType<Shift> = z.preprocess(upgradeShift, shiftObjectSchema);
 
 const distributionSchema: z.ZodType<Distribution> = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('even') }),

@@ -1,6 +1,6 @@
 /** REST-Adapter für den Abgleich ohne Netzwerk (ADR 0011). Daten erfunden. */
 import 'fake-indexeddb/auto';
-import type { BaseRecord, Id } from '@zeltzeit/core';
+import { shiftSchema, type BaseRecord, type Id } from '@zeltzeit/core';
 import { aFest } from '@zeltzeit/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { ZeltzeitDb } from './db.ts';
@@ -32,13 +32,18 @@ describe('Zeilen und Datensätze', () => {
       fest_id: (shift as unknown as { festId: string }).festId,
       start_time: '18:00',
       end_time: '01:30',
-      role_note: null,
+      tags: [],
       commission_rate_bp: null,
     });
     expect(row).not.toHaveProperty('start');
     expect(fromRow({ ...row, server_updated_at: '2026-11-30T12:00:00.123456+00:00' })).toEqual(
       shift,
     );
+  });
+
+  it('[FA-SCH-06] nimmt die Tags der Zeile, nicht die alten Spalten Rolle und Schichtart', () => {
+    const row = { ...toRow(shift), tags: ['Bedienung'], role: 'bar', role_note: 'alt' };
+    expect(shiftSchema.parse(fromRow(row)).tags).toEqual(['Bedienung']);
   });
 
   it('wandelt Zeitstempel von Postgres in das Format des Core', () => {

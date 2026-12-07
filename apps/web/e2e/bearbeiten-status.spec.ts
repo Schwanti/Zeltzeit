@@ -43,11 +43,11 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
     await page.getByLabel('Von').fill('18:00');
     await page.getByLabel('Bis').fill('01:30');
     await expect(page.getByTestId('shift-duration')).toHaveText(/7,5 Std\./);
-    await page.getByRole('button', { name: /^Rolle/ }).click();
-    await page
-      .getByRole('dialog', { name: 'Rolle' })
-      .getByText('Abräumer', { exact: true })
-      .click();
+    await page.getByRole('button', { name: /^Rollen/ }).click();
+    const sheet = page.getByRole('dialog', { name: 'Rollen' });
+    await sheet.getByText('Abräumer', { exact: true }).click();
+    await sheet.getByRole('button', { name: 'Fertig' }).click();
+    await expect(page.getByTestId('tag-values')).toHaveText('Abräumer');
     await page.getByRole('switch', { name: 'Ausgefallen' }).check();
     await page.getByRole('button', { name: 'Speichern' }).click();
 

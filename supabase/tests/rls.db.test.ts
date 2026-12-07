@@ -231,3 +231,48 @@ describe('[FA-SYN-04] Abgleichsregeln in der Datenbank', () => {
     ).rejects.toThrow(/check constraint/);
   });
 });
+
+describe('[FA-SCH-06] Tags einer Schicht', () => {
+  it('wandelt Rolle und Schichtart wie der Core in Tags um', async () => {
+    const tags = async (role: string | null, note: string | null) =>
+      (
+        await db.admin<{ tags: string[] }>(
+          'select public.zeltzeit_legacy_shift_tags($1, $2) as tags',
+          [role, note],
+        )
+      ).rows[0]?.tags;
+    expect(await tags('server', '  Mittel   schicht ')).toEqual(['Bedienung', 'Mittel schicht']);
+    expect(await tags('busser', null)).toEqual(['Abräumer']);
+    expect(await tags('bar', 'schänke')).toEqual(['Schänke']);
+    expect(await tags('other', '')).toEqual(['Sonstiges']);
+    expect(await tags(null, 'x'.repeat(40))).toEqual(['x'.repeat(30)]);
+    expect(await tags(null, null)).toEqual([]);
+  });
+
+  it('speichert Tags und lehnt zu lange oder zu viele ab', async () => {
+    const fest = await insertFest(alice);
+    const insert = (tags: string[]) =>
+      db.asUser(
+        alice,
+        `insert into public.shifts (id, owner_id, created_at, updated_at, rev, fest_id, date, status, tags)
+         values ($1, $2, '${T0}', '${T0}', 1, $3, '2026-09-11', 'worked', $4)`,
+        [randomUUID(), alice, fest.id, tags],
+      );
+    await insert(['Bedienung', 'Mittelschicht']);
+    const { rows } = await db.asUser<{ tags: string[] }>(alice, 'select tags from public.shifts');
+    expect(rows).toEqual([{ tags: ['Bedienung', 'Mittelschicht'] }]);
+    await expect(insert(['x'.repeat(31)])).rejects.toThrow(/check constraint/);
+    await expect(insert([''])).rejects.toThrow(/check constraint/);
+    await expect(insert(Array.from({ length: 11 }, (_, i) => `Tag ${String(i)}`))).rejects.toThrow(
+      /check constraint/,
+    );
+  });
+});
+
+describe('[FA-SCH-06] Umwandlungsfunktion', () => {
+  it('ist für Nutzer nicht aufrufbar', async () => {
+    await expect(
+      db.asUser(alice, `select public.zeltzeit_legacy_shift_tags('server', null)`),
+    ).rejects.toThrow(/permission denied/);
+  });
+});

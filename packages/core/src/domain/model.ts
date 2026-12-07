@@ -62,9 +62,6 @@ export interface Fest extends BaseRecord {
 // Schicht
 // ---------------------------------------------------------------------------
 
-export const SHIFT_ROLES = ['server', 'busser', 'bar', 'other'] as const;
-export type ShiftRole = (typeof SHIFT_ROLES)[number];
-
 export const SHIFT_STATUSES = ['worked', 'cancelled'] as const;
 export type ShiftStatus = (typeof SHIFT_STATUSES)[number];
 
@@ -75,9 +72,11 @@ export interface Shift extends BaseRecord {
   /** Beginn und Ende sind entweder beide gesetzt oder beide `null`. */
   readonly start: LocalTime | null;
   readonly end: LocalTime | null;
-  readonly role: ShiftRole | null;
-  /** Freitext zur Schichtart, z. B. „Mittelschicht“. */
-  readonly roleNote: string | null;
+  /**
+   * Frei gewählte Rollen und Schichtarten, z. B. „Bedienung“, „Mittelschicht“
+   * (FA-SCH-06, Datenformat 2; bereinigt mit `normalizeTags`).
+   */
+  readonly tags: readonly string[];
   readonly status: ShiftStatus;
   readonly note: string | null;
   /** Vorbereitet für später, im MVP nicht in der Oberfläche (Konzept, Abschnitt 4). */

@@ -9,6 +9,7 @@ import {
   type Backup,
 } from './backup.ts';
 import type { Entry, Shift } from './model.ts';
+import { SCHEMA_VERSION } from './schemas.ts';
 import type { Timestamp } from './time.ts';
 
 const EXPORTED = '2026-11-30T12:00:00.000Z' as Timestamp;
@@ -25,7 +26,7 @@ function sampleBackup(): Backup {
   const deleted = { ...(b.entries[0] as Entry), id: testId(), deletedAt: EXPORTED };
   return {
     format: BACKUP_FORMAT,
-    schemaVersion: 1,
+    schemaVersion: SCHEMA_VERSION,
     exportedAt: EXPORTED,
     fests: [a.fest, b.fest],
     shifts: [...a.shifts, ...b.shifts],
@@ -65,7 +66,7 @@ describe('[FA-DAT-01] [FA-DAT-02] Backup-Datei', () => {
     const backup = sampleBackup();
     expect(errorOf({ ...backup, schemaVersion: 'eins' }).code).toBe('invalid');
     expect(errorOf({ ...backup, schemaVersion: 0 }).code).toBe('invalid');
-    expect(errorOf({ ...backup, schemaVersion: 2 }).code).toBe('newer_version');
+    expect(errorOf({ ...backup, schemaVersion: SCHEMA_VERSION + 1 }).code).toBe('newer_version');
   });
 
   it('lehnt ungültige Datensätze mit Hinweis auf die Stelle ab', () => {
@@ -131,8 +132,36 @@ describe('[FA-DAT-03] Migration älterer Backups', () => {
     expect(() => migrateBackup({ schemaVersion: 1 }, {}, 2)).toThrow(BackupError);
   });
 
+  it('[FA-SCH-06] Version 1 → 2: Rolle und Schichtart werden zu Tags', () => {
+    const migrated = migrateBackup({
+      schemaVersion: 1,
+      shifts: [
+        { id: 'a', role: 'server', roleNote: 'Mittelschicht' },
+        { id: 'b', role: null, roleNote: null },
+      ],
+    });
+    expect(migrated).toEqual({
+      schemaVersion: 2,
+      shifts: [
+        { id: 'a', tags: ['Bedienung', 'Mittelschicht'] },
+        { id: 'b', tags: [] },
+      ],
+    });
+  });
+
+  it('[FA-SCH-06] Version 1 → 2 lässt kaputte Schichten für die spätere Prüfung stehen', () => {
+    expect(migrateBackup({ schemaVersion: 1, shifts: 'kaputt' })).toEqual({
+      schemaVersion: 2,
+      shifts: 'kaputt',
+    });
+    expect(migrateBackup({ schemaVersion: 1, shifts: [null] })).toEqual({
+      schemaVersion: 2,
+      shifts: [null],
+    });
+  });
+
   it('lässt aktuelle Backups unverändert', () => {
-    const raw = { schemaVersion: 1, x: 1 };
+    const raw = { schemaVersion: 2, x: 1 };
     expect(migrateBackup(raw)).toBe(raw);
   });
 });
