@@ -84,6 +84,8 @@ export function TextField({
           type={type}
           inputMode={type === 'text' ? inputMode : undefined}
           autoComplete={autoComplete}
+          // Adressen und Passwörter sind keine Wörter: keine roten Wellenlinien.
+          spellCheck={type === 'text' ? undefined : false}
           onChange={(event) => {
             onChange(event.target.value);
           }}

@@ -35,6 +35,13 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 - Jahres-Überschriften in „Feste“ und „Auswertung“ werden als „2026, 321,00 €“ vorgelesen statt als eine Zahl
 - Der Hinweis zu „Ausgefallen“ wird mit dem Schalter vorgelesen
 - Letzte feste Maße und der Schatten im Umschalter kommen aus den Design-Tokens (NFA-DES-11)
+- Ungespeicherte Eingaben beim Eintragen, im Fest-Formular und bei „Tag bearbeiten“ gehen nicht mehr ohne Rückfrage verloren, weder über „Zurück“ noch über die Navigation oder das Schließen (NFA-BED-04)
+- Nach einem Fehler beim Speichern springt der Cursor in das erste fehlerhafte Feld (NFA-BED-05)
+- Mit der Tab-Taste verdecken Kopfzeile, Navigation und „Einnahme | Ausgabe“ das gewählte Element nicht mehr; „Zum Inhalt“ springt an der Kopfzeile vorbei
+- Statusleiste in der Farbe der Grundfläche, auch bei fest gewähltem Hell oder Dunkel
+- Am Handy kein Warten auf einen möglichen Doppeltipp, Blätter scrollen nicht auf die Seite dahinter durch
+- Mit Maus oder Trackpad zeigen Schaltflächen, Zeilen und Navigation beim Überfahren eine Rückmeldung
+- Keine Rechtschreibprüfung im E-Mail-Feld der Anmeldung
 
 ## [0.9.0] – 2026-12-01 (Release-Kandidat für 1.0.0)
 

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isoDate } from '@zeltzeit/core';
 import { IN_MEMORY_OWNER_ID, euro } from '@zeltzeit/core/testing';
@@ -124,5 +124,29 @@ describe('[FA-SCH-08] Tag bearbeiten', () => {
     expect(await screen.findByRole('switch', { name: 'Ausgefallen' })).toHaveAccessibleDescription(
       /^Ausgefallene Tage zählen nicht als Arbeitstag/,
     );
+  });
+
+  it('[NFA-BED-05] setzt den Fokus nach dem Absenden auf das erste fehlerhafte Feld', async () => {
+    const user = userEvent.setup();
+    const { app, fest, sat } = await prepare();
+    renderApp(`/feste/${fest.id}/tage/${sat.shift.id}`, app);
+    await user.type(await screen.findByLabelText('Von'), '18:00');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByLabelText('Von')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Von')).toHaveFocus();
+  });
+
+  it('[NFA-BED-04] fragt nach, bevor eine Änderung verloren geht', async () => {
+    const user = userEvent.setup();
+    const { app, fest, sat } = await prepare();
+    // Vom Fest-Detail aus öffnen, damit „Zurück“ einen Verlauf hat.
+    const { router } = renderApp(`/feste/${fest.id}`, app);
+    await act(() => router.navigate(`/feste/${fest.id}/tage/${sat.shift.id}`));
+    await user.click(await screen.findByRole('radio', { name: 'Abräumer' }));
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Eingaben verwerfen?' }));
+    await user.click(dialog.getByRole('button', { name: 'Verwerfen' }));
+    expect(router.state.location.pathname).toBe(`/feste/${fest.id}`);
+    expect((await app.shifts.get(IN_MEMORY_OWNER_ID, sat.shift.id))?.role).toBeNull();
   });
 });

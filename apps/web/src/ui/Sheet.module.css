@@ -1,4 +1,6 @@
 .sheet {
+  /* Am Ende nicht auf die Seite dahinter weiterscrollen. */
+  overscroll-behavior: contain;
   width: 100%;
   max-width: 560px;
   max-height: 85dvh;

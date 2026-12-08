@@ -156,4 +156,44 @@ describe('[FA-FEST-02] Fest bearbeiten', () => {
     renderApp('/feste/01900000-0000-7000-8000-00000000dead/bearbeiten', app);
     expect(await screen.findByText('Die Daten konnten nicht geladen werden.')).toBeInTheDocument();
   });
+
+  it('[NFA-BED-05] setzt den Fokus nach dem Absenden auf das erste fehlerhafte Feld', async () => {
+    const user = userEvent.setup();
+    renderApp('/feste/neu');
+    await screen.findByLabelText('Name');
+    await user.click(screen.getByRole('button', { name: 'Fest anlegen' }));
+    expect(screen.getByLabelText('Name')).toHaveFocus();
+  });
+
+  it('[NFA-BED-04] fragt nach, bevor eine Eingabe verloren geht', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/feste/neu');
+    await user.type(await screen.findByLabelText('Name'), 'Kellerfest Beispielhausen');
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+
+    await user.click(within(nav).getByRole('link', { name: 'Feste' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Eingaben verwerfen?' }));
+    await user.click(dialog.getByRole('button', { name: 'Abbrechen' }));
+    expect(router.state.location.pathname).toBe('/feste/neu');
+    expect(screen.getByLabelText('Name')).toHaveValue('Kellerfest Beispielhausen');
+
+    await user.click(within(nav).getByRole('link', { name: 'Feste' }));
+    await user.click(
+      within(await screen.findByRole('dialog', { name: 'Eingaben verwerfen?' })).getByRole(
+        'button',
+        { name: 'Verwerfen' },
+      ),
+    );
+    expect(router.state.location.pathname).toBe('/feste');
+  });
+
+  it('[NFA-BED-04] ohne Eingabe gibt es keine Rückfrage', async () => {
+    const user = userEvent.setup();
+    const { router } = renderApp('/feste/neu');
+    await screen.findByLabelText('Name');
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    await user.click(within(nav).getByRole('link', { name: 'Feste' }));
+    expect(router.state.location.pathname).toBe('/feste');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });
