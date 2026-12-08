@@ -1,8 +1,9 @@
 /**
  * Formular zum Anlegen und Bearbeiten eines Festes (FA-FEST-01, FA-FEST-02).
  * Pflicht sind nur Name und Art; alles andere ist optional (Konzept, Abschnitt 6a).
- * Ein Stundensatz wird nicht abgefragt: Lohn wird immer als Tages- oder
- * Mehrtagesbetrag eingetragen.
+ * Ein Stundensatz wird nicht abgefragt: er wird beim ersten Eintragen mit Stunden × Lohn
+ * am Fest gemerkt (FA-BUC-10). Die Pauschale steht nur noch zur Wahl, wenn sie schon
+ * eingestellt ist.
  */
 import type { CreateFestInput, Fest, FestKind, PayModel } from '@zeltzeit/core';
 import { useState } from 'react';
@@ -70,7 +71,7 @@ export function FestForm({ initial, defaultPayModel, submitLabel, onSubmit }: Fe
       <SelectField
         label={t('festForm.payModel')}
         value={payModel}
-        options={payModelOptions(payModel)}
+        options={payModelOptions(initial?.payModel)}
         onChange={setPayModel}
       />
       <TextField

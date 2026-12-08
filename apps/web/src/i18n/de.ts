@@ -34,7 +34,7 @@ export const de = {
   'festKind.other': 'Sonstiges',
 
   'payModel.commission': 'Endbetrag (Provision und Trinkgeld)',
-  'payModel.hourly': 'Lohn',
+  'payModel.hourly': 'Stundenlohn und Trinkgeld',
   'payModel.flat': 'Pauschale',
   'payModel.mixed': 'Provision und Lohn',
 
@@ -228,6 +228,8 @@ export const de = {
   'entry.more': 'Mehr Angaben',
   'entry.moreSummary': 'Notiz, Schätzung',
   'entry.moreEstimated': 'geschätzt',
+  'entry.moreSummaryTimes': 'Uhrzeiten, Notiz',
+  'entry.timesValue': '{start}–{end}',
   'entry.saveDays': 'Für {days} Tage speichern',
   'entry.hours': 'Stunden',
   'entry.hoursPlaceholder': '0',
@@ -354,6 +356,10 @@ export const de = {
     'Fast geschafft: Bestätige deine E-Mail-Adresse über den Link, den wir dir geschickt haben. Danach kannst du dich anmelden.',
   'auth.newPasswordTitle': 'Neues Passwort setzen',
   'auth.newPasswordSave': 'Passwort speichern',
+  'auth.pending.one':
+    '1 Änderung auf diesem Gerät ist noch nicht hochgeladen. Melde dich mit demselben Konto an, dann wird sie hochgeladen.',
+  'auth.pending.other':
+    '{count} Änderungen auf diesem Gerät sind noch nicht hochgeladen. Melde dich mit demselben Konto an, dann werden sie hochgeladen.',
   'auth.loading': 'Anmeldung wird geprüft …',
   'auth.required': 'Gib E-Mail und Passwort ein.',
   'auth.emailRequired': 'Gib deine E-Mail-Adresse ein.',

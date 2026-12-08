@@ -157,6 +157,32 @@
   padding: var(--space-3) var(--space-4);
 }
 
+/* Beginn und Ende der Schicht unter „Mehr Angaben“ (FA-BUC-13). */
+.timesField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.timesLegend {
+  float: left;
+  width: 100%;
+  margin-bottom: var(--space-2);
+  padding: 0;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-strong);
+}
+
+.timesError {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-strong);
+}
+
 .shareList {
   margin: 0;
   padding: 0;

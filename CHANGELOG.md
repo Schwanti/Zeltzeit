@@ -4,10 +4,9 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ## [Unveröffentlicht]
 
-### Geändert (Tag und Vergütung)
+### Geändert (Tag und Rollen)
 
 - „Tag bearbeiten“ neu: der Tag groß mit seinen Einnahmen, alle Buchungen des Tages zum Antippen, „+ Einnahme“ und „− Ausgabe“ für genau diesen Tag; Schicht als Gruppe mit Dauer, Rolle zur Auswahl und Schalter „Ausgefallen“
-- „Provision und Lohn“ wird als Vergütung nicht mehr angeboten; bestehende Feste behalten sie
 - Rollen sind jetzt frei wählbare Tags, mehrere je Tag; neue legst du direkt bei der Auswahl an. „Schichtart“ ist ein Tag wie jeder andere. Vorhandene Rollen und Schichtarten werden automatisch übernommen (Datenformat 2)
 
 ### Geändert
@@ -19,10 +18,13 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 - „Heute“ ohne laufendes Fest: schmale Zeile statt großem Block, letztes Fest mit einem Tap erreichbar
 - „Heute“ zeigt, wenn für den aktuellen Tag noch nichts eingetragen ist
 - „Dein Jahr“ mit Balken für das Netto je Monat
+- Stunden × Stundenlohn nur noch bei „Stundenlohn und Trinkgeld“ und „Provision und Lohn“; bei Endbetrag-Festen gibt es beim Eintragen nur das Betragsfeld (FA-BUC-10)
+- Vergütung „Lohn“ heißt jetzt „Stundenlohn und Trinkgeld“; „Pauschale“ steht nicht mehr zur Wahl, vorhandene Feste behalten sie
 
 ### Neu
 
 - Lohn als Stunden × Stundenlohn eintragen: beide Felder in beliebiger Reihenfolge, Betrag wird sofort ausgerechnet; der Stundenlohn wird je Fest gemerkt. Der Gesamtbetrag geht weiterhin (FA-BUC-10, Regel 17)
+- Beginn und Ende der Schicht beim Eintragen unter „Mehr Angaben“, bei jeder Vergütung; vorhandene Zeiten sind vorausgefüllt (FA-BUC-13)
 - Automatische Sicherung: einmal am Tag ein vollständiges Backup im Konto, die letzten 30 bleiben, wiederherstellen in den Einstellungen (ADR 0013)
 
 ### Entfernt

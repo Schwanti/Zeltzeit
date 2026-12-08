@@ -44,7 +44,7 @@ describe('[FA-FEST-01] Neues Fest', () => {
     const { fests } = renderApp('/feste/neu');
     await screen.findByLabelText('Name');
     await user.type(screen.getByLabelText('Name'), 'Weihnachtsmarkt Musterstadt');
-    await user.selectOptions(screen.getByLabelText('Vergütung'), 'Lohn');
+    await user.selectOptions(screen.getByLabelText('Vergütung'), 'Stundenlohn und Trinkgeld');
     expect(screen.queryByLabelText(/Stundensatz/)).not.toBeInTheDocument();
     await user.type(screen.getByLabelText(/Ort/), 'Musterstadt');
     await user.type(screen.getByLabelText(/Notiz/), 'Glühweinstand');
@@ -68,32 +68,21 @@ describe('[FA-FEST-01] Neues Fest', () => {
     );
   });
 
-  it('bietet „Provision und Lohn“ nicht mehr an, behält es aber bei alten Festen', async () => {
-    renderApp('/feste/neu');
-    const select = await screen.findByLabelText('Vergütung');
-    expect(
-      within(select)
-        .getAllByRole('option')
-        .map((o) => o.textContent),
-    ).toEqual(['Endbetrag (Provision und Trinkgeld)', 'Lohn', 'Pauschale']);
-  });
-
-  it('zeigt „Provision und Lohn“ bei einem Fest, das es schon hat', async () => {
+  it('[FA-APP-03] belegt die Vergütung aus den Einstellungen vor', async () => {
     const app = setupApp();
-    const fest = await app.useCases.createFest({
-      name: 'Kellerfest Beispielhausen',
-      kind: 'folk_festival',
-      payModel: 'mixed',
-    });
-    renderApp(`/feste/${fest.id}/bearbeiten`, app);
+    await app.useCases.updateSettings({ defaultPayModel: 'mixed' });
+    renderApp('/feste/neu', app);
     expect(await screen.findByLabelText('Vergütung')).toHaveDisplayValue('Provision und Lohn');
   });
 
-  it('[FA-APP-03] belegt die Vergütung aus den Einstellungen vor', async () => {
-    const app = setupApp();
-    await app.useCases.updateSettings({ defaultPayModel: 'flat' });
-    renderApp('/feste/neu', app);
-    expect(await screen.findByLabelText('Vergütung')).toHaveDisplayValue('Pauschale');
+  it('[FA-BUC-10] bietet Endbetrag, Stundenlohn und Provision und Lohn an, keine Pauschale', async () => {
+    renderApp('/feste/neu');
+    const options = within(await screen.findByLabelText('Vergütung')).getAllByRole('option');
+    expect(options.map((option) => option.textContent)).toEqual([
+      'Endbetrag (Provision und Trinkgeld)',
+      'Stundenlohn und Trinkgeld',
+      'Provision und Lohn',
+    ]);
   });
 
   it('zeigt eine Meldung, wenn das Speichern scheitert', async () => {
@@ -137,7 +126,7 @@ describe('[FA-FEST-02] Fest bearbeiten', () => {
 
     await user.clear(name);
     await user.type(name, 'Weihnachtsmarkt Musterstadt');
-    await user.selectOptions(screen.getByLabelText('Vergütung'), 'Pauschale');
+    await user.selectOptions(screen.getByLabelText('Vergütung'), 'Provision und Lohn');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
 
     expect(
@@ -145,8 +134,15 @@ describe('[FA-FEST-02] Fest bearbeiten', () => {
     ).toBeInTheDocument();
     expect(await app.useCases.getFestDetails(fest.id)).toMatchObject({
       // Ein früher gespeicherter Stundensatz bleibt unangetastet.
-      fest: { payModel: 'flat', hourlyRate: euro(15), rev: 2 },
+      fest: { payModel: 'mixed', hourlyRate: euro(15), rev: 2 },
     });
+  });
+
+  it('[FA-BUC-10] zeigt eine eingestellte Pauschale weiter an', async () => {
+    const app = setupApp();
+    const fest = await app.useCases.createFest({ name: 'Fest', kind: 'wedding', payModel: 'flat' });
+    renderApp(`/feste/${fest.id}/bearbeiten`, app);
+    expect(await screen.findByLabelText('Vergütung')).toHaveDisplayValue('Pauschale');
   });
 
   it('meldet ein unbekanntes Fest', async () => {

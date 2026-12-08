@@ -43,7 +43,7 @@ test.describe('Fest anlegen', () => {
 
     await page.getByLabel('Name').fill('Hochzeit Familie Muster');
     await page.getByLabel('Art').selectOption({ label: 'Hochzeit' });
-    await page.getByLabel('Vergütung').selectOption({ label: 'Lohn' });
+    await page.getByLabel('Vergütung').selectOption({ label: 'Stundenlohn und Trinkgeld' });
     await page.getByRole('button', { name: 'Speichern' }).click();
 
     await expect(page.getByRole('heading', { name: 'Hochzeit Familie Muster' })).toBeVisible();

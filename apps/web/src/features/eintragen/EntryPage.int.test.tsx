@@ -1,6 +1,6 @@
-import { screen } from '@testing-library/react';
+import { cleanup, screen } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
-import type { Fest } from '@zeltzeit/core';
+import { localTime, type Fest } from '@zeltzeit/core';
 import { IN_MEMORY_OWNER_ID, euro } from '@zeltzeit/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp, setupApp } from '../../test/renderApp.tsx';
@@ -307,10 +307,10 @@ describe('[FA-BUC-03] Fest-Posten', () => {
 describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
   it('rechnet in beliebiger Reihenfolge aus und merkt sich den Stundenlohn', async () => {
     const user = userEvent.setup();
-    const { app, fest } = await prepare();
+    const { app, fest } = await prepare({ payModel: 'mixed' });
     renderApp(`/feste/${fest.id}/eintragen`, app);
 
-    // Endbetrag-Fest: startet mit dem Betrag, Stunden × Lohn auf Wunsch.
+    // Provision und Lohn: startet mit dem Betrag, Stunden × Lohn auf Wunsch.
     expect(await screen.findByLabelText('Betrag')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Aus Stunden berechnen' }));
     expect(screen.getByTestId('category-value')).toHaveTextContent('Lohn');
@@ -382,10 +382,130 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
 
   it('gibt es nicht bei Ausgaben und nicht bei Fest-Posten', async () => {
     const user = userEvent.setup();
+    const { app, fest } = await prepare({ payModel: 'mixed' });
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    expect(await screen.findByRole('button', { name: 'Aus Stunden berechnen' })).toBeVisible();
+    await user.click(screen.getByRole('radio', { name: 'Ausgabe' }));
+    expect(screen.queryByRole('button', { name: 'Aus Stunden berechnen' })).not.toBeInTheDocument();
+  });
+
+  it.each(['commission', 'flat'] as const)(
+    'gibt es bei Festen ohne Stundenlohn (%s) nicht: nur der Betrag',
+    async (payModel) => {
+      const { app, fest } = await prepare({ payModel });
+      renderApp(`/feste/${fest.id}/eintragen`, app);
+      expect(await screen.findByLabelText('Betrag')).toHaveFocus();
+      expect(screen.queryByRole('button', { name: 'Aus Stunden berechnen' })).toBeNull();
+      expect(screen.queryByLabelText('Stundenlohn')).toBeNull();
+    },
+  );
+});
+
+describe('[FA-BUC-13] Uhrzeiten beim Eintragen', () => {
+  const timeField = (name: 'Von' | 'Bis') =>
+    screen.getByLabelText(name, { selector: 'input[type="time"]' });
+  const noTimes = () => {
+    expect(document.querySelector('input[type="time"]')).toBeNull();
+  };
+
+  it('trägt Beginn und Ende optional unter „Mehr Angaben“ mit ein', async () => {
+    const user = userEvent.setup();
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/eintragen`, app);
-    await user.click(await screen.findByRole('radio', { name: 'Ausgabe' }));
-    expect(screen.queryByRole('button', { name: 'Aus Stunden berechnen' })).not.toBeInTheDocument();
+
+    expect(await screen.findByText('Uhrzeiten, Notiz')).toBeInTheDocument();
+    await tap(user, '250');
+    await user.click(screen.getByText('Mehr Angaben'));
+    await user.type(timeField('Von'), '18:00');
+    await user.type(timeField('Bis'), '01:30');
+    expect(screen.getByText('18:00–01:30')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+
+    const details = await app.useCases.getFestDetails(fest.id);
+    expect(details.days[0]).toMatchObject({ date: '2026-09-11', start: '18:00', end: '01:30' });
+    expect(details.figures.workedMinutes).toBe(450);
+  });
+
+  it('lässt die Uhrzeiten ohne Angabe leer', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    await tap(user, '250');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+    const details = await app.useCases.getFestDetails(fest.id);
+    expect(details.days[0]).toMatchObject({ start: null, end: null });
+  });
+
+  it('füllt gespeicherte Zeiten des gewählten Tages vor und löscht sie, wenn beide leer sind', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    const { shift } = await app.useCases.addDayEntry({ festId: fest.id, amount: euro(100) });
+    await app.useCases.updateShift(shift.id, {
+      start: localTime('17:00'),
+      end: localTime('23:00'),
+    });
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+
+    expect(await screen.findByText('17:00–23:00')).toBeInTheDocument();
+    await user.click(screen.getByText('Mehr Angaben'));
+    expect(timeField('Von')).toHaveValue('17:00');
+    expect(timeField('Bis')).toHaveValue('23:00');
+
+    // Gestern hat noch keine Zeiten.
+    await user.click(screen.getByRole('radio', { name: /^Gestern/ }));
+    expect(timeField('Von')).toHaveValue('');
+    await user.click(screen.getByRole('radio', { name: /^Heute/ }));
+
+    await user.clear(timeField('Von'));
+    await user.clear(timeField('Bis'));
+    await pickCategory(user, 'Trinkgeld erhalten');
+    await tap(user, '20');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    await screen.findByTestId('gross');
+    const details = await app.useCases.getFestDetails(fest.id);
+    expect(details.days[0]).toMatchObject({ start: null, end: null });
+  });
+
+  it('meldet unvollständige oder gleiche Zeiten und speichert dann nichts', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    await tap(user, '250');
+    await user.click(screen.getByText('Mehr Angaben'));
+    await user.type(timeField('Von'), '18:00');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Gib Beginn und Ende an oder lass beide leer.',
+    );
+    await user.type(timeField('Bis'), '18:00');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByRole('alert')).toHaveTextContent(
+      'Beginn und Ende dürfen nicht gleich sein.',
+    );
+    expect(await entriesOf(app, fest.id)).toEqual([]);
+  });
+
+  it('gibt es nicht bei Ausgaben, mehreren Tagen und Fest-Posten', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    await user.click(await screen.findByText('Mehr Angaben'));
+    expect(timeField('Von')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('radio', { name: 'Ausgabe' }));
+    noTimes();
+    await user.click(screen.getByRole('radio', { name: 'Einnahme' }));
+
+    await user.click(screen.getByRole('radio', { name: 'Andere Tage' }));
+    await user.click(screen.getByRole('radio', { name: 'Mehrere Tage' }));
+    noTimes();
+    cleanup();
+
+    renderApp(`/feste/${fest.id}/posten`, app);
+    await user.click(await screen.findByText('Mehr Angaben'));
+    noTimes();
   });
 });
 

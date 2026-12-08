@@ -46,6 +46,14 @@ export type FestStatus = (typeof FEST_STATUSES)[number];
 export const PAY_MODELS = ['commission', 'hourly', 'flat', 'mixed'] as const;
 export type PayModel = (typeof PAY_MODELS)[number];
 
+/**
+ * Vergütung mit Stundenlohn: nur hier gibt es Stunden × Stundenlohn (Regel 9 und 17,
+ * FA-BUC-10). Bei Endbetrag und Pauschale zählt nur der eingetragene Betrag.
+ */
+export function usesHourlyRate(payModel: PayModel): boolean {
+  return payModel === 'hourly' || payModel === 'mixed';
+}
+
 export interface Fest extends BaseRecord {
   readonly name: string;
   readonly kind: FestKind;

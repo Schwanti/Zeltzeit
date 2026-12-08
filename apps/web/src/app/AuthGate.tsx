@@ -58,7 +58,11 @@ export function AuthGate({
     );
   }
   if (state.passwordRecovery) return <NewPasswordPage auth={auth} />;
-  if (state.user === null) return <LoginPage auth={auth} />;
+  if (state.user === null) {
+    return (
+      <SignedOut auth={auth} previousUser={state.previousUser ?? null} createSync={createSync} />
+    );
+  }
   return (
     <SignedIn
       key={state.user.id}
@@ -72,6 +76,36 @@ export function AuthGate({
       {children}
     </SignedIn>
   );
+}
+
+/**
+ * Anmeldeseite; zeigt, wie viele Änderungen des zuletzt angemeldeten Kontos noch auf
+ * diesem Gerät warten (FA-KON-10). Hochgeladen werden sie nur mit genau diesem Konto.
+ */
+function SignedOut({
+  auth,
+  previousUser,
+  createSync,
+}: {
+  readonly auth: AuthPort;
+  readonly previousUser: AuthUser | null;
+  readonly createSync?: ((user: AuthUser) => Sync) | undefined;
+}) {
+  const [pending, setPending] = useState(0);
+  useEffect(() => {
+    if (!previousUser || !createSync) return;
+    let active = true;
+    void createSync(previousUser)
+      .pendingCount()
+      .then((count) => {
+        if (active) setPending(count);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, [previousUser, createSync]);
+  return <LoginPage auth={auth} pendingChanges={pending} />;
 }
 
 interface SignedInProps extends Omit<AuthGateProps, 'auth'> {

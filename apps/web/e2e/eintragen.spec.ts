@@ -94,7 +94,7 @@ test.describe('Eintragen', () => {
     await page.goto('./#/feste/neu');
     await page.getByLabel('Name').fill('Weihnachtsmarkt Musterstadt');
     await page.getByLabel('Art').selectOption({ label: 'Weihnachtsmarkt' });
-    await page.getByLabel('Vergütung').selectOption({ label: 'Lohn' });
+    await page.getByLabel('Vergütung').selectOption({ label: 'Stundenlohn und Trinkgeld' });
     await page.getByRole('button', { name: 'Fest anlegen' }).click();
 
     await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
@@ -114,5 +114,22 @@ test.describe('Eintragen', () => {
     await page.getByLabel('Betrag', { exact: true }).fill('100');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByTestId('gross')).toHaveText(/^187,75\s€$/);
+  });
+
+  test('[FA-BUC-13] Endbetrag: nur der Betrag, Uhrzeiten optional dazu', async ({ page }) => {
+    await createFest(page, 'Volksfest Musterstadt');
+
+    await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
+    await expect(page.getByRole('button', { name: 'Aus Stunden berechnen' })).toHaveCount(0);
+    await tap(page, '250');
+    await page.getByText('Mehr Angaben').click();
+    await page.getByLabel('Von').fill('18:00');
+    await page.getByLabel('Bis').fill('01:30');
+    await page.getByRole('button', { name: 'Speichern' }).click();
+    await expect(page.getByTestId('gross')).toHaveText(/^250,00\s€$/);
+
+    // Am selben Tag sind die Zeiten beim nächsten Eintrag vorausgefüllt.
+    await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
+    await expect(page.getByText('18:00–01:30')).toBeVisible();
   });
 });

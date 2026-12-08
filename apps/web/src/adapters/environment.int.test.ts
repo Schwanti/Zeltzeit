@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ZeltzeitDb } from './db.ts';
 import {
   consoleLogger,
+  createDexieKnownUserStore,
   createDexieSettingsStore,
   createStoragePersistence,
 } from './environment.ts';
@@ -62,5 +63,27 @@ describe('[FA-APP-03] createDexieSettingsStore', () => {
     await db.meta.put({ key: `settings:${owner}`, value: '{kaputt' });
     expect(await store.load(owner)).toBeUndefined();
     await db.delete();
+  });
+});
+
+describe('[FA-KON-02] createDexieKnownUserStore', () => {
+  it('speichert nur ID, E-Mail und Offline-Zugang und verträgt kaputte Einträge', async () => {
+    const db = new ZeltzeitDb(`known-${String(Math.random())}`);
+    const store = createDexieKnownUserStore(db);
+    expect(await store.load()).toBeNull();
+
+    const user = {
+      id: '5b3a1f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b' as Id,
+      email: 'muster@example.com',
+      offlineAccess: true,
+    };
+    await store.save({ ...user, token: 'geheim' } as typeof user);
+    expect(await store.load()).toEqual(user);
+    expect((await db.meta.get('auth:knownUser'))?.value).not.toContain('geheim');
+
+    await db.meta.put({ key: 'auth:knownUser', value: '{kaputt' });
+    expect(await store.load()).toBeNull();
+    await db.meta.put({ key: 'auth:knownUser', value: JSON.stringify({ id: 1 }) });
+    expect(await store.load()).toBeNull();
   });
 });

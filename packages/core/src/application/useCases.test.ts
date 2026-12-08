@@ -4,7 +4,7 @@ import { ImportError } from '../domain/importFormat.ts';
 import { InvalidStatusTransitionError } from '../domain/festStatus.ts';
 import type { Id } from '../domain/model.ts';
 import { cent } from '../domain/money.ts';
-import { isoDate } from '../domain/time.ts';
+import { isoDate, localTime } from '../domain/time.ts';
 import { aFest, euro } from '../testing/builders.ts';
 import { IN_MEMORY_OWNER_ID, createInMemoryAdapters } from '../testing/inMemory.ts';
 import { NotFoundError, ValidationError } from './errors.ts';
@@ -414,6 +414,94 @@ describe('[NFA-ERW-06] Use Cases', () => {
         ValidationError,
       );
       await expect(useCases.updateEntry(UNKNOWN_ID, {})).rejects.toThrow(NotFoundError);
+    });
+  });
+
+  describe('[FA-BUC-13] Uhrzeiten beim Eintragen', () => {
+    const times = { start: localTime('18:00'), end: localTime('01:30') };
+
+    it('setzt Beginn und Ende der Schicht zusammen mit der Buchung', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const { shift } = await useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-09-12'),
+        amount: euro(250),
+        times,
+      });
+      expect(shift).toMatchObject({ start: '18:00', end: '01:30' });
+      const details = await useCases.getFestDetails(fest.id);
+      expect(details.figures.workedMinutes).toBe(450);
+    });
+
+    it('überschreibt vorhandene Zeiten, leert sie mit null und lässt sie ohne Angabe stehen', async () => {
+      const { useCases, shifts } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const date = isoDate('2026-09-12');
+      const first = await useCases.addDayEntry({ festId: fest.id, date, amount: euro(1), times });
+
+      await useCases.addDayEntry({ festId: fest.id, date, amount: euro(2), category: 'tip_out' });
+      expect(await shifts.get(IN_MEMORY_OWNER_ID, first.shift.id)).toMatchObject({
+        start: '18:00',
+        end: '01:30',
+      });
+
+      const later = { start: localTime('17:00'), end: localTime('23:00') };
+      await useCases.addDayEntry({ festId: fest.id, date, amount: euro(3), times: later });
+      expect(await shifts.get(IN_MEMORY_OWNER_ID, first.shift.id)).toMatchObject(later);
+
+      await useCases.addDayEntry({ festId: fest.id, date, amount: euro(4), times: null });
+      expect(await shifts.get(IN_MEMORY_OWNER_ID, first.shift.id)).toMatchObject({
+        start: null,
+        end: null,
+      });
+    });
+
+    it('lehnt gleiche Uhrzeiten ab und speichert dann auch die Buchung nicht', async () => {
+      const { useCases, entries } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      await expect(
+        useCases.addDayEntry({
+          festId: fest.id,
+          amount: euro(5),
+          times: { start: localTime('18:00'), end: localTime('18:00') },
+        }),
+      ).rejects.toThrow(ValidationError);
+      expect(await entries.listByFest(IN_MEMORY_OWNER_ID, fest.id)).toEqual([]);
+    });
+
+    it('ändert beim Bearbeiten die Zeiten des (neuen) Tages', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const { entry } = await useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-09-12'),
+        amount: euro(100),
+      });
+
+      await useCases.updateEntry(entry.id, { date: isoDate('2026-09-13'), times });
+
+      const details = await useCases.getFestDetails(fest.id);
+      expect(details.days.map((d) => [d.date, d.start, d.end])).toEqual([
+        ['2026-09-13', '18:00', '01:30'],
+      ]);
+    });
+
+    it('erlaubt beim Bearbeiten keine Zeiten für Sammelbuchungen und Fest-Posten', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const { entry: multi } = await useCases.addMultiDayEntry({
+        festId: fest.id,
+        dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+        amount: euro(200),
+      });
+      const festEntry = await useCases.addFestEntry({
+        festId: fest.id,
+        category: 'bonus',
+        amount: euro(50),
+      });
+      await expect(useCases.updateEntry(multi.id, { times })).rejects.toThrow(ValidationError);
+      await expect(useCases.updateEntry(festEntry.id, { times })).rejects.toThrow(ValidationError);
     });
   });
 

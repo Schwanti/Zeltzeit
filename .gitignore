@@ -16,3 +16,7 @@ test-results/
 .env.local
 .env.*.local
 .DS_Store
+
+# Lokale Dateien der Supabase-CLI
+supabase/.branches
+supabase/.temp

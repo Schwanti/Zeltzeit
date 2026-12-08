@@ -4,7 +4,7 @@
  */
 import { AuthError, type AuthPort } from '@zeltzeit/core';
 import { useEffect, useState } from 'react';
-import { t } from '../../i18n/index.ts';
+import { plural, t } from '../../i18n/index.ts';
 import { Button } from '../../ui/Button.tsx';
 import { TextField } from '../../ui/Field.tsx';
 import styles from './LoginPage.module.css';
@@ -12,7 +12,13 @@ import { authErrorText } from './authErrors.ts';
 
 type Mode = 'signIn' | 'signUp' | 'reset';
 
-export function LoginPage({ auth }: { readonly auth: AuthPort }) {
+interface LoginPageProps {
+  readonly auth: AuthPort;
+  /** Noch nicht hochgeladene Änderungen des zuletzt angemeldeten Kontos (FA-KON-10). */
+  readonly pendingChanges?: number;
+}
+
+export function LoginPage({ auth, pendingChanges = 0 }: LoginPageProps) {
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -80,6 +86,7 @@ export function LoginPage({ auth }: { readonly auth: AuthPort }) {
     <main className={styles['page']}>
       <h1 className={styles['brand']}>{t('auth.title')}</h1>
       <p className={styles['muted']}>{t('auth.intro')}</p>
+      {pendingChanges > 0 ? <p role="status">{plural('auth.pending', pendingChanges)}</p> : null}
 
       {mode === 'signIn' ? (
         <>

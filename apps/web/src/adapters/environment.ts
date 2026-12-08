@@ -14,6 +14,7 @@ import {
   type SyncStateStore,
 } from '@zeltzeit/core';
 import type { ZeltzeitDb } from './db.ts';
+import type { KnownUser, KnownUserStore } from './supabaseAuth.ts';
 
 export const systemClock: Clock = { now: () => new Date() };
 
@@ -53,6 +54,46 @@ export function createDexieSettingsStore(db: ZeltzeitDb): DeviceSettingsStore {
 /** Fortschritt des Abgleichs je Konto (ADR 0011), ebenfalls als JSON in `meta`. */
 export function createDexieSyncStateStore(db: ZeltzeitDb): SyncStateStore {
   return createDexieJsonStore(db, 'sync');
+}
+
+const KNOWN_USER_KEY = 'auth:knownUser';
+
+const isKnownUser = (value: unknown): value is KnownUser => {
+  if (typeof value !== 'object' || value === null) return false;
+  const user = value as Record<string, unknown>;
+  return (
+    typeof user['id'] === 'string' &&
+    (typeof user['email'] === 'string' || user['email'] === null) &&
+    typeof user['offlineAccess'] === 'boolean'
+  );
+};
+
+/**
+ * Das zuletzt angemeldete Konto in `meta` (FA-KON-02): nur Nutzer-ID, E-Mail und ob die
+ * App offline dafür öffnen darf, kein Token. Kaputte Einträge zählen als nicht vorhanden.
+ */
+export function createDexieKnownUserStore(db: ZeltzeitDb): KnownUserStore {
+  return {
+    async load() {
+      const stored = await db.meta.get(KNOWN_USER_KEY);
+      if (!stored) return null;
+      try {
+        const value = JSON.parse(stored.value) as unknown;
+        return isKnownUser(value)
+          ? { id: value.id, email: value.email, offlineAccess: value.offlineAccess }
+          : null;
+      } catch {
+        return null;
+      }
+    },
+    async save(user) {
+      const { id, email, offlineAccess } = user;
+      await db.meta.put({
+        key: KNOWN_USER_KEY,
+        value: JSON.stringify({ id, email, offlineAccess }),
+      });
+    },
+  };
 }
 
 function createDexieJsonStore(db: ZeltzeitDb, prefix: string) {
