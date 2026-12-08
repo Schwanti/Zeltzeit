@@ -47,4 +47,16 @@ describe('[FA-AUS-04] Auswertung', () => {
     ]);
     expect(screen.getByRole('heading', { name: /^2025/ })).toHaveTextContent(/404,00/);
   });
+
+  it('[NFA-BAR-03] liest Jahr und Summe der Überschrift getrennt vor', async () => {
+    const app = setupApp();
+    const fest = await app.useCases.createFest({ name: 'Fest Eins', kind: 'folk_festival' });
+    await app.useCases.addDayEntry({
+      festId: fest.id,
+      date: isoDate('2026-05-01'),
+      amount: euro(333),
+    });
+    renderApp('/auswertung', app);
+    expect(await screen.findByRole('heading', { name: /^2026, 333,00.€$/ })).toBeInTheDocument();
+  });
 });

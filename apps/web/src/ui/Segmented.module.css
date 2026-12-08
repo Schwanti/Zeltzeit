@@ -17,7 +17,7 @@
   align-items: center;
   justify-content: center;
   gap: 1px;
-  min-height: 40px;
+  min-height: var(--touch-target);
   padding: var(--space-1);
   border-radius: calc(var(--radius-md) - 2px);
   font-size: var(--font-size-sm);
@@ -28,7 +28,7 @@
 
 .option:has(:checked) {
   background: var(--color-surface);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+  box-shadow: var(--shadow-raised);
 }
 
 .option:has(:focus-visible) {

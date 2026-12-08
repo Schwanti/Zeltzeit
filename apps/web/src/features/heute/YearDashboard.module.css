@@ -82,7 +82,7 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   align-items: end;
   gap: var(--space-1);
-  height: 96px;
+  height: var(--chart-height);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -99,7 +99,7 @@
 
 .barFill {
   width: 100%;
-  min-height: 2px;
+  min-height: var(--chart-bar-min);
   border-radius: 3px;
   background: var(--color-accent-muted);
 }

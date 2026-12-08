@@ -117,4 +117,12 @@ describe('[FA-SCH-08] Tag bearbeiten', () => {
     renderApp(`/feste/${fest.id}/tage/01900000-0000-7000-8000-00000000dead`, app);
     expect(await screen.findByText('Diesen Tag gibt es nicht mehr.')).toBeInTheDocument();
   });
+
+  it('[FA-SCH-08] [NFA-BAR-03] verbindet den Hinweis mit dem Schalter „Ausgefallen“', async () => {
+    const { app, fest, sat } = await prepare();
+    renderApp(`/feste/${fest.id}/tage/${sat.shift.id}`, app);
+    expect(await screen.findByRole('switch', { name: 'Ausgefallen' })).toHaveAccessibleDescription(
+      /^Ausgefallene Tage zählen nicht als Arbeitstag/,
+    );
+  });
 });

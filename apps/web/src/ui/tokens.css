@@ -64,7 +64,12 @@
   --radius-lg: 14px;
   --radius-xl: 16px;
   --radius-pill: 999px;
-  --touch-target: 44px; /* NFA-BAR-02 */
+  --touch-target: 44px; /* NFA-BAR-02: kleinstes Bedienelement */
+  --control-height: 48px; /* Schaltflächen, Eingabefelder, Auswahlzeilen */
+  --control-height-lg: 52px; /* Felder mit großer Zahl, z. B. Stunden × Lohn */
+  --switch-size: 22px; /* Kästchen der Schalter; die ganze Zeile ist das Ziel */
+  --chart-height: 96px; /* Balken „Dein Jahr“ */
+  --chart-bar-min: 2px; /* sichtbarer Rest für leere Monate */
   /* Abstand zum Home-Balken des iPhones; als Token, damit Tests ihn nachstellen können. */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --row-height: 50px;
@@ -74,6 +79,9 @@
 
   /* Bewegung: nur funktional, kurz (NFA-DES-09) */
   --motion-fast: 150ms;
+
+  /* Abhebung des gewählten Feldes im Umschalter, einziger Schatten der App */
+  --shadow-raised: 0 1px 3px rgb(0 0 0 / 12%);
 }
 
 /* Dunkelmodus: folgt dem System, außer es ist manuell „hell“ gewählt (NFA-DES-10). */

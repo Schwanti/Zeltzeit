@@ -128,6 +128,8 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
                 <span>{t(`weekday.${String(item.weekday)}` as MessageKey)}</span>
                 <span className={styles['muted']}>
                   {plural('dashboard.weekdayDays', item.days)}
+                  {/* Nicht nur über die Farbe erkennbar (NFA-DES-08). */}
+                  {item.average === strongest ? ` · ${t('dashboard.strongestWeekday')}` : null}
                 </span>
               </span>
               <span className={styles['amount']}>{formatMoney(item.average)}</span>

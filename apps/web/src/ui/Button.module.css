@@ -1,5 +1,5 @@
 .button {
-  min-height: 48px;
+  min-height: var(--control-height);
   padding: 0 var(--space-5);
   border-radius: var(--radius-lg);
   border: 0;

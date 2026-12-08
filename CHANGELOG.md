@@ -26,6 +26,16 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 - Erinnerung, selbst ein Backup zu exportieren; der Export als Datei bleibt
 
+### Behoben
+
+- Alle Umschalter, Auswahl-Chips und Datumsfelder sind mindestens 44 px hoch, auch der Link zur Import-Anleitung (NFA-BAR-02)
+- Bei 200 % Systemschrift rutscht der Wert einer Zeile in eine zweite Zeile statt die Beschriftung zu überdecken; die Navigation kürzt lange Namen (NFA-BAR-04)
+- „Ø pro Wochentag“: Der stärkste Tag trägt den Zusatz „höchster Schnitt“, nicht nur die blaue Farbe (NFA-DES-08)
+- „Rückgängig“ bleibt stehen, solange die Meldung den Fokus hat oder der Finger bzw. Zeiger darauf liegt
+- Jahres-Überschriften in „Feste“ und „Auswertung“ werden als „2026, 321,00 €“ vorgelesen statt als eine Zahl
+- Der Hinweis zu „Ausgefallen“ wird mit dem Schalter vorgelesen
+- Letzte feste Maße und der Schatten im Umschalter kommen aus den Design-Tokens (NFA-DES-11)
+
 ## [0.9.0] – 2026-12-01 (Release-Kandidat für 1.0.0)
 
 Erste vollständige Fassung. Version 1.0.0 folgt nach der Prüfung auf echten Geräten (TESTKONZEPT.md, Abschnitt 7).

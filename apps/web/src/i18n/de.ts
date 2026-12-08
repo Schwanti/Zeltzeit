@@ -300,6 +300,7 @@ export const de = {
   'dashboard.weekdays': 'Ø pro Wochentag',
   'dashboard.weekdayDays.one': '1 Tag',
   'dashboard.weekdayDays.other': '{count} Tage',
+  'dashboard.strongestWeekday': 'höchster Schnitt',
   'dashboard.deductions': 'Wohin geht Geld',
   'dashboard.total': 'Gesamt seit Beginn',
   'dashboard.more': 'Alle Zahlen in der Auswertung',

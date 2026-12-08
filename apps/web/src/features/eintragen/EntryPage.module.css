@@ -95,7 +95,7 @@
 }
 
 .dateInput {
-  min-height: 40px;
+  min-height: var(--touch-target);
   padding: 0 var(--space-3);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
@@ -130,8 +130,8 @@
 
 .switch input,
 .switchInput {
-  width: 22px;
-  height: 22px;
+  width: var(--switch-size);
+  height: var(--switch-size);
   accent-color: var(--color-accent);
 }
 
@@ -201,7 +201,7 @@
 
 .shareInput {
   width: 8em;
-  min-height: 40px;
+  min-height: var(--touch-target);
   padding: 0 var(--space-2);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
@@ -238,7 +238,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--space-1);
-  min-height: 52px;
+  min-height: var(--control-height-lg);
   padding: var(--space-2) var(--space-3);
   border: 2px solid transparent;
   border-radius: var(--radius-lg);

@@ -71,7 +71,7 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     const weekdays = within(screen.getByRole('list', { name: 'Ø pro Wochentag' }));
     expect(weekdays.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       'Freitag1 Tag333,00 €',
-      'Samstag1 Tag505,00 €',
+      'Samstag1 Tag · höchster Schnitt505,00 €',
     ]);
 
     const deductions = within(screen.getByRole('list', { name: 'Wohin geht Geld' }));
@@ -119,5 +119,15 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     expect(screen.getByTestId('dashboard-comparison')).toHaveTextContent(
       /\u2212404,00.€ \(\u2212100.%\)/,
     );
+  });
+
+  it('[FA-DSH-08] [NFA-DES-08] nennt den stärksten Wochentag nicht nur über die Farbe', async () => {
+    const { app } = await withData();
+    renderApp('/', app);
+
+    const weekdays = within(await screen.findByRole('list', { name: 'Ø pro Wochentag' }));
+    const [friday, saturday] = weekdays.getAllByRole('listitem');
+    expect(saturday).toHaveTextContent('höchster Schnitt');
+    expect(friday).not.toHaveTextContent('höchster Schnitt');
   });
 });

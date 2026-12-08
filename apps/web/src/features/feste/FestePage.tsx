@@ -84,7 +84,16 @@ function YearGroup({ summary, items, showSum }: YearGroupProps) {
   const headingId = `year-${String(summary.year)}`;
   return (
     <section aria-labelledby={headingId}>
-      <h2 id={headingId} className={styles['yearHead']}>
+      <h2
+        id={headingId}
+        className={styles['yearHead']}
+        // Vorgelesen als „2026, 321,00 €“ statt „2026321,00 €“ (NFA-BAR-03).
+        aria-label={
+          showSum
+            ? `${String(summary.year)}, ${formatMoney(summary.net, summary.hasEstimates)}`
+            : undefined
+        }
+      >
         <span>{String(summary.year)}</span>
         {showSum ? <span>{formatMoney(summary.net, summary.hasEstimates)}</span> : null}
       </h2>

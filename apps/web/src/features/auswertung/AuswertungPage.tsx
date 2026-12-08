@@ -56,7 +56,12 @@ function Report({ overview }: { readonly overview: Overview }) {
         const headingId = `report-${String(year.year)}`;
         return (
           <section key={year.year} className={styles['section']} aria-labelledby={headingId}>
-            <h2 id={headingId} className={styles['yearHead']}>
+            <h2
+              id={headingId}
+              className={styles['yearHead']}
+              // Vorgelesen als „2026, 321,00 €“ statt „2026321,00 €“ (NFA-BAR-03).
+              aria-label={`${String(year.year)}, ${formatMoney(year.net, year.hasEstimates)}`}
+            >
               <span>{String(year.year)}</span>
               <span>{formatMoney(year.net, year.hasEstimates)}</span>
             </h2>
