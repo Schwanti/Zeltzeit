@@ -33,6 +33,8 @@ Fest · Schicht · Buchung (Einnahme, Ausgabe, Info-Posten) · Sammelbuchung · 
 
 Projekt-Skills aus `mattpocock/skills` liegen in `.claude/skills/` (Stand in `skills-lock.json`, aktualisieren mit `npx skills update -p`). Bei Widersprüchen gelten die Harten Regeln oben.
 
+Design-Skills zum Prüfen: `web-design-guidelines` (vercel-labs/agent-skills), `fixing-accessibility` und `fixing-motion-performance` (ibelick/skills), `impeccable` (pbakaus/impeccable). Sie gestalten nichts neu: Stil-Vorschläge wie „bolder“, „delight“, „colorize“, Webfonts oder Verläufe gelten hier nicht, maßgeblich ist ANFORDERUNGEN.md Abschnitt 3.2 (Modus „Operate“). Impeccable lädt beim ersten Aufruf seines Skripts eine Programmdatei von GitHub (geprüfte Prüfsumme, nur Entwicklungswerkzeug, nicht Teil der App).
+
 ### Issue-Tracker
 
 Specs und Tickets als GitHub Issues in `Schwanti/Zeltzeit`, `docs/BACKLOG.md` bleibt die Meilenstein-Übersicht. Siehe `docs/agents/issue-tracker.md`.

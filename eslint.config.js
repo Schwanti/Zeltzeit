@@ -57,7 +57,14 @@ const UI_BELOW_FEATURES = {
 
 export default defineConfig(
   {
-    ignores: ['**/dist/', '**/coverage/', '**/playwright-report/', '**/test-results/', 'private/'],
+    ignores: [
+      '**/dist/',
+      '**/coverage/',
+      '**/playwright-report/',
+      '**/test-results/',
+      'private/',
+      '.claude/',
+    ],
   },
 
   js.configs.recommended,
