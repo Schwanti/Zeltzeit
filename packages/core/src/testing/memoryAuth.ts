@@ -127,8 +127,13 @@ export class MemoryAuth implements AuthPort {
   }
 
   signOut(): Promise<void> {
-    this.emit({ user: null, passwordRecovery: false });
+    this.endSession();
     return Promise.resolve();
+  }
+
+  /** Simuliert eine Sitzung, die der Server ablehnt, z. B. widerrufen (FA-KON-10). */
+  endSession(): void {
+    this.emit({ user: null, passwordRecovery: false, previousUser: this.current.user });
   }
 
   signupAllowed(): Promise<boolean> {

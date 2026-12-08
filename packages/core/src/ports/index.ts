@@ -106,6 +106,11 @@ export interface AuthState {
   readonly user: AuthUser | null;
   /** Der Nutzer kam über einen Link „Passwort vergessen“ und soll ein neues setzen. */
   readonly passwordRecovery: boolean;
+  /**
+   * Ohne Anmeldung: das Konto, das zuletzt auf diesem Gerät angemeldet war (FA-KON-10).
+   * Seine noch nicht hochgeladenen Änderungen zeigt die Anmeldeseite an.
+   */
+  readonly previousUser?: AuthUser | null;
 }
 
 export type AuthErrorCode =

@@ -7,8 +7,11 @@ import {
   createAuthClient,
   createLocalAuth,
   createSupabaseAuth,
+  SESSION_WAIT_MS,
   toAuthError,
   type AuthClient,
+  type KnownUser,
+  type KnownUserStore,
 } from './supabaseAuth.ts';
 
 const CONFIG = { url: 'https://beispiel.supabase.co', anonKey: 'oeffentlich' };
@@ -17,11 +20,18 @@ const session = (email = 'muster@example.com') => ({ user: { id: USER_ID, email 
 
 type Listener = (event: string, session: unknown) => void;
 
+/** Ergebnis von `getSession`, wenn es nicht einfach eine Sitzung ist. */
+class SessionResult {
+  constructor(readonly value: { data: { session: unknown }; error: unknown }) {}
+}
+
 function fakeClient(initial: unknown = null) {
   let listener: Listener = () => undefined;
   const ok = () => Promise.resolve({ data: {}, error: null });
+  const result =
+    initial instanceof SessionResult ? initial.value : { data: { session: initial }, error: null };
   const client = {
-    getSession: vi.fn(() => Promise.resolve({ data: { session: initial }, error: null })),
+    getSession: vi.fn(() => Promise.resolve(result)),
     onAuthStateChange: vi.fn((callback: Listener) => {
       listener = callback;
       return { data: { subscription: { unsubscribe: vi.fn() } } };
@@ -41,16 +51,35 @@ function fakeClient(initial: unknown = null) {
   };
 }
 
-function setup(initial: unknown = null, fetchImpl?: typeof fetch, redirect: string | null = null) {
+/** Merkt sich den zuletzt angemeldeten Nutzer im Speicher, wie `meta` in Dexie. */
+function memoryKnownUsers(initial: KnownUser | null = null) {
+  let stored = initial;
+  const store: KnownUserStore = {
+    load: () => Promise.resolve(stored),
+    save: (user) => {
+      stored = user;
+      return Promise.resolve();
+    },
+  };
+  return { store, stored: () => stored };
+}
+
+function setup(
+  initial: unknown = null,
+  fetchImpl?: typeof fetch,
+  redirect: string | null = null,
+  known = memoryKnownUsers(),
+) {
   const fake = fakeClient(initial);
   const env = {
     appUrl: 'https://schwanti.github.io/Zeltzeit/',
     fetch: fetchImpl ?? vi.fn(),
     cleanUrl: vi.fn(),
     readRedirectError: vi.fn((): string | null => redirect),
+    offlineOrSlow: vi.fn(() => new Promise<void>(() => undefined)),
   };
-  const auth = createSupabaseAuth(CONFIG, fake.client as unknown as AuthClient, env);
-  return { ...fake, env, auth };
+  const auth = createSupabaseAuth(CONFIG, fake.client as unknown as AuthClient, known.store, env);
+  return { ...fake, env, auth, known };
 }
 
 describe('[FA-KON-02] Sitzung', () => {
@@ -82,13 +111,149 @@ describe('[FA-KON-02] Sitzung', () => {
       { user: { id: USER_ID, email: 'muster@example.com' }, passwordRecovery: true },
       { user: { id: USER_ID, email: 'muster@example.com' }, passwordRecovery: true },
       { user: { id: USER_ID, email: 'muster@example.com' }, passwordRecovery: false },
-      { user: null, passwordRecovery: false },
+      {
+        user: null,
+        passwordRecovery: false,
+        previousUser: { id: USER_ID, email: 'muster@example.com' },
+      },
     ]);
   });
 
   it('Konten ohne E-Mail haben email = null', async () => {
     const { auth } = setup({ user: { id: USER_ID } });
     expect((await auth.state()).user?.email).toBeNull();
+  });
+});
+
+const KNOWN: KnownUser = { id: USER_ID as Id, email: 'muster@example.com', offlineAccess: true };
+/** Abgelaufene Sitzung ohne Netz: Die Bibliothek kann sie nicht erneuern. */
+const offline = () =>
+  new SessionResult({
+    data: { session: null },
+    error: new AuthRetryableFetchError('Failed to fetch', 0),
+  });
+
+describe('[FA-KON-02] [NFA-KOM-04] Angemeldet bleiben ohne Netz', () => {
+  it('bleibt angemeldet, wenn die Sitzung offline nicht erneuert werden kann', async () => {
+    const { auth } = setup(offline(), undefined, null, memoryKnownUsers(KNOWN));
+    expect((await auth.state()).user).toEqual({ id: USER_ID, email: 'muster@example.com' });
+  });
+
+  it('merkt sich den Nutzer jeder gültigen Sitzung', async () => {
+    const { auth, known, fire } = setup(session());
+    await auth.state();
+    expect(known.stored()).toEqual(KNOWN);
+    fire('SIGNED_IN', session('neu@example.com'));
+    await vi.waitFor(() => {
+      expect(known.stored()?.email).toBe('neu@example.com');
+    });
+  });
+
+  it('lässt offline niemanden herein, der hier nie angemeldet war', async () => {
+    const { auth } = setup(offline());
+    expect((await auth.state()).user).toBeNull();
+  });
+
+  it('lässt offline niemanden herein, der abgemeldet wurde', async () => {
+    const known = memoryKnownUsers({ ...KNOWN, offlineAccess: false });
+    const { auth } = setup(offline(), undefined, null, known);
+    expect(await auth.state()).toEqual({
+      user: null,
+      passwordRecovery: false,
+      previousUser: { id: USER_ID, email: 'muster@example.com' },
+    });
+  });
+
+  it('[FA-KON-10] lehnt der Server die Sitzung ab, kommt die Anmeldeseite und offline ist gesperrt', async () => {
+    const rejected = new SessionResult({
+      data: { session: null },
+      error: new AuthApiError('Invalid Refresh Token', 400, 'refresh_token_not_found'),
+    });
+    const { auth, fire, known } = setup(rejected, undefined, null, memoryKnownUsers(KNOWN));
+    expect((await auth.state()).user).toBeNull();
+    expect(known.stored()?.offlineAccess).toBe(false);
+
+    const states: unknown[] = [];
+    auth.onChange((state) => states.push(state));
+    fire('SIGNED_OUT', null);
+    expect(states).toEqual([
+      {
+        user: null,
+        passwordRecovery: false,
+        previousUser: { id: USER_ID, email: 'muster@example.com' },
+      },
+    ]);
+    await vi.waitFor(() => {
+      expect(known.stored()?.offlineAccess).toBe(false);
+    });
+  });
+
+  it('übergeht die erste Meldung der Bibliothek; den Startzustand bestimmt state()', async () => {
+    const { auth, fire } = setup(offline(), undefined, null, memoryKnownUsers(KNOWN));
+    const states: unknown[] = [];
+    auth.onChange((state) => states.push(state));
+    fire('INITIAL_SESSION', null);
+    expect(states).toEqual([]);
+    expect((await auth.state()).user?.id).toBe(USER_ID);
+  });
+
+  it('wartet ohne Netz nicht, bis die Bibliothek aufgibt', async () => {
+    let finish: (value: unknown) => void = () => undefined;
+    const fake = fakeClient();
+    fake.client.getSession.mockReturnValueOnce(
+      new Promise((resolve) => {
+        finish = resolve;
+      }) as never,
+    );
+    const env = {
+      appUrl: 'https://schwanti.github.io/Zeltzeit/',
+      fetch: vi.fn(),
+      cleanUrl: vi.fn(),
+      readRedirectError: () => null,
+      offlineOrSlow: () => Promise.resolve(),
+    };
+    const known = memoryKnownUsers(KNOWN);
+    const auth = createSupabaseAuth(CONFIG, fake.client as unknown as AuthClient, known.store, env);
+    expect((await auth.state()).user?.id).toBe(USER_ID);
+
+    // Später lehnt der Server die Sitzung ab: Anmeldeseite (FA-KON-10).
+    const states: unknown[] = [];
+    auth.onChange((state) => states.push(state));
+    finish({
+      data: { session: null },
+      error: new AuthApiError('Invalid Refresh Token', 400, 'refresh_token_not_found'),
+    });
+    await vi.waitFor(() => {
+      expect(states).toEqual([
+        {
+          user: null,
+          passwordRecovery: false,
+          previousUser: { id: USER_ID, email: 'muster@example.com' },
+        },
+      ]);
+    });
+    expect(known.stored()?.offlineAccess).toBe(false);
+  });
+
+  it('wartet nicht auf das Netz, wenn offline niemand angemeldet bleiben darf', async () => {
+    const { auth, env } = setup(offline());
+    env.offlineOrSlow.mockReturnValue(Promise.resolve());
+    expect((await auth.state()).user).toBeNull();
+  });
+
+  it('[FA-KON-03] Abmelden geht auch offline und sperrt danach', async () => {
+    const { auth, client, fire, known } = setup(null, undefined, null, memoryKnownUsers(KNOWN));
+    client.signOut
+      .mockResolvedValueOnce({ error: new AuthRetryableFetchError('Failed to fetch', 0) } as never)
+      .mockImplementationOnce(() => {
+        fire('SIGNED_OUT', null);
+        return Promise.resolve({ data: {}, error: null });
+      });
+    await auth.signOut();
+    expect(client.signOut).toHaveBeenNthCalledWith(2, { scope: 'local' });
+    await vi.waitFor(() => {
+      expect(known.stored()?.offlineAccess).toBe(false);
+    });
   });
 });
 
@@ -273,6 +438,24 @@ describe('browserEnvironment', () => {
 
     window.history.replaceState(null, '', '/Zeltzeit/#error=access_denied&sb=');
     expect(browserEnvironment().readRedirectError()).toBe('access_denied');
+  });
+
+  it('[FA-KON-02] wartet ohne Netz nicht und mit Netz höchstens kurz', async () => {
+    vi.useFakeTimers();
+    const online = vi.spyOn(navigator, 'onLine', 'get');
+    const resolved = vi.fn();
+    online.mockReturnValue(false);
+    await browserEnvironment().offlineOrSlow().then(resolved);
+    expect(resolved).toHaveBeenCalledTimes(1);
+
+    online.mockReturnValue(true);
+    void browserEnvironment().offlineOrSlow().then(resolved);
+    await vi.advanceTimersByTimeAsync(SESSION_WAIT_MS - 1);
+    expect(resolved).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(resolved).toHaveBeenCalledTimes(2);
+    vi.useRealTimers();
+    online.mockRestore();
   });
 
   it('nutzt fetch des Browsers', async () => {

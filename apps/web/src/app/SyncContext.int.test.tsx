@@ -49,7 +49,7 @@ function setup(server = new MemoryRemote()) {
     );
     return router;
   };
-  return { auth, account, server, useCases, sync, view };
+  return { auth, account, adapters, server, useCases, sync, view };
 }
 
 const offline = (value: boolean) => vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(!value);
@@ -214,5 +214,63 @@ describe('[FA-DAT-02] Backup wiederherstellen mit Konto', () => {
         name: 'Volksfest Musterstadt',
       });
     });
+  });
+});
+
+describe('[FA-KON-10] Sitzung vom Server abgelehnt', () => {
+  it('zeigt die Anmeldeseite mit wartenden Änderungen und lädt nach der Anmeldung hoch', async () => {
+    const { auth, account, useCases, server, view } = setup();
+    offline(true);
+    await useCases.createFest({ name: 'Volksfest Musterstadt', kind: 'folk_festival' });
+    view('/');
+    await screen.findByRole('link', { name: /Nicht abgeglichen: 1 Änderung/ });
+
+    act(() => {
+      auth.endSession();
+    });
+    expect(
+      await screen.findByText(/1 Änderung auf diesem Gerät ist noch nicht hochgeladen/),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Mit Google anmelden' })).toBeInTheDocument();
+
+    offline(false);
+    act(() => {
+      auth.signInAs(account);
+    });
+    await waitFor(() => {
+      expect(server.rows('fests')).toHaveLength(1);
+    });
+  });
+
+  it('lädt wartende Änderungen nie unter einem anderen Konto hoch', async () => {
+    const { auth, useCases, server, view } = setup();
+    offline(true);
+    await useCases.createFest({ name: 'Volksfest Musterstadt', kind: 'folk_festival' });
+    view('/einstellungen');
+    await screen.findByRole('link', { name: /Nicht abgeglichen: 1 Änderung/ });
+    act(() => {
+      auth.endSession();
+    });
+    await screen.findByText(/noch nicht hochgeladen/);
+
+    offline(false);
+    const other = auth.addAccount('beispiel@example.com', 'ein-anderes-passwort');
+    act(() => {
+      auth.signInAs(other);
+    });
+    expect(await screen.findByText('Angemeldet als beispiel@example.com')).toBeInTheDocument();
+    await screen.findByText(/^Abgeglichen um/);
+    expect(server.rows('fests')).toHaveLength(0);
+  });
+
+  it('zeigt ohne wartende Änderungen keinen Hinweis', async () => {
+    const { auth, view } = setup();
+    view('/einstellungen');
+    await screen.findByText(/^Abgeglichen um/);
+    act(() => {
+      auth.endSession();
+    });
+    await screen.findByRole('button', { name: 'Mit Google anmelden' });
+    expect(screen.queryByText(/noch nicht hochgeladen/)).not.toBeInTheDocument();
   });
 });

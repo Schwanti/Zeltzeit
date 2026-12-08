@@ -342,6 +342,10 @@ export const de = {
     'Fast geschafft: Bestätige deine E-Mail-Adresse über den Link, den wir dir geschickt haben. Danach kannst du dich anmelden.',
   'auth.newPasswordTitle': 'Neues Passwort setzen',
   'auth.newPasswordSave': 'Passwort speichern',
+  'auth.pending.one':
+    '1 Änderung auf diesem Gerät ist noch nicht hochgeladen. Melde dich mit demselben Konto an, dann wird sie hochgeladen.',
+  'auth.pending.other':
+    '{count} Änderungen auf diesem Gerät sind noch nicht hochgeladen. Melde dich mit demselben Konto an, dann werden sie hochgeladen.',
   'auth.loading': 'Anmeldung wird geprüft …',
   'auth.required': 'Gib E-Mail und Passwort ein.',
   'auth.emailRequired': 'Gib deine E-Mail-Adresse ein.',
