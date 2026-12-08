@@ -1,4 +1,4 @@
-import { cleanup, screen } from '@testing-library/react';
+import { act, cleanup, screen, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { localTime, type Fest } from '@zeltzeit/core';
 import { IN_MEMORY_OWNER_ID, euro } from '@zeltzeit/core/testing';
@@ -550,5 +550,44 @@ describe('Heute', () => {
       'href',
       `/feste/${fest.id}/eintragen?art=ausgabe`,
     );
+  });
+});
+
+describe('[NFA-BED-04] [NFA-BED-05] Eintragen abbrechen und Fehler', () => {
+  it('[NFA-BED-05] setzt den Fokus nach dem Absenden auf das fehlerhafte Betragsfeld', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    renderApp(`/feste/${fest.id}/eintragen`, app);
+    await tap(user, '12,345');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(screen.getByLabelText('Betrag')).toHaveAttribute('aria-invalid', 'true');
+    expect(screen.getByLabelText('Betrag')).toHaveFocus();
+  });
+
+  it('[NFA-BED-04] fragt bei „Zurück“ nach, wenn schon etwas getippt ist', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    // Vom Fest-Detail aus öffnen, damit „Zurück“ einen Verlauf hat.
+    const { router } = renderApp(`/feste/${fest.id}`, app);
+    await act(() => router.navigate(`/feste/${fest.id}/eintragen`));
+    await tap(user, '480');
+
+    await user.click(screen.getByRole('button', { name: 'Zurück' }));
+    const dialog = within(await screen.findByRole('dialog', { name: 'Eingaben verwerfen?' }));
+    await user.click(dialog.getByRole('button', { name: 'Abbrechen' }));
+    expect(router.state.location.pathname).toBe(`/feste/${fest.id}/eintragen`);
+    expect(screen.getByLabelText('Betrag')).toHaveValue('480');
+    expect(await entriesOf(app, fest.id)).toEqual([]);
+  });
+
+  it('[NFA-BED-04] nach dem Speichern gibt es keine Rückfrage', async () => {
+    const user = userEvent.setup();
+    const { app, fest } = await prepare();
+    const { router } = renderApp(`/feste/${fest.id}/eintragen`, app);
+    await tap(user, '480');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+    expect(await screen.findByTestId('gross')).toHaveTextContent(/^480,00/);
+    expect(router.state.location.pathname).toBe('/');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   });
 });

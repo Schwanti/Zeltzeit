@@ -28,6 +28,8 @@
   --color-on-accent: #ffffff;
   --color-scrim: rgb(0 0 0 / 35%);
   --color-focus: #1d5ba6;
+  --color-surface-hover: #e9e9ee; /* Zeilen und Flächen unter dem Zeiger */
+  --color-tap-highlight: rgb(0 0 0 / 6%); /* kurze Markierung beim Antippen */
 
   /* Abstände: 4/8-px-Raster (NFA-DES-07) */
   --space-1: 4px;
@@ -104,6 +106,8 @@
     --color-on-accent: #0e1a2b;
     --color-scrim: rgb(0 0 0 / 60%);
     --color-focus: #8db8f2;
+    --color-surface-hover: #2c2c2e;
+    --color-tap-highlight: rgb(255 255 255 / 8%);
   }
 }
 
@@ -125,6 +129,8 @@
   --color-on-accent: #0e1a2b;
   --color-scrim: rgb(0 0 0 / 60%);
   --color-focus: #8db8f2;
+  --color-surface-hover: #2c2c2e;
+  --color-tap-highlight: rgb(255 255 255 / 8%);
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -10,6 +10,12 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  /* Kopfzeile, Navigation und Leiste „Einnahme | Ausgabe“ liegen fest über dem Inhalt:
+     Beim Springen mit der Tab-Taste bleibt das Element mit dem Fokus sichtbar. */
+  scroll-padding-top: calc(var(--header-height) + env(safe-area-inset-top) + var(--space-2));
+  scroll-padding-bottom: calc(
+    var(--nav-height) + var(--action-bar-height) + var(--safe-bottom) + var(--space-2)
+  );
 }
 
 body {
@@ -22,6 +28,9 @@ body {
   /* Ziffern gleicher Breite, damit Beträge sauber untereinander stehen (NFA-DES-01). */
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+  /* Kein Warten auf einen möglichen Doppeltipp; Markierung beim Antippen dezent. */
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: var(--color-tap-highlight);
 }
 
 h1,
@@ -29,6 +38,12 @@ h2,
 h3,
 p {
   margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
 }
 
 button {

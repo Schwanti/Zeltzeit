@@ -51,6 +51,8 @@ import { Chevron, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
 import { Segmented } from '../../ui/Segmented.tsx';
 import { Sheet } from '../../ui/Sheet.tsx';
+import { useDiscardGuard } from '../../ui/useDiscardGuard.tsx';
+import { useFocusFirstError } from '../../ui/useFocusFirstError.ts';
 import sheetStyles from '../../ui/Sheet.module.css';
 import { categoryLabel } from '../feste/labels.ts';
 import styles from './EntryPage.module.css';
@@ -231,6 +233,9 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
   const hoursId = useId();
   const rateId = useId();
   const amountRef = useRef<HTMLInputElement>(null);
+  const [dirty, setDirty] = useState(false);
+  const guard = useDiscardGuard(dirty);
+  const { formRef, focusFirstError } = useFocusFirstError();
   const hoursRef = useRef<HTMLInputElement>(null);
 
   // Beim Eintragen ist der Betrag fast immer das Einzige, was getippt wird:
@@ -369,6 +374,7 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
     const parsed = resolveAmount();
     if (!parsed.ok) {
       setError(parsed.message);
+      focusFirstError();
       return;
     }
     // Die Rechnung bleibt in der Notiz nachvollziehbar, z. B. „6,5 Std. × 13,50 €“.
@@ -384,12 +390,14 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
     const dates: ResolvedDates = canChooseDate ? resolveDates() : { kind: 'workday' };
     if (dates.kind === 'invalid') {
       setError(dates.message);
+      focusFirstError();
       return;
     }
     const times = resolveTimes();
     if (!times.ok) {
       setShowMore(true);
       setTimesError(times.message);
+      focusFirstError();
       return;
     }
     let shares: DayShare[] | null = null;
@@ -425,6 +433,7 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
           ...(times.times === undefined ? {} : { times: times.times }),
         });
         showToast({ text: t('toast.saved') });
+        guard.leave();
         await navigate(`/feste/${fest.id}`);
         return;
       }
@@ -461,8 +470,10 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
       } else {
         showToast({ text: t('toast.saved') });
       }
+      guard.leave();
       await navigate(`/?fest=${fest.id}`);
     } catch {
+      guard.stay();
       setError(t('entry.saveError'));
       setSaving(false);
     }
@@ -495,11 +506,15 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
 
   return (
     <form
+      ref={formRef}
       className={styles['form']}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void save();
+      }}
+      onChange={() => {
+        setDirty(true);
       }}
     >
       <p className={styles['festName']}>{fest.name}</p>
@@ -947,6 +962,7 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
                   },
                 },
               });
+              guard.leave();
               await navigate(`/feste/${fest.id}`);
             })();
           }}
@@ -995,6 +1011,7 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
           </fieldset>
         </Sheet>
       ) : null}
+      {guard.dialog}
     </form>
   );
 }

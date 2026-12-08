@@ -13,7 +13,7 @@ import styles from './AppShell.module.css';
 import type { RouteHandle } from './routes.tsx';
 import { ToastProvider } from './Toast.tsx';
 import { UpdateNotice } from './UpdateNotice.tsx';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { applyTheme } from '../ui/theme.ts';
 import { useLiveQuery } from './useLiveQuery.ts';
 import { useSync } from './SyncContext.tsx';
@@ -42,6 +42,7 @@ export function AppShell() {
   const handle = matches.map((match) => match.handle).findLast(isRouteHandle);
   const titleKey = handle?.titleKey ?? 'app.name';
   const navigate = useNavigate();
+  const mainRef = useRef<HTMLElement>(null);
   const settings = useLiveQuery((uc) => uc.getSettings());
   const theme = settings.status === 'ready' ? settings.data.theme : undefined;
   useEffect(() => {
@@ -50,6 +51,17 @@ export function AppShell() {
 
   return (
     <div className={styles['shell']}>
+      {/* Sprung an Kopfzeile und Zurück vorbei; Button statt Anker, weil der Router die
+          Raute in der Adresse für die Seiten nutzt. */}
+      <button
+        type="button"
+        className={styles['skip']}
+        onClick={() => {
+          mainRef.current?.focus();
+        }}
+      >
+        {t('common.skipToContent')}
+      </button>
       <header className={styles['header']} data-sub={handle?.back ? 'true' : 'false'}>
         {handle?.back ? (
           <button
@@ -68,7 +80,7 @@ export function AppShell() {
       </header>
 
       <ToastProvider>
-        <main className={styles['main']}>
+        <main ref={mainRef} className={styles['main']} tabIndex={-1}>
           <UpdateNotice />
           <Outlet />
         </main>

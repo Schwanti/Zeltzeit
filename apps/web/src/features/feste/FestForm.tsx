@@ -11,6 +11,8 @@ import { Link } from 'react-router';
 import { t } from '../../i18n/index.ts';
 import { Button } from '../../ui/Button.tsx';
 import { SelectField, TextField } from '../../ui/Field.tsx';
+import { useDiscardGuard } from '../../ui/useDiscardGuard.tsx';
+import { useFocusFirstError } from '../../ui/useFocusFirstError.ts';
 import styles from './FestForm.module.css';
 import { FEST_KIND_OPTIONS, payModelOptions } from './labels.ts';
 
@@ -35,6 +37,9 @@ export function FestForm({ initial, defaultPayModel, submitLabel, onSubmit }: Fe
   const [note, setNote] = useState(initial?.note ?? '');
   const [errors, setErrors] = useState<Errors>({});
   const [saving, setSaving] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const guard = useDiscardGuard(dirty);
+  const { formRef, focusFirstError } = useFocusFirstError();
 
   async function handleSubmit(event: { preventDefault: () => void }) {
     event.preventDefault();
@@ -42,19 +47,32 @@ export function FestForm({ initial, defaultPayModel, submitLabel, onSubmit }: Fe
     if (name.trim() === '') nextErrors.name = t('festForm.nameRequired');
 
     setErrors(nextErrors);
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      focusFirstError();
+      return;
+    }
 
     setSaving(true);
+    guard.leave();
     try {
       await onSubmit({ name, kind, payModel, location, organizer, note });
     } catch {
+      guard.stay();
       setErrors({ form: t('festForm.saveError') });
       setSaving(false);
     }
   }
 
   return (
-    <form className={styles['form']} noValidate onSubmit={(event) => void handleSubmit(event)}>
+    <form
+      ref={formRef}
+      className={styles['form']}
+      noValidate
+      onSubmit={(event) => void handleSubmit(event)}
+      onChange={() => {
+        setDirty(true);
+      }}
+    >
       <TextField
         label={t('festForm.name')}
         value={name}
@@ -111,6 +129,7 @@ export function FestForm({ initial, defaultPayModel, submitLabel, onSubmit }: Fe
           {t('common.cancel')}
         </Link>
       </div>
+      {guard.dialog}
     </form>
   );
 }
