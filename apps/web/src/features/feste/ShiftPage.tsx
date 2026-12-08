@@ -12,7 +12,7 @@ import {
   type ShiftDetails,
   type ShiftRole,
 } from '@zeltzeit/core';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
@@ -52,6 +52,7 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
   const [role, setRole] = useState<ShiftRole | null>(shift.role);
   const [roleNote, setRoleNote] = useState(shift.roleNote ?? '');
   const [cancelled, setCancelled] = useState(shift.status === 'cancelled');
+  const cancelledHintId = useId();
   const [note, setNote] = useState(shift.note ?? '');
   const [dateError, setDateError] = useState<string>();
   const [timeError, setTimeError] = useState<string>();
@@ -216,13 +217,16 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
           <input
             type="checkbox"
             role="switch"
+            aria-describedby={cancelledHintId}
             checked={cancelled}
             onChange={(event) => {
               setCancelled(event.target.checked);
             }}
           />
         </label>
-        <p className={styles['hint']}>{t('shift.cancelledHint')}</p>
+        <p id={cancelledHintId} className={styles['hint']}>
+          {t('shift.cancelledHint')}
+        </p>
       </div>
 
       <TextField

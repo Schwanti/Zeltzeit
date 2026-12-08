@@ -1,6 +1,8 @@
 /**
  * Kurze Rückmeldungen mit optionaler Aktion, z. B. „Buchung gelöscht · Rückgängig“
  * (FA-BUC-08: 5 Sekunden). Liegt im Grundlayout und überlebt Seitenwechsel.
+ * Solange die Meldung den Fokus hat oder der Zeiger darauf liegt, läuft die Zeit nicht
+ * (WCAG 2.2.1); danach beginnen die 5 Sekunden neu.
  */
 import {
   createContext,
@@ -8,6 +10,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -24,20 +27,47 @@ const ToastContext = createContext<(toast: ToastMessage) => void>(() => undefine
 
 export function ToastProvider({ children }: { readonly children: ReactNode }) {
   const [toast, setToast] = useState<(ToastMessage & { readonly id: number }) | null>(null);
+  const [paused, setPaused] = useState(false);
 
   const show = useCallback((message: ToastMessage) => {
+    setPaused(false);
     setToast({ ...message, id: Date.now() });
   }, []);
 
   useEffect(() => {
-    if (!toast) return;
+    if (!toast || paused) return;
     const timer = setTimeout(() => {
       setToast(null);
     }, TOAST_DURATION_MS);
     return () => {
       clearTimeout(timer);
     };
-  }, [toast]);
+  }, [toast, paused]);
+
+  // Fokus und Zeiger halten die Zeit an. Native Ereignisse, weil die Meldung selbst
+  // kein Bedienelement ist; bedienbar ist nur die Aktion darin.
+  const toastRef = useRef<HTMLDivElement>(null);
+  const toastId = toast?.id;
+  useEffect(() => {
+    const element = toastRef.current;
+    if (toastId === undefined || !element) return;
+    const pause = () => {
+      setPaused(true);
+    };
+    const resume = () => {
+      setPaused(false);
+    };
+    const events = [
+      ['focusin', pause],
+      ['focusout', resume],
+      ['pointerenter', pause],
+      ['pointerleave', resume],
+    ] as const;
+    for (const [type, handler] of events) element.addEventListener(type, handler);
+    return () => {
+      for (const [type, handler] of events) element.removeEventListener(type, handler);
+    };
+  }, [toastId]);
 
   const value = useMemo(() => show, [show]);
 
@@ -46,7 +76,7 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
       {children}
       <div className={styles['region']} role="status" aria-live="polite">
         {toast ? (
-          <div key={toast.id} className={styles['toast']}>
+          <div key={toast.id} ref={toastRef} className={styles['toast']}>
             <span>{toast.text}</span>
             {toast.action ? (
               <button
@@ -54,6 +84,7 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
                 className={styles['action']}
                 onClick={() => {
                   toast.action?.onSelect();
+                  setPaused(false);
                   setToast(null);
                 }}
               >

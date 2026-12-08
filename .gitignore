@@ -20,3 +20,6 @@ test-results/
 # Lokale Dateien der Supabase-CLI
 supabase/.branches
 supabase/.temp
+
+# Vom Impeccable-Skill bei Bedarf nachgeladene Programmdatei
+.claude/skills/impeccable/scripts/bin/

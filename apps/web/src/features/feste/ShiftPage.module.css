@@ -42,7 +42,7 @@
 }
 
 .input {
-  min-height: 48px;
+  min-height: var(--control-height);
   width: 100%;
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--color-line);
@@ -76,8 +76,8 @@
 }
 
 .switch input {
-  width: 22px;
-  height: 22px;
+  width: var(--switch-size);
+  height: var(--switch-size);
   accent-color: var(--color-accent);
 }
 

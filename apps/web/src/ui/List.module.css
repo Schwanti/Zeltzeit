@@ -25,6 +25,8 @@
 
 .row {
   display: flex;
+  /* Bei großer Systemschrift rutscht der Wert in eine zweite Zeile (NFA-BAR-04). */
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-3);
   width: 100%;
@@ -45,7 +47,8 @@ button.row {
 }
 
 .rowText {
-  flex: 1;
+  /* Grundbreite in em: wächst mit der Schrift, damit der Umbruch nur bei großer Schrift kommt. */
+  flex: 1 1 6em;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -58,11 +61,13 @@ button.row {
 }
 
 .value {
+  margin-left: auto;
   font-weight: var(--font-weight-strong);
   white-space: nowrap;
 }
 
 .valueMuted {
+  margin-left: auto;
   color: var(--color-text-muted);
   white-space: nowrap;
 }
