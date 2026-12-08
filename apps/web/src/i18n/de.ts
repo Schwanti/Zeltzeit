@@ -34,7 +34,7 @@ export const de = {
   'festKind.other': 'Sonstiges',
 
   'payModel.commission': 'Endbetrag (Provision und Trinkgeld)',
-  'payModel.hourly': 'Lohn',
+  'payModel.hourly': 'Stundenlohn und Trinkgeld',
   'payModel.flat': 'Pauschale',
   'payModel.mixed': 'Provision und Lohn',
 
@@ -216,6 +216,8 @@ export const de = {
   'entry.more': 'Mehr Angaben',
   'entry.moreSummary': 'Notiz, Schätzung',
   'entry.moreEstimated': 'geschätzt',
+  'entry.moreSummaryTimes': 'Uhrzeiten, Notiz',
+  'entry.timesValue': '{start}–{end}',
   'entry.saveDays': 'Für {days} Tage speichern',
   'entry.hours': 'Stunden',
   'entry.hoursPlaceholder': '0',

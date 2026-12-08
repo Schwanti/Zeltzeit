@@ -67,7 +67,9 @@ export const FEST_KIND_OPTIONS = FEST_KINDS.map((value) => ({
   value,
   label: festKindLabel(value),
 }));
-export const PAY_MODEL_OPTIONS = PAY_MODELS.map((value) => ({
-  value,
-  label: payModelLabel(value),
-}));
+/** Die Pauschale steht nur zur Wahl, wenn sie schon eingestellt ist; das Modell kennt sie weiter. */
+export const payModelOptions = (current?: PayModel) =>
+  PAY_MODELS.filter((model) => model !== 'flat' || model === current).map((value) => ({
+    value,
+    label: payModelLabel(value),
+  }));

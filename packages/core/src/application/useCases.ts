@@ -111,6 +111,14 @@ export interface AddDayEntryInput {
   readonly amount: Cent;
   readonly certainty?: Certainty;
   readonly note?: string | null;
+  /** Uhrzeiten der Schicht dieses Tages setzen (`null` = leeren); ohne Angabe unverändert (FA-BUC-13). */
+  readonly times?: ShiftTimes | null;
+}
+
+/** Beginn und Ende einer Schicht, immer zusammen (FA-SCH-04). */
+export interface ShiftTimes {
+  readonly start: LocalTime;
+  readonly end: LocalTime;
 }
 
 /** Anteil einer Sammelbuchung an einem Tag (manuelle Verteilung, Regel 8). */
@@ -144,6 +152,11 @@ export interface UpdateEntryInput {
    * Wer den Betrag einer manuell verteilten Buchung ändert, gibt die Anteile mit an.
    */
   readonly shares?: readonly DayShare[] | null;
+  /**
+   * Nur bei Buchungen für genau einen Tag: Uhrzeiten der Schicht setzen (`null` = leeren),
+   * nach einer Datumsänderung die des neuen Tages (FA-BUC-13).
+   */
+  readonly times?: ShiftTimes | null;
 }
 
 export interface EntryDetails {
@@ -350,6 +363,17 @@ export function createUseCases(deps: Dependencies) {
     return shift;
   };
 
+  /** Uhrzeiten aus dem Eintragen in die Schicht übernehmen (FA-BUC-13); `undefined` = unverändert. */
+  const applyTimes = async (shift: Shift, times: ShiftTimes | null | undefined): Promise<Shift> => {
+    if (times === undefined) return shift;
+    const start = times?.start ?? null;
+    const end = times?.end ?? null;
+    if (shift.start === start && shift.end === end) return shift;
+    const updated = validate(shiftSchema, touch(shift, { start, end }));
+    await shifts.update(updated);
+    return updated;
+  };
+
   /** Entfernt Tage, an denen keine aktive Buchung mehr steht (nach Löschen oder Verschieben). */
   const removeEmptyShifts = async (festId: Id, shiftIds: readonly Id[]): Promise<void> => {
     const remaining = await entries.listByFest(owner(), festId);
@@ -554,7 +578,7 @@ export function createUseCases(deps: Dependencies) {
       const date = input.date ?? workdayOf(clock.now());
 
       return transaction.run(async () => {
-        const shift = await ensureShift(fest.id, date);
+        const shift = await applyTimes(await ensureShift(fest.id, date), input.times);
         const entry = validate(entrySchema, {
           ...newRecord(),
           festId: fest.id,
@@ -666,6 +690,18 @@ export function createUseCases(deps: Dependencies) {
           }
           const target = await ensureShift(entry.festId, changes.date);
           if (target.id !== currentShiftId) shiftIds = [target.id];
+        }
+        if (changes.times !== undefined) {
+          const [shiftId, ...others] = shiftIds;
+          if (shiftId === undefined || others.length > 0) {
+            throw new ValidationError([
+              {
+                path: 'times',
+                message: 'Uhrzeiten lassen sich nur bei Buchungen für einen Tag ändern',
+              },
+            ]);
+          }
+          await applyTimes(await requireShift(shiftId), changes.times);
         }
         const amount = changes.amount ?? entry.amount;
         let distribution = entry.distribution;

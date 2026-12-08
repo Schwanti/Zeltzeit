@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { aFest, testId } from '../testing/builders.ts';
-import { CATEGORIES, active, defaultDailyCategory, directionOf } from './model.ts';
+import { CATEGORIES, active, defaultDailyCategory, directionOf, usesHourlyRate } from './model.ts';
 import type { Timestamp } from './time.ts';
 
 describe('Kategorien', () => {
@@ -18,6 +18,13 @@ describe('Kategorien', () => {
     expect(defaultDailyCategory('hourly')).toBe('wage');
     expect(defaultDailyCategory('flat')).toBe('wage');
     expect(defaultDailyCategory('mixed')).toBe('wage');
+  });
+
+  it('[FA-BUC-10] Stunden × Stundenlohn nur bei Stundenlohn und Provision und Lohn', () => {
+    expect(usesHourlyRate('hourly')).toBe(true);
+    expect(usesHourlyRate('mixed')).toBe(true);
+    expect(usesHourlyRate('commission')).toBe(false);
+    expect(usesHourlyRate('flat')).toBe(false);
   });
 });
 

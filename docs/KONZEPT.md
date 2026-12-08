@@ -129,7 +129,9 @@ Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorit
 
 **Grundsatz:** Pro Arbeitstag wird standardmäßig **eine Zahl** erfasst, nämlich der **Tagesverdienst**: der Endbetrag, den die Bedienung am Abend bekommt, Provision und Trinkgeld zusammen. Provision und Trinkgeld getrennt, Trinkgeld abgegeben, Abzüge usw. sind optionale Zusatzeinträge.
 
-**Vergütungsmodell und Standard-Kategorie:** Endbetrag (Provision und Trinkgeld, Standard) → Tagesverdienst; Stundenlohn, Pauschale sowie Provision und Stundenlohn → Lohn.
+**Vergütungsmodell und Standard-Kategorie:** Endbetrag (Provision und Trinkgeld, Standard) → Tagesverdienst; Stundenlohn und Trinkgeld, Pauschale sowie Provision und Lohn → Lohn. Zur Wahl stehen beim Fest nur Endbetrag, „Stundenlohn und Trinkgeld“ und „Provision und Lohn“; die Pauschale bleibt im Datenmodell und erscheint nur bei Festen, die sie schon haben.
+
+**Stunden beim Eintragen:** Stunden × Stundenlohn (Regel 17) gibt es nur bei „Stundenlohn und Trinkgeld“ (startet so) und „Provision und Lohn“ (auf Wunsch). Bei Endbetrag-Festen steht nur das Betragsfeld da. Unabhängig davon lassen sich bei jeder Vergütung unter „Mehr Angaben“ Beginn und Ende der Schicht mit eintragen (FA-BUC-13); vorhandene Zeiten des Tages sind vorausgefüllt.
 
 | #   | Bildschirm        | Inhalt                                                                                                                                                                                                                                              |
 | --- | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

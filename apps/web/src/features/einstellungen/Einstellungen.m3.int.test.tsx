@@ -36,7 +36,10 @@ describe('[FA-APP-03] Vorgaben und Darstellung', () => {
   it('speichert die Vergütung und wendet die Darstellung an', async () => {
     const user = userEvent.setup();
     const app = renderApp('/einstellungen');
-    await user.selectOptions(await screen.findByLabelText('Vergütung bei neuen Festen'), 'Lohn');
+    await user.selectOptions(
+      await screen.findByLabelText('Vergütung bei neuen Festen'),
+      'Stundenlohn und Trinkgeld',
+    );
     await user.click(screen.getByRole('radio', { name: 'Dunkel' }));
 
     await waitFor(() => {
