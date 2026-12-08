@@ -75,6 +75,20 @@ export function toAuthError(error: unknown): AuthError {
 const toUser = (session: Session | null): AuthUser | null =>
   session ? { id: session.user.id as Id, email: session.user.email ?? null } : null;
 
+/**
+ * Das Konto, das zuletzt auf diesem Gerät angemeldet war (FA-KON-02, FA-KON-10). Ohne
+ * Token, nur Nutzer-ID und E-Mail. `offlineAccess`: Die App darf ohne Netz für dieses
+ * Konto öffnen. Abmelden und eine vom Server abgelehnte Sitzung nehmen das zurück.
+ */
+export interface KnownUser extends AuthUser {
+  readonly offlineAccess: boolean;
+}
+
+export interface KnownUserStore {
+  load(): Promise<KnownUser | null>;
+  save(user: KnownUser): Promise<void>;
+}
+
 interface Environment {
   /** Adresse, zu der Google und E-Mail-Links zurückführen (Basis der App). */
   readonly appUrl: string;
@@ -83,7 +97,12 @@ interface Environment {
   readonly cleanUrl: () => void;
   /** Fehlercode, mit dem Supabase zurückgeleitet hat (`error_code` bzw. `error`). */
   readonly readRedirectError: () => string | null;
+  /** Erfüllt sofort ohne Netz, sonst nach kurzer Wartezeit auf den Server. */
+  readonly offlineOrSlow: () => Promise<void>;
 }
+
+/** So lange wartet die App beim Start höchstens auf die Erneuerung der Sitzung. */
+export const SESSION_WAIT_MS = 3000;
 
 const URL_PARAMS = ['code', 'error', 'error_code', 'error_description'];
 
@@ -116,6 +135,11 @@ export function browserEnvironment(): Environment {
       if (url.hash.startsWith('#error')) url.hash = '';
       window.history.replaceState(window.history.state, '', url.toString());
     },
+    offlineOrSlow: () =>
+      new Promise((resolve) => {
+        if (!navigator.onLine) resolve();
+        else setTimeout(resolve, SESSION_WAIT_MS);
+      }),
     readRedirectError: () => {
       for (const params of redirectParams()) {
         const code = params.get('error_code') ?? params.get('error');
@@ -129,6 +153,7 @@ export function browserEnvironment(): Environment {
 export function createSupabaseAuth(
   config: SupabaseConfig,
   client: AuthClient,
+  knownUsers: KnownUserStore,
   env: Environment = browserEnvironment(),
 ): AuthPort {
   let current: AuthState = { user: null, passwordRecovery: false };
@@ -148,16 +173,96 @@ export function createSupabaseAuth(
     });
   };
 
-  client.onAuthStateChange((event, session) => {
-    const passwordRecovery =
-      event === 'PASSWORD_RECOVERY' || (current.passwordRecovery && event !== 'USER_UPDATED');
-    emit({ user: toUser(session), passwordRecovery: passwordRecovery && session !== null });
+  // Das zuletzt angemeldete Konto. Änderungen vor dem Laden werden danach auf den
+  // gespeicherten Wert angewandt, damit ein alter Wert keinen neuen überschreibt.
+  type KnownChange = (previous: KnownUser | null) => KnownUser | null;
+  let known: KnownUser | null = null;
+  let loaded = false;
+  const early: KnownChange[] = [];
+  const save = (next: KnownUser | null) =>
+    next ? knownUsers.save(next).catch(() => undefined) : Promise.resolve();
+  const knownLoaded = knownUsers
+    .load()
+    .catch(() => null)
+    .then((stored) => {
+      loaded = true;
+      known = early.reduce<KnownUser | null>((value, change) => change(value), stored);
+      return early.length > 0 ? save(known) : undefined;
+    });
+  const updateKnown = (change: KnownChange) => {
+    known = change(known);
+    if (loaded) void save(known);
+    else early.push(change);
+  };
+  const remember = (user: AuthUser) => {
+    updateKnown(() => ({ ...user, offlineAccess: true }));
+  };
+  /** Ab jetzt nur noch mit gültiger Sitzung vom Server (FA-KON-10). */
+  const revokeOfflineAccess = () => {
+    updateKnown((previous) =>
+      previous?.offlineAccess ? { ...previous, offlineAccess: false } : previous,
+    );
+  };
+  const previousUser = (): AuthUser | null => (known ? { id: known.id, email: known.email } : null);
+  const signedOut = (): AuthState => ({
+    user: null,
+    passwordRecovery: false,
+    previousUser: previousUser(),
   });
 
-  const ready = client.getSession().then(({ data }) => {
-    env.cleanUrl();
-    current = { ...current, user: toUser(data.session) };
+  client.onAuthStateChange((event, session) => {
+    // Den Startzustand bestimmt `ready`: Offline meldet die Bibliothek hier `null`, obwohl
+    // die Sitzung gespeichert bleibt (FA-KON-02).
+    if (event === 'INITIAL_SESSION') return;
+    const user = toUser(session);
+    if (user === null) {
+      revokeOfflineAccess();
+      emit(signedOut());
+      return;
+    }
+    remember(user);
+    const passwordRecovery =
+      event === 'PASSWORD_RECOVERY' || (current.passwordRecovery && event !== 'USER_UPDATED');
+    emit({ user, passwordRecovery });
   });
+
+  // Offline wiederholt die Bibliothek die Erneuerung bis zu 30 Sekunden. So lange wartet
+  // die App nicht: Ohne Netz öffnet sie sofort, bei langsamem Netz nach kurzer Zeit für
+  // das zuletzt angemeldete Konto (FA-KON-02). Die Antwort des Servers gilt trotzdem.
+  let settled = false;
+  const sessionLoaded = Promise.all([client.getSession(), knownLoaded]).then(
+    ([{ data, error }]) => {
+      env.cleanUrl();
+      const user = toUser(data.session);
+      let next: AuthState;
+      if (user) {
+        remember(user);
+        next = { ...current, user };
+      } else if (isAuthRetryableFetchError(error) && known?.offlineAccess) {
+        // Kein Netz oder Server nicht erreichbar: Die Sitzung ist noch gespeichert, nur
+        // nicht erneuert. Abgeglichen wird, sobald der Server wieder antwortet.
+        next = { ...current, user: { id: known.id, email: known.email } };
+      } else {
+        // Keine Sitzung mehr gespeichert oder vom Server abgelehnt (FA-KON-10).
+        revokeOfflineAccess();
+        next = { ...signedOut(), passwordRecovery: current.passwordRecovery };
+      }
+      if (!settled) {
+        settled = true;
+        current = next;
+      } else if (next.user?.id !== current.user?.id) {
+        emit(next);
+      }
+    },
+  );
+  const offlineStart = knownLoaded
+    .then(() => (known?.offlineAccess ? env.offlineOrSlow() : new Promise<void>(() => undefined)))
+    .then(() => {
+      if (settled || !known?.offlineAccess) return;
+      settled = true;
+      current = { ...current, user: { id: known.id, email: known.email } };
+    });
+  const ready = Promise.race([sessionLoaded, offlineStart]);
 
   const run = async (work: () => Promise<{ error: unknown }>) => {
     let result: { error: unknown };
@@ -203,7 +308,14 @@ export function createSupabaseAuth(
     requestPasswordReset: (email) =>
       run(() => client.resetPasswordForEmail(email.trim(), { redirectTo: env.appUrl })),
     updatePassword: (password) => run(() => client.updateUser({ password })),
-    signOut: () => run(() => client.signOut()),
+    // Ohne Netz kann der Server die Sitzung nicht widerrufen; abgemeldet wird dieses
+    // Gerät trotzdem (FA-KON-03).
+    signOut: () =>
+      run(async () => {
+        const result = await client.signOut();
+        if (isAuthRetryableFetchError(result.error)) return client.signOut({ scope: 'local' });
+        return result;
+      }),
     redirectError: () => redirectError,
     async signupAllowed() {
       try {

@@ -7,9 +7,11 @@ import { test as base, expect } from '@playwright/test';
  * - keine Fehler in der Browser-Konsole und keine unbehandelten Ausnahmen
  * - keine Netzwerkanfragen an fremde Domains (E2E-18, NFA-SIC-01/02)
  */
-export const test = base.extend<{ guards: undefined }>({
+export const test = base.extend<{ guards: undefined; expectedConsoleErrors: RegExp[] }>({
+  /** Erwartete Meldungen, z. B. abgebrochene Anfragen, solange ein Test offline ist. */
+  expectedConsoleErrors: [[], { option: true }],
   guards: [
-    async ({ page, baseURL }, use) => {
+    async ({ page, baseURL, expectedConsoleErrors }, use) => {
       const appOrigin = new URL(baseURL ?? 'http://localhost').origin;
       // Nur im Abgleichs-Test (playwright.sync.config.ts): die lokale Supabase.
       const allowedOrigin = process.env['E2E_ALLOWED_ORIGIN'];
@@ -17,7 +19,10 @@ export const test = base.extend<{ guards: undefined }>({
       const foreignRequests: string[] = [];
 
       page.on('console', (message) => {
-        if (message.type() === 'error') consoleErrors.push(message.text());
+        const text = message.text();
+        if (message.type() !== 'error') return;
+        if (expectedConsoleErrors.some((pattern) => pattern.test(text))) return;
+        consoleErrors.push(text);
       });
       page.on('pageerror', (error) => {
         consoleErrors.push(error.message);

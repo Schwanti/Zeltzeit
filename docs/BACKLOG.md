@@ -106,9 +106,10 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen G
 | M6-06 | Betrieb: täglicher Keep-alive-Workflow, CSP mit Supabase-Adresse, Build-Variablen in GitHub, Secret-Scan                                               | NFA-SRV-02, NFA-SRV-04, NFA-SIC-01         |
 | M6-07 | E2E gegen lokale Supabase: zwei Browser = zwei Geräte, offline eintragen und abgleichen                                                                 | FA-SYN-02, FA-SYN-05                       |
 | M6-09 | Automatische Sicherungen im Konto: Tabelle `backups` mit RLS, täglich nach dem Abgleich, Liste und Wiederherstellen in den Einstellungen (ADR 0013) | FA-DAT-06 |
+| M6-10 | Offline öffnen mit abgelaufener Sitzung: letztes Konto merken, nicht auf die Bibliothek warten, Anmeldeseite mit wartenden Änderungen, Abmelden offline (E2E-25) | FA-KON-02, FA-KON-10, NFA-KOM-04 |
 | M6-08 | Konto löschen; Impressum und Datenschutzerklärung (erst bevor andere Nutzer zugelassen werden)                                                         | FA-KON-07                                  |
 
-**Stand:** M6-01 bis M6-06 umgesetzt; Schema am 30.11.2026 in Supabase eingespielt. M6-07: CI-Job „E2E Abgleich“ startet eine lokale Supabase mit den Migrationen und spielt den Ablauf mit zwei Geräten durch (`apps/web/e2e-sync`, E2E-23). Backup wiederherstellen mit Konto gelöst (ADR 0011).
+**Stand:** M6-01 bis M6-06 umgesetzt; Schema am 30.11.2026 in Supabase eingespielt. M6-07: CI-Job „E2E Abgleich“ startet eine lokale Supabase mit den Migrationen und spielt den Ablauf mit zwei Geräten durch (`apps/web/e2e-sync`, E2E-23). Backup wiederherstellen mit Konto gelöst (ADR 0011). M6-10 umgesetzt: Die App öffnet offline auch mit abgelaufener Sitzung.
 
 **Pull Requests:** Server-Fundament und Anmeldung (M6-01, M6-02, M6-04, M6-06; die Übernahme der lokalen Daten muss mit der Anmeldung kommen, sonst wären vorhandene Daten nach dem Anmelden nicht sichtbar) · Sync (M6-03, M6-05, M6-07) · später: Öffnen für andere (M6-08)
 

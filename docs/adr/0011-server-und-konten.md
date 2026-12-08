@@ -30,6 +30,7 @@ Die Architektur ist darauf vorbereitet (ADR 0009): Ports und Adapter, UUIDv7, `o
 - Später: Veröffentlichung der Google-App, Registrierung öffnen, plus Impressum, Datenschutzerklärung und Konto-Löschung.
 - `ownerId` ist ab jetzt die Nutzer-ID aus Supabase. Das ist eine UUID, aber keine UUIDv7. Das Schema für `ownerId` erlaubt deshalb jede UUID; Datensatz-IDs bleiben UUIDv7.
 - Die Sitzung bleibt auf dem Gerät gespeichert, auch offline. Ohne Anmeldung zeigt die App nur die Anmeldeseite.
+- **Offline öffnen (FA-KON-02, FA-KON-10):** Das Zugangs-Token läuft nach etwa einer Stunde ab und lässt sich ohne Netz nicht erneuern. Die App merkt sich deshalb in `meta` das zuletzt angemeldete Konto (nur Nutzer-ID, E-Mail und ob offline erlaubt, kein Token). Scheitert die Erneuerung an einem Netzfehler, öffnet die App für dieses Konto mit den lokalen Daten: ohne Netz sofort, bei langsamem Netz nach höchstens 3 Sekunden. Lehnt der Server die Sitzung ab oder meldet sich jemand ab, ist der Offline-Zugang gesperrt, bis wieder eine gültige Sitzung vom Server kommt; die Anmeldeseite nennt dann die noch wartenden Änderungen. Hochgeladen werden sie nur nach Anmeldung mit demselben Konto, denn der Abgleich arbeitet je `ownerId`. Eine Zeitgrenze für den Offline-Zugang gibt es nicht: Die Daten liegen ohnehin auf dem Gerät, eine Sperre würde nichts schützen.
 - Der Port `CurrentUser` liefert den angemeldeten Nutzer. Use Cases und Oberfläche ändern sich dadurch nicht.
 
 ### 3. Lokaler Speicher bleibt, dazu ein Abgleich (Sync)

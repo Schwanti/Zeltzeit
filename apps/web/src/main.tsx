@@ -21,6 +21,7 @@ import { ZeltzeitDb } from './adapters/db.ts';
 import { createDexieRepositories } from './adapters/dexieRepositories.ts';
 import {
   consoleLogger,
+  createDexieKnownUserStore,
   createDexieSettingsStore,
   createDexieSyncStateStore,
   createIdGenerator,
@@ -28,7 +29,12 @@ import {
   loadLocalUser,
   systemClock,
 } from './adapters/environment.ts';
-import { createAuthClient, createLocalAuth, createSupabaseAuth } from './adapters/supabaseAuth.ts';
+import {
+  createAuthClient,
+  createLocalAuth,
+  createSupabaseAuth,
+  type KnownUserStore,
+} from './adapters/supabaseAuth.ts';
 import { createSupabaseBackups } from './adapters/supabaseBackups.ts';
 import { createSupabaseRemote } from './adapters/supabaseRemote.ts';
 import { AuthGate } from './app/AuthGate.tsx';
@@ -40,7 +46,10 @@ import { applyTheme } from './ui/theme.ts';
  * Supabase, wenn konfiguriert (apps/web/.env.production). Ohne Konfiguration oder mit
  * VITE_AUTH_MODE=local (E2E-Tests) läuft die App lokal ohne Konto und ohne Netzwerk.
  */
-function chooseAuth(localUserId: Id): {
+function chooseAuth(
+  localUserId: Id,
+  knownUsers: KnownUserStore,
+): {
   auth: AuthPort;
   legacyOwnerId: Id | null;
   remote: RemoteStore | null;
@@ -63,7 +72,7 @@ function chooseAuth(localUserId: Id): {
     return data.session?.access_token ?? null;
   };
   return {
-    auth: createSupabaseAuth(config, client),
+    auth: createSupabaseAuth(config, client, knownUsers),
     legacyOwnerId: localUserId,
     remote: createSupabaseRemote(config, accessToken),
     backups: createSupabaseBackups(config, accessToken),
@@ -75,7 +84,10 @@ async function bootstrap(rootElement: HTMLElement) {
   const ids = createIdGenerator(systemClock);
   const settings = createDexieSettingsStore(db);
   const localUser = await loadLocalUser(db, ids);
-  const { auth, legacyOwnerId, remote, backups } = chooseAuth(localUser.id());
+  const { auth, legacyOwnerId, remote, backups } = chooseAuth(
+    localUser.id(),
+    createDexieKnownUserStore(db),
+  );
   // Darstellung vor dem ersten Zeichnen setzen, damit nichts aufblitzt; nach der
   // Anmeldung gelten die Einstellungen des Kontos.
   applyTheme(parseSettings(await settings.load(localUser.id())).theme);

@@ -146,7 +146,7 @@ Ein neuer Adapter gilt erst als fertig, wenn er alle Contract-Tests besteht.
 | IT-SYN-03 | Netzfehler mitten im Hochladen: nichts geht verloren, nächster Versuch setzt fort                                              | FA-SYN-02            |
 | IT-SYN-04 | Übernahme lokaler Daten: `ownerId` umgeschrieben, `rev` erhöht, alles hochgeladen                                              | FA-KON-06            |
 
-Der Ablauf mit zwei Geräten (E2E-23) läuft im CI-Job „E2E Abgleich“ gegen eine lokale Supabase (`supabase start`, Konfiguration `supabase/config.toml`, Test `apps/web/e2e-sync`, `playwright.sync.config.ts`). Der Supabase-Adapter für `RemoteStore` besteht denselben Contract-Test-Satz wie der Fake-Server. Migrationen und Row Level Security werden gegen einen echten Postgres getestet, in dem der benötigte Teil von Supabase nachgebildet ist (Schema `auth`, `auth.uid()`, Rollen `anon` und `authenticated`; `supabase/tests/auth-stub.sql`). Lokal: `npm run test:db` mit `DATABASE_URL`; in der CI ein eigener Job mit Postgres-Dienst. Google-Anmeldung lässt sich nicht automatisieren; Tests melden sich gegen die lokale Supabase mit Test-Nutzern per E-Mail und Passwort an. Diese Anmeldeart ist nur lokal aktiv.
+Der Ablauf mit zwei Geräten (E2E-23) und das Neuladen ohne Netz (E2E-25) laufen im CI-Job „E2E Abgleich“ gegen eine lokale Supabase (`supabase start`, Konfiguration `supabase/config.toml`, Test `apps/web/e2e-sync`, `playwright.sync.config.ts`). Der Supabase-Adapter für `RemoteStore` besteht denselben Contract-Test-Satz wie der Fake-Server. Migrationen und Row Level Security werden gegen einen echten Postgres getestet, in dem der benötigte Teil von Supabase nachgebildet ist (Schema `auth`, `auth.uid()`, Rollen `anon` und `authenticated`; `supabase/tests/auth-stub.sql`). Lokal: `npm run test:db` mit `DATABASE_URL`; in der CI ein eigener Job mit Postgres-Dienst. Google-Anmeldung lässt sich nicht automatisieren; Tests melden sich gegen die lokale Supabase mit Test-Nutzern per E-Mail und Passwort an. Diese Anmeldeart ist nur lokal aktiv.
 
 ## 6. End-to-End-Tests
 
@@ -190,6 +190,7 @@ Alle Projekte laufen mit `locale: 'de-DE'`, `timezoneId: 'Europe/Berlin'` und fe
 | E2E-22 | **Dashboard:** nach dem Eintragen zeigen „Dein Jahr“ und die Auswertung dieselbe Summe; Blöcke führen zu den Details                                                                  | FA-DSH-01/02/11, FA-AUS-04       |
 | E2E-23 | **Zwei Geräte:** zwei Browser-Kontexte mit demselben Test-Nutzer; Gerät A offline eintragen → online → Gerät B zeigt den Eintrag | FA-SYN-01/02/05 |
 | E2E-24 | **Anmeldung:** ohne Sitzung nur Anmeldeseite; nach Anmeldung Übernahme lokaler Daten mit Rückfrage; Abmelden mit wartenden Änderungen fragt nach | FA-KON-01/03/06 |
+| E2E-25 | **Offline neu laden:** angemeldet eintragen → Sitzung abgelaufen → offline neu laden zeigt den letzten Stand, Eintragen geht → online wird hochgeladen, zweites Gerät sieht alles (gegen lokale Supabase) | FA-KON-02, NFA-KOM-04 |
 
 ### 6.3 Regeln für E2E-Tests
 
