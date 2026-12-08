@@ -5,7 +5,15 @@
  * Gelöschte Datensätze (Soft Delete) werden ignoriert.
  */
 import { divideCents, prorateHourly, sumCents, subtractCents, cent, type Cent } from './money.ts';
-import { active, directionOf, type Entry, type Fest, type Id, type Shift } from './model.ts';
+import {
+  active,
+  directionOf,
+  usesHourlyRate,
+  type Entry,
+  type Fest,
+  type Id,
+  type Shift,
+} from './model.ts';
 import { shiftMinutes, toIsoDate, yearOf, type IsoDate } from './time.ts';
 
 // ---------------------------------------------------------------------------
@@ -224,7 +232,7 @@ export function calculateFest(
     workedMinutes === null ? null : divideCents(cent(amount * 60), workedMinutes);
 
   const rate = fest.hourlyRate;
-  const usesRate = fest.payModel === 'hourly' || fest.payModel === 'mixed';
+  const usesRate = usesHourlyRate(fest.payModel);
   const expected =
     usesRate && rate !== null && allTimed
       ? sumCents(minutesPerShift.map((m) => prorateHourly(rate, m)))

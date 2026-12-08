@@ -2,7 +2,9 @@
  * Eintragen (Konzept, Abschnitt 6a; FA-BUC-01 bis -06, FA-ABR-01/02, FA-SCH-03/05).
  *
  * Standardfall nach der Schicht: Betrag tippen, „Speichern“. Datum (aktueller Arbeitstag)
- * und Kategorie (Tagesverdienst) sind vorbelegt.
+ * und Kategorie (Tagesverdienst) sind vorbelegt. Stunden × Stundenlohn gibt es nur bei
+ * Festen mit Stundenlohn (FA-BUC-10); Beginn und Ende der Schicht lassen sich unter
+ * „Mehr Angaben“ mit eintragen (FA-BUC-13).
  */
 import {
   MAX_INPUT_AMOUNT,
@@ -17,17 +19,21 @@ import {
   formatHours,
   hourlyAmount,
   isIsoDate,
+  isLocalTime,
   parseAmount,
   parseHours,
   subtractCents,
   sumCents,
+  usesHourlyRate,
   type Category,
   type Cent,
+  type DayFigures,
   type DayShare,
   type EntryDetails,
   type Fest,
   type Id,
   type IsoDate,
+  type ShiftTimes,
 } from '@zeltzeit/core';
 import { Check, Clock, Pencil } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -117,6 +123,14 @@ function estimatedInitially(entry: EntryDetails['entry'] | undefined): boolean {
   return entry?.certainty === 'estimated';
 }
 
+/** Gespeicherte Uhrzeiten der Tage eines Festes, zum Vorausfüllen (FA-BUC-13). */
+export type DayTimes = readonly Pick<DayFigures, 'date' | 'start' | 'end'>[];
+
+/** Uhrzeiten aus den Feldern: unverändert, gesetzt, geleert oder Fehler (wie auf der Tag-Seite). */
+type ResolvedTimes =
+  | { readonly ok: true; readonly times: ShiftTimes | null | undefined }
+  | { readonly ok: false; readonly message: string };
+
 /** Anteil aus dem Eingabefeld; „0“ ist hier erlaubt (ein Tag kann leer ausgehen). */
 function parseShare(input: string): { ok: true; value: Cent } | { ok: false; message: string } {
   if (input.trim() === '') return { ok: false, message: t('entry.shareMissing') };
@@ -134,7 +148,14 @@ export function EntryPage({ level }: { readonly level: EntryLevel }) {
     return <EmptyState title={t('festForm.notFound')} />;
   }
   if (query.status !== 'ready') return <LoadState query={query} />;
-  return <EntryForm key={query.data.fest.id} fest={query.data.fest} level={level} />;
+  return (
+    <EntryForm
+      key={query.data.fest.id}
+      fest={query.data.fest}
+      level={level}
+      days={query.data.days}
+    />
+  );
 }
 
 /** Start als Ausgabe, wenn „− Ausgabe“ gewählt wurde (`?art=ausgabe`). */
@@ -148,9 +169,11 @@ interface EntryFormProps {
   readonly level: EntryLevel;
   /** Bearbeiten statt neu anlegen (FA-BUC-07). */
   readonly edit?: EntryDetails;
+  /** Uhrzeiten der vorhandenen Tage, zum Vorausfüllen (FA-BUC-13). */
+  readonly days: DayTimes;
 }
 
-export function EntryForm({ fest, level, edit }: EntryFormProps) {
+export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
   const useCases = useUseCases();
   const navigate = useNavigate();
   const showToast = useToast();
@@ -166,8 +189,9 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
   const editDates = edit?.dates ?? [];
 
   const [input, setInput] = useState(original ? inputFromCents(original.amount) : '');
-  // Stunden × Lohn nur beim Neuanlegen einer Einnahme für einen Tag; Feste mit
-  // Stundenlohn starten so, alle anderen mit dem Gesamtbetrag.
+  // Stunden × Lohn nur bei Festen mit Stundenlohn (FA-BUC-10) und nur beim Neuanlegen
+  // einer Einnahme für einen Tag; „Stundenlohn und Trinkgeld“ startet so, „Provision und
+  // Lohn“ mit dem Gesamtbetrag. Bei Endbetrag-Festen bleibt es beim Betrag allein.
   const [amountMode, setAmountMode] = useState<AmountMode>(
     fest.payModel === 'hourly' ? 'hours' : 'total',
   );
@@ -175,7 +199,8 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
   const [rateInput, setRateInput] = useState(
     fest.hourlyRate === null ? '' : inputFromCents(fest.hourlyRate),
   );
-  const hoursAvailable = level === 'day' && !edit && direction === 'income';
+  const hoursAvailable =
+    usesHourlyRate(fest.payModel) && level === 'day' && !edit && direction === 'income';
   const mode: AmountMode = hoursAvailable ? amountMode : 'total';
   const [category, setCategory] = useState<Category>(
     original?.category ?? categories[0] ?? 'other_income',
@@ -189,6 +214,9 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
   const [rangeTo, setRangeTo] = useState('');
   const [estimated, setEstimated] = useState(original?.certainty === 'estimated');
   const [note, setNote] = useState(original?.note ?? '');
+  // Uhrzeiten: bis zur ersten Eingabe zeigen die Felder, was am gewählten Tag gespeichert ist.
+  const [timesInput, setTimesInput] = useState<{ start: string; end: string } | null>(null);
+  const [timesError, setTimesError] = useState<string>();
   const [manual, setManual] = useState(original?.distribution?.kind === 'manual');
   const [shareInputs, setShareInputs] = useState<Record<string, string>>(() =>
     Object.fromEntries(
@@ -282,6 +310,47 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
       : t('entry.sharesMismatch', { sum: formatMoney(sum), amount: formatMoney(amount) });
   };
 
+  // Ein Tag, für den Beginn und Ende gelten (FA-BUC-13); bei mehreren Tagen, Fest-Posten
+  // und Ausgaben gibt es die Uhrzeiten nicht.
+  const timesAvailable =
+    level === 'day' &&
+    direction === 'income' &&
+    (edit ? editDates.length === 1 : dateChoice !== 'range' || resolvedNew?.kind === 'single');
+  const timesDate: IsoDate | null = !timesAvailable
+    ? null
+    : edit
+      ? isIsoDate(otherDate)
+        ? otherDate
+        : null
+      : resolvedNew?.kind === 'workday'
+        ? workday
+        : resolvedNew?.kind === 'single'
+          ? resolvedNew.date
+          : null;
+  const storedTimes = days.find((day) => day.date === timesDate);
+  const shownStart = timesInput?.start ?? storedTimes?.start ?? '';
+  const shownEnd = timesInput?.end ?? storedTimes?.end ?? '';
+
+  /** Uhrzeiten nur mitschicken, wenn sie geändert wurden; beide leer heißt löschen. */
+  const resolveTimes = (): ResolvedTimes => {
+    if (!timesAvailable || timesInput === null) return { ok: true, times: undefined };
+    const { start, end } = timesInput;
+    if (isLocalTime(start) && isLocalTime(end)) {
+      return start === end
+        ? { ok: false, message: t('shift.timesEqual') }
+        : { ok: true, times: { start, end } };
+    }
+    if (isLocalTime(start) || isLocalTime(end)) {
+      return { ok: false, message: t('shift.timesIncomplete') };
+    }
+    return { ok: true, times: null };
+  };
+
+  const changeTimes = (field: 'start' | 'end', value: string) => {
+    setTimesInput({ start: shownStart, end: shownEnd, [field]: value });
+    setTimesError(undefined);
+  };
+
   const parsedAmount = resolveAmount();
   const sharesOpen =
     manual && parsedAmount.ok
@@ -317,6 +386,12 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
       setError(dates.message);
       return;
     }
+    const times = resolveTimes();
+    if (!times.ok) {
+      setShowMore(true);
+      setTimesError(times.message);
+      return;
+    }
     let shares: DayShare[] | null = null;
     if (manual && multiDates.length > 1) {
       const collected = collectShares(parsed.value);
@@ -347,6 +422,7 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
           note,
           ...(dates.kind === 'single' ? { date: dates.date } : {}),
           ...(editDates.length > 1 ? { shares } : {}),
+          ...(times.times === undefined ? {} : { times: times.times }),
         });
         showToast({ text: t('toast.saved') });
         await navigate(`/feste/${fest.id}`);
@@ -359,8 +435,14 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
           dates: dates.dates,
           ...(shares ? { shares } : {}),
         });
-      else if (dates.kind === 'single') await useCases.addDayEntry({ ...common, date: dates.date });
-      else await useCases.addDayEntry(common);
+      else {
+        const day = {
+          ...common,
+          ...(dates.kind === 'single' ? { date: dates.date } : {}),
+          ...(times.times === undefined ? {} : { times: times.times }),
+        };
+        await useCases.addDayEntry(day);
+      }
       // Stundenlohn am Fest merken und beim nächsten Mal vorschlagen (FA-BUC-10).
       if (parsed.hourly && parsed.hourly.rate !== fest.hourlyRate) {
         await useCases.updateFest(fest.id, { hourlyRate: parsed.hourly.rate });
@@ -773,9 +855,49 @@ export function EntryForm({ fest, level, edit }: EntryFormProps) {
           <summary className={listStyles['row']}>
             <span className={listStyles['rowText']}>{t('entry.more')}</span>
             <span className={listStyles['valueMuted']}>
-              {estimated ? t('entry.moreEstimated') : t('entry.moreSummary')}
+              {estimated
+                ? t('entry.moreEstimated')
+                : timesAvailable && shownStart && shownEnd
+                  ? t('entry.timesValue', { start: shownStart, end: shownEnd })
+                  : t(timesAvailable ? 'entry.moreSummaryTimes' : 'entry.moreSummary')}
             </span>
           </summary>
+          {timesAvailable ? (
+            <fieldset className={styles['timesField']}>
+              <legend className={styles['timesLegend']}>{t('shift.times')}</legend>
+              <div className={styles['range']}>
+                <label className={styles['rangeField']}>
+                  <span>{t('shift.start')}</span>
+                  <input
+                    type="time"
+                    className={styles['dateInput']}
+                    value={shownStart}
+                    aria-invalid={timesError ? true : undefined}
+                    onChange={(event) => {
+                      changeTimes('start', event.target.value);
+                    }}
+                  />
+                </label>
+                <label className={styles['rangeField']}>
+                  <span>{t('shift.end')}</span>
+                  <input
+                    type="time"
+                    className={styles['dateInput']}
+                    value={shownEnd}
+                    aria-invalid={timesError ? true : undefined}
+                    onChange={(event) => {
+                      changeTimes('end', event.target.value);
+                    }}
+                  />
+                </label>
+              </div>
+              {timesError ? (
+                <p role="alert" className={styles['timesError']}>
+                  {timesError}
+                </p>
+              ) : null}
+            </fieldset>
+          ) : null}
           <label className={`${String(listStyles['row'])} ${String(styles['switchRow'])}`}>
             <span className={listStyles['rowText']}>{t('entry.estimated')}</span>
             <input

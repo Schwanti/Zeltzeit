@@ -1,6 +1,6 @@
 import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { isoDate } from '@zeltzeit/core';
+import { isoDate, localTime } from '@zeltzeit/core';
 import { IN_MEMORY_OWNER_ID, euro } from '@zeltzeit/core/testing';
 import { describe, expect, it, vi } from 'vitest';
 import { renderApp, setupApp } from '../../test/renderApp.tsx';
@@ -156,6 +156,46 @@ describe('[FA-BUC-07] Buchung bearbeiten', () => {
   it('meldet eine unbekannte Buchung', async () => {
     renderApp('/feste/x/buchungen/01900000-0000-7000-8000-00000000dead');
     expect(await screen.findByText('Diese Buchung gibt es nicht mehr.')).toBeInTheDocument();
+  });
+});
+
+describe('[FA-BUC-13] Uhrzeiten beim Bearbeiten', () => {
+  it('füllt die Zeiten des Tages vor und speichert Änderungen in die Schicht', async () => {
+    const user = userEvent.setup();
+    const { app, fest, entry } = await prepare();
+    const [shiftId] = entry.shiftIds;
+    if (!shiftId) throw new Error('Buchung ohne Tag');
+    await app.useCases.updateShift(shiftId, {
+      start: localTime('18:00'),
+      end: localTime('23:00'),
+    });
+    renderApp(`/feste/${fest.id}/buchungen/${entry.id}`, app);
+
+    expect(await screen.findByText('18:00–23:00')).toBeInTheDocument();
+    const end = screen.getByLabelText('Bis', { selector: 'input[type="time"]' });
+    expect(end).toHaveValue('23:00');
+    await user.clear(end);
+    await user.type(end, '01:30');
+    await user.click(screen.getByRole('button', { name: 'Speichern' }));
+
+    await screen.findByTestId('net');
+    expect((await app.useCases.getFestDetails(fest.id)).days[0]).toMatchObject({
+      start: '18:00',
+      end: '01:30',
+    });
+  });
+
+  it('gibt es bei Sammelbuchungen nicht', async () => {
+    const app = setupApp();
+    const fest = await app.useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+    const { entry } = await app.useCases.addMultiDayEntry({
+      festId: fest.id,
+      dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+      amount: euro(888),
+    });
+    renderApp(`/feste/${fest.id}/buchungen/${entry.id}`, app);
+    expect(await screen.findByText('Notiz, Schätzung')).toBeInTheDocument();
+    expect(document.querySelector('input[type="time"]')).toBeNull();
   });
 });
 

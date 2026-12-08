@@ -27,8 +27,8 @@ Gespeicherte Werte (Status, Kategorien, Arten) sind **stabile Schlüssel** in `s
 |---|---|---|
 | Art des Festes | `kind` | `folk_festival` (Volksfest/Bierzelt), `cellar_festival` (Kellerfest), `wedding` (Hochzeit), `corporate_event` (Firmenfeier), `christmas_market` (Weihnachtsmarkt), `bar_service` (Ausschank), `other` (Sonstiges) |
 | Status | `status` | `running` (läuft), `awaiting_back_payment` (Nachzahlung offen), `closed` (abgeschlossen) |
-| Vergütungsmodell | `payModel` | `commission` (Endbetrag aus Provision und Trinkgeld, Standard), `hourly` (Anzeige „Lohn“; Tageslohn wird eingetragen), `flat` (Pauschale), `mixed` (Anzeige „Provision und Lohn“) |
-| Stundensatz | `hourlyRate` | in `Cent`; wird derzeit nicht erfasst (FA-BUC-10 zurückgestellt) |
+| Vergütungsmodell | `payModel` | `commission` (Endbetrag aus Provision und Trinkgeld, Standard), `hourly` (Anzeige „Stundenlohn und Trinkgeld“; Stunden × Stundenlohn), `flat` (Pauschale; nicht mehr zur Wahl, nur für vorhandene Feste), `mixed` (Anzeige „Provision und Lohn“; Stunden × Stundenlohn auf Wunsch). Ob es Stunden × Stundenlohn gibt, sagt `usesHourlyRate` |
+| Stundensatz | `hourlyRate` | in `Cent`; wird beim Eintragen mit Stunden × Stundenlohn gemerkt (FA-BUC-10) |
 | Ort, Veranstalter, Notiz | `location`, `organizer`, `note` | |
 
 ## Schicht
