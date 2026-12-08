@@ -25,6 +25,8 @@ import { EmptyState } from '../../ui/EmptyState.tsx';
 import { TextField } from '../../ui/Field.tsx';
 import { formatDay } from '../../ui/format.ts';
 import { LoadState } from '../../ui/LoadState.tsx';
+import { useDiscardGuard } from '../../ui/useDiscardGuard.tsx';
+import { useFocusFirstError } from '../../ui/useFocusFirstError.ts';
 import styles from './ShiftPage.module.css';
 import { shiftRoleLabel } from './labels.ts';
 
@@ -59,21 +61,27 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const guard = useDiscardGuard(dirty);
+  const { formRef, focusFirstError } = useFocusFirstError();
 
   async function save() {
     setError(undefined);
     if (!isIsoDate(date)) {
       setDateError(t('entry.dateRequired'));
+      focusFirstError();
       return;
     }
     const hasStart = isLocalTime(start);
     const hasEnd = isLocalTime(end);
     if (hasStart !== hasEnd) {
       setTimeError(t('shift.timesIncomplete'));
+      focusFirstError();
       return;
     }
     if (hasStart && start === end) {
       setTimeError(t('shift.timesEqual'));
+      focusFirstError();
       return;
     }
     setSaving(true);
@@ -88,8 +96,10 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
         note,
       });
       showToast({ text: t('toast.saved') });
+      guard.leave();
       await navigate(festPath);
     } catch (caught) {
+      guard.stay();
       setSaving(false);
       if (caught instanceof ValidationError && caught.issues.some((i) => i.path === 'date')) {
         setDateError(t('shift.dateTaken'));
@@ -111,11 +121,15 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
 
   return (
     <form
+      ref={formRef}
       className={styles['form']}
       noValidate
       onSubmit={(event) => {
         event.preventDefault();
         void save();
+      }}
+      onChange={() => {
+        setDirty(true);
       }}
     >
       <p className={styles['festName']}>{fest.name}</p>
@@ -148,6 +162,7 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
               type="time"
               className={styles['input']}
               value={start}
+              aria-invalid={timeError ? true : undefined}
               onChange={(event) => {
                 setStart(event.target.value);
                 setTimeError(undefined);
@@ -160,6 +175,7 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
               type="time"
               className={styles['input']}
               value={end}
+              aria-invalid={timeError ? true : undefined}
               onChange={(event) => {
                 setEnd(event.target.value);
                 setTimeError(undefined);
@@ -267,6 +283,7 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
                 setConfirmDelete(false);
                 void useCases.deleteShift(shift.id).then(async () => {
                   showToast({ text: t('toast.dayDeleted') });
+                  guard.leave();
                   await navigate(festPath);
                 });
               },
@@ -277,6 +294,7 @@ function ShiftForm({ details }: { readonly details: ShiftDetails }) {
           }}
         />
       ) : null}
+      {guard.dialog}
     </form>
   );
 }

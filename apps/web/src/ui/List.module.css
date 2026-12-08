@@ -139,3 +139,18 @@ button.row {
 .barSpacer {
   height: var(--action-bar-height);
 }
+
+/* Hover nur bei Geräten mit Zeiger; am Handy bliebe er nach dem Antippen hängen. */
+@media (hover: hover) {
+  .row:is(a, button, summary):hover {
+    background: var(--color-surface-hover);
+  }
+
+  .barPrimary:hover {
+    background: var(--color-accent-strong);
+  }
+
+  .barSecondary:hover {
+    background: var(--color-accent-muted);
+  }
+}

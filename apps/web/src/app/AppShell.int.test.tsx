@@ -55,4 +55,14 @@ describe('Grundlayout und Navigation', () => {
     expect(router.state.location.pathname).toBe('/');
     expect(screen.getByRole('heading', { level: 1, name: 'Heute' })).toBeInTheDocument();
   });
+
+  it('[NFA-BAR-03] springt mit „Zum Inhalt“ an der Kopfzeile vorbei', async () => {
+    const user = userEvent.setup();
+    renderApp('/einstellungen');
+    await user.tab();
+    const skip = screen.getByRole('button', { name: 'Zum Inhalt' });
+    expect(skip).toHaveFocus();
+    await user.click(skip);
+    expect(screen.getByRole('main')).toHaveFocus();
+  });
 });

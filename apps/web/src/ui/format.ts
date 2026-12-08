@@ -9,12 +9,13 @@ import {
 import { t, type MessageKey } from '../i18n/index.ts';
 
 const WEEKDAY = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
+const DAY_MONTH = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit' });
 
 /** Kurzes Datum mit Wochentag, z. B. „Fr 11.09.“. */
 export function formatDay(date: IsoDate): string {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
-  const weekday = WEEKDAY.format(new Date(year, month - 1, day)).replace('.', '');
-  return `${weekday} ${date.slice(8, 10)}.${date.slice(5, 7)}.`;
+  const local = new Date(year, month - 1, day);
+  return `${WEEKDAY.format(local).replace('.', '')} ${DAY_MONTH.format(local)}`;
 }
 
 /** Betrag mit „≈“ für Schätzungen (NFA-DES-08). */

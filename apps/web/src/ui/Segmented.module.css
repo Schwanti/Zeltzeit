@@ -41,3 +41,10 @@
   font-weight: var(--font-weight-regular);
   color: var(--color-text-muted);
 }
+
+/* Hover nur bei Geräten mit Zeiger; am Handy bliebe er nach dem Antippen hängen. */
+@media (hover: hover) {
+  .option:hover:not(:has(:checked)) {
+    background: var(--color-surface-hover);
+  }
+}

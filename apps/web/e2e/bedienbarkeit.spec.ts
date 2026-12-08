@@ -116,3 +116,38 @@ test('[NFA-BAR-04] bei 200 % Schrift überdeckt sich kein Text', async ({ page }
   );
   expect(scrollsSideways, 'seitliches Scrollen').toBe(false);
 });
+
+test('[NFA-BAR-03] Kopfzeile und Leisten verdecken nie das Element mit dem Fokus', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Tab-Taste nur mit Tastatur');
+  await page.setViewportSize({ width: 390, height: 600 });
+  await createFest(page);
+  await page.getByRole('link', { name: 'Details zu Volksfest Musterstadt' }).click();
+  await expect(page.getByTestId('net')).toBeVisible();
+
+  const covered: string[] = [];
+  for (let step = 0; step < 30; step += 1) {
+    await page.keyboard.press('Tab');
+    const problem = await page.evaluate(() => {
+      const focused = document.activeElement;
+      if (!(focused instanceof HTMLElement) || focused === document.body) return null;
+      // Elemente in den festen Leisten selbst sind nie verdeckt.
+      if (focused.closest('header, nav, [class*="actionBar"]')) return null;
+      // Fest positionierte Elemente wie „Zum Inhalt“ liegen selbst über allem.
+      if (getComputedStyle(focused).position === 'fixed') return null;
+      const box = focused.getBoundingClientRect();
+      const header = document.querySelector('header')?.getBoundingClientRect();
+      const bars = [...document.querySelectorAll('nav, [class*="actionBar"]')].map((bar) =>
+        bar.getBoundingClientRect(),
+      );
+      const top = header?.bottom ?? 0;
+      const bottom = Math.min(window.innerHeight, ...bars.map((bar) => bar.top));
+      if (box.top >= top - 0.5 && box.bottom <= bottom + 0.5) return null;
+      return `${focused.tagName.toLowerCase()} „${focused.textContent.trim().slice(0, 30)}“`;
+    });
+    if (problem) covered.push(problem);
+  }
+  expect(covered).toEqual([]);
+});

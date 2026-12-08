@@ -114,3 +114,33 @@
   font-size: var(--font-size-sm);
   text-decoration: none;
 }
+
+/* Hover nur bei Geräten mit Zeiger; am Handy bliebe er nach dem Antippen hängen. */
+@media (hover: hover) {
+  .navLink:not(.active):hover,
+  .back:hover,
+  .sync:hover {
+    color: var(--color-text);
+  }
+}
+
+/* „Zum Inhalt“: nur sichtbar, solange er den Fokus hat. */
+.skip {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + var(--space-2));
+  left: var(--space-4);
+  z-index: 3;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+  transform: translateY(-200%);
+}
+
+.skip:focus-visible {
+  transform: none;
+}
