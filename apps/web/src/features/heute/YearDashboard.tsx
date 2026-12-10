@@ -171,15 +171,15 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
   );
 }
 
-type Series = 'accent' | '1' | '2' | '3';
+type Series = 'running' | '1' | '2' | '3' | '4' | '5' | '6' | 'other';
 
 /**
- * Farbe je Fest für Balken und Liste: laufende Feste in der Akzentfarbe, die anderen nach
- * ihrem ersten Tag abwechselnd in drei Grautönen. Die Zuordnung steht zusätzlich als Text
- * in der Liste (NFA-DES-08).
+ * Farbe je Fest für Balken und Liste: laufende Feste in Blau, die anderen nach ihrem ersten
+ * Tag in festen Farbtönen (die Farbe hängt am Fest, nicht an der Rangfolge nach Netto), ab dem
+ * siebten in Grau. Die Zuordnung steht zusätzlich als Text in der Liste (NFA-DES-08).
  */
 function seriesOf(fests: readonly DashboardFest[]): ReadonlyMap<string, Series> {
-  const tones = ['1', '2', '3'] as const;
+  const hues = ['1', '2', '3', '4', '5', '6'] as const;
   const byStart = [...fests].sort((a, b) =>
     (a.firstDate ?? '9999').localeCompare(b.firstDate ?? '9999'),
   );
@@ -187,9 +187,9 @@ function seriesOf(fests: readonly DashboardFest[]): ReadonlyMap<string, Series> 
   let next = 0;
   for (const item of byStart) {
     if (item.fest.status === 'running') {
-      result.set(item.fest.id, 'accent');
+      result.set(item.fest.id, 'running');
     } else {
-      result.set(item.fest.id, tones[next % tones.length] ?? '1');
+      result.set(item.fest.id, hues[next] ?? 'other');
       next += 1;
     }
   }

@@ -79,9 +79,9 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
       'Volksfest MusterstadtLäuft, 1 Tag909,00 €',
       'Frühlingsfest MusterstadtNachzahlung offen, 2 Tage772,00 €',
     ]);
-    // Laufendes Fest in der Akzentfarbe, die anderen in Grautönen; Zuordnung auch als Text.
+    // Laufendes Fest in Blau, die anderen in festen Farbtönen; Zuordnung auch als Text.
     const [running, spring2026] = fests.getAllByRole('listitem');
-    expect(running?.querySelector('[data-series]')).toHaveAttribute('data-series', 'accent');
+    expect(running?.querySelector('[data-series]')).toHaveAttribute('data-series', 'running');
     expect(spring2026?.querySelector('[data-series]')).toHaveAttribute('data-series', '1');
 
     const months = within(screen.getByRole('list', { name: 'Netto je Monat' }));

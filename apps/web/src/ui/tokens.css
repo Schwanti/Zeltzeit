@@ -25,10 +25,17 @@
   --color-accent-strong: #174a87;
   --color-accent-soft: #e8f0fa;
   --color-accent-muted: #a9c2e3;
-  /* Feste im Diagramm „Dein Jahr“, die nicht laufen: drei Grautöne im Wechsel */
-  --color-series-1: #5f5f64;
-  --color-series-2: #9a9aa0;
-  --color-series-3: #c7c7cc;
+  /* Feste im Diagramm „Dein Jahr“ (NFA-DES-03, Ausnahme Diagramme): laufendes Fest in Blau,
+     die anderen nach ihrem ersten Tag in festen Farbtönen, ab dem siebten grau. Geprüft auf
+     Farbfehlsichtigkeit (Abstand ΔE ≥ 10 zwischen Nachbarn), hell wie dunkel. */
+  --color-series-running: #1d5ba6;
+  --color-series-1: #f47230;
+  --color-series-2: #00b894;
+  --color-series-3: #f2a600;
+  --color-series-4: #ee7fac;
+  --color-series-5: #008a17;
+  --color-series-6: #6a4ce2;
+  --color-series-other: #9a9aa0;
   --color-on-accent: #ffffff;
   --color-scrim: rgb(0 0 0 / 35%);
   --color-focus: #1d5ba6;
@@ -108,9 +115,14 @@
     --color-accent-strong: #b5d0f5;
     --color-accent-soft: #1b2c44;
     --color-accent-muted: #3a5274;
-    --color-series-1: #d1d1d6;
-    --color-series-2: #8e8e93;
-    --color-series-3: #545458;
+    --color-series-running: #338ced;
+    --color-series-1: #e76624;
+    --color-series-2: #00a888;
+    --color-series-3: #d28e05;
+    --color-series-4: #e24d8b;
+    --color-series-5: #0aac23;
+    --color-series-6: #9887ef;
+    --color-series-other: #8e8e93;
     --color-on-accent: #0e1a2b;
     --color-scrim: rgb(0 0 0 / 60%);
     --color-focus: #8db8f2;
@@ -134,9 +146,14 @@
   --color-accent-strong: #b5d0f5;
   --color-accent-soft: #1b2c44;
   --color-accent-muted: #3a5274;
-  --color-series-1: #d1d1d6;
-  --color-series-2: #8e8e93;
-  --color-series-3: #545458;
+  --color-series-running: #338ced;
+  --color-series-1: #e76624;
+  --color-series-2: #00a888;
+  --color-series-3: #d28e05;
+  --color-series-4: #e24d8b;
+  --color-series-5: #0aac23;
+  --color-series-6: #9887ef;
+  --color-series-other: #8e8e93;
   --color-on-accent: #0e1a2b;
   --color-scrim: rgb(0 0 0 / 60%);
   --color-focus: #8db8f2;
