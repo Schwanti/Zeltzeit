@@ -301,6 +301,7 @@ export const de = {
   'dashboard.workdayCount.one': '1 Arbeitstag',
   'dashboard.workdayCount.other': '{count} Arbeitstage',
   'dashboard.festsOfYear': 'Feste {year}',
+  'dashboard.allFests': 'Alle Feste',
   'dashboard.festMeta': '{state}, {days}',
   'dashboard.festDays.one': '1 Tag',
   'dashboard.festDays.other': '{count} Tage',

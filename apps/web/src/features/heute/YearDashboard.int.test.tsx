@@ -59,7 +59,7 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     );
   });
 
-  it('[FA-DSH-13] listet die Feste des Jahres mit Netto und teilt die Monatsbalken danach auf', async () => {
+  it('[FA-DSH-13] listet die Feste des Jahres nach Datum, teilt die Monatsbalken danach auf und hebt per Tipp ein Fest hervor', async () => {
     const user = userEvent.setup();
     const { app, spring } = await withData();
     const summer = await app.useCases.createFest({
@@ -76,17 +76,36 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     const fests = within(await screen.findByRole('list', { name: 'Feste 2026' }));
     // Zwischen Betrag und Euro-Zeichen steht ein geschütztes Leerzeichen.
     expect(fests.getAllByRole('listitem').map((li) => li.textContent.replace(/\s/g, ' '))).toEqual([
-      'Volksfest MusterstadtLäuft, 1 Tag909,00 €',
       'Frühlingsfest MusterstadtNachzahlung offen, 2 Tage772,00 €',
+      'Volksfest MusterstadtLäuft, 1 Tag909,00 €',
     ]);
     // Laufendes Fest in Blau, die anderen in festen Farbtönen; Zuordnung auch als Text.
-    const [running, spring2026] = fests.getAllByRole('listitem');
+    const [spring2026, running] = fests.getAllByRole('listitem');
     expect(running?.querySelector('[data-series]')).toHaveAttribute('data-series', 'running');
     expect(spring2026?.querySelector('[data-series]')).toHaveAttribute('data-series', '1');
 
     const months = within(screen.getByRole('list', { name: 'Netto je Monat' }));
     expect(months.getByText('April: 772,00 €')).toBeInTheDocument();
     expect(months.getByText('Juli: 909,00 €')).toBeInTheDocument();
+
+    // Tipp auf den April-Balken hebt sein Fest in Diagramm und Liste hervor.
+    const april = screen.getByRole('button', { name: /^April: 772,00.€/ });
+    expect(april).toHaveAttribute('aria-pressed', 'false');
+    await user.click(april);
+    expect(april).toHaveAttribute('aria-pressed', 'true');
+    expect(fests.getByRole('link', { name: /Frühlingsfest/ })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(fests.getByRole('link', { name: /Volksfest/ })).not.toHaveAttribute('aria-current');
+    expect(screen.getByRole('button', { name: /^Juli/ })).toHaveAttribute('aria-pressed', 'false');
+    // „Alle Feste“ hebt die Hervorhebung wieder auf, ein zweiter Tipp auf den Balken ebenso.
+    await user.click(screen.getByRole('button', { name: 'Alle Feste' }));
+    expect(fests.getByRole('link', { name: /Frühlingsfest/ })).not.toHaveAttribute('aria-current');
+    expect(screen.queryByRole('button', { name: 'Alle Feste' })).not.toBeInTheDocument();
+    await user.click(april);
+    await user.click(april);
+    expect(april).toHaveAttribute('aria-pressed', 'false');
 
     await user.click(fests.getByRole('link', { name: /Frühlingsfest Musterstadt/ }));
     expect(router.state.location.pathname).toBe(`/feste/${spring.id}`);

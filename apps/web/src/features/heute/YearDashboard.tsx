@@ -9,6 +9,7 @@ import {
   type Dashboard,
   type DashboardFest,
 } from '@zeltzeit/core';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { plural, t, type MessageKey } from '../../i18n/index.ts';
@@ -29,6 +30,9 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
     dashboard;
   const strongest = Math.max(...weekdays.map((w) => w.average));
   const series = seriesOf(dashboard.fests);
+  // Hervorgehobenes Fest nach einem Tipp auf einen Balken (FA-DSH-13); null = alle gleich.
+  const [focused, setFocused] = useState<string | null>(null);
+  const focusedFest = dashboard.fests.find((item) => item.fest.id === focused) ?? null;
 
   return (
     <section className={styles['root']} aria-labelledby="dashboard-title">
@@ -62,10 +66,20 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
             fests={dashboard.fests}
             series={series}
             today={dashboard.today}
+            focused={focusedFest?.fest.id ?? null}
+            onFocus={setFocused}
           />
         ) : null}
         {dashboard.fests.length > 0 ? (
-          <FestList fests={dashboard.fests} series={series} year={year} />
+          <FestList
+            fests={dashboard.fests}
+            series={series}
+            year={year}
+            focused={focusedFest?.fest.id ?? null}
+            onClear={() => {
+              setFocused(null);
+            }}
+          />
         ) : null}
       </div>
 
@@ -191,35 +205,68 @@ function festMeta(item: DashboardFest): string {
     : state;
 }
 
-/** Feste des Jahres nach Netto (FA-DSH-13); jede Zeile führt zum Fest. */
+/**
+ * Feste des Jahres nach dem ersten Tag (FA-DSH-13); jede Zeile führt zum Fest. Ist ein Fest
+ * hervorgehoben, treten die anderen Zeilen zurück und „Alle Feste“ hebt das wieder auf.
+ */
 function FestList({
   fests,
   series,
   year,
+  focused,
+  onClear,
 }: {
   readonly fests: readonly DashboardFest[];
   readonly series: ReadonlyMap<string, Series>;
   readonly year: number;
+  readonly focused: string | null;
+  readonly onClear: () => void;
 }) {
+  const focusedRow = useRef<HTMLAnchorElement>(null);
+  useEffect(() => {
+    // Die hervorgehobene Zeile ins Bild holen, falls sie unter dem Rand liegt.
+    // jsdom kennt scrollIntoView nicht, daher die Prüfung.
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+    focusedRow.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [focused]);
   return (
-    <ul className={styles['fests']} aria-label={t('dashboard.festsOfYear', { year })}>
-      {fests.map((item) => (
-        <li key={item.fest.id}>
-          <Link to={`/feste/${item.fest.id}`} className={styles['festRow']}>
-            <span
-              className={styles['swatch']}
-              data-series={series.get(item.fest.id)}
-              aria-hidden="true"
-            />
-            <span className={styles['text']}>
-              <span>{item.fest.name}</span>
-              <span className={styles['muted']}>{festMeta(item)}</span>
-            </span>
-            <span className={styles['amount']}>{formatMoney(item.net, item.hasEstimates)}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div className={styles['festsBlock']}>
+      {focused ? (
+        <button type="button" className={styles['clear']} onClick={onClear}>
+          {t('dashboard.allFests')}
+        </button>
+      ) : null}
+      <ul
+        className={styles['fests']}
+        aria-label={t('dashboard.festsOfYear', { year })}
+        data-focus={focused ? 'true' : undefined}
+      >
+        {fests.map((item) => {
+          const isFocused = item.fest.id === focused;
+          return (
+            <li key={item.fest.id} data-focused={isFocused ? 'true' : undefined}>
+              <Link
+                to={`/feste/${item.fest.id}`}
+                className={styles['festRow']}
+                aria-current={isFocused ? 'true' : undefined}
+                ref={isFocused ? focusedRow : undefined}
+              >
+                <span
+                  className={styles['swatch']}
+                  data-series={series.get(item.fest.id)}
+                  aria-hidden="true"
+                />
+                <span className={styles['text']}>
+                  <span>{item.fest.name}</span>
+                  <span className={styles['muted']}>{festMeta(item)}</span>
+                </span>
+                <span className={styles['amount']}>{formatMoney(item.net, item.hasEstimates)}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
   );
 }
 
@@ -229,17 +276,25 @@ const MONTH_SHORT = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D']
  * Netto je Monat als Balken, nach Fest aufgeteilt (FA-DSH-05, FA-DSH-13). Die Balkenhöhe ist
  * das Netto des Monats; die Abschnitte teilen sie im Verhältnis der Feste auf. Ein Rest aus
  * Festen anderer Jahre bleibt neutral. Der Wert steht für Screenreader als Text daneben.
+ *
+ * Ein Tipp auf einen Balken hebt das Fest darunter hervor: den getroffenen Abschnitt, sonst
+ * das größte Fest des Monats. Ein weiterer Tipp geht zum nächsten Fest desselben Monats und
+ * hebt nach dem letzten die Hervorhebung wieder auf.
  */
 function MonthBars({
   months,
   fests,
   series,
   today,
+  focused,
+  onFocus,
 }: {
   readonly months: readonly Cent[];
   readonly fests: readonly DashboardFest[];
   readonly series: ReadonlyMap<string, Series>;
   readonly today: string;
+  readonly focused: string | null;
+  readonly onFocus: (festId: string | null) => void;
 }) {
   const current = Number(today.slice(5, 7)) - 1;
   const highest = Math.max(1, ...months);
@@ -247,8 +302,13 @@ function MonthBars({
   const stack = [...fests].sort((a, b) =>
     (a.firstDate ?? '9999').localeCompare(b.firstDate ?? '9999'),
   );
+  const names = new Map(fests.map((item) => [item.fest.id, item.fest.name]));
   return (
-    <ol className={styles['bars']} aria-label={t('dashboard.months')}>
+    <ol
+      className={styles['bars']}
+      aria-label={t('dashboard.months')}
+      data-focus={focused ? 'true' : undefined}
+    >
       {months.map((amount, index) => {
         const parts = stack
           .map((item) => ({ id: item.fest.id, value: Math.max(0, item.months[index] ?? 0) }))
@@ -256,27 +316,27 @@ function MonthBars({
         const covered = parts.reduce((sum, part) => sum + part.value, 0);
         const rest = Math.max(0, amount - covered);
         const height = Math.max(0, Math.round((amount / highest) * 100));
-        return (
-          <li
-            key={index}
-            className={styles['bar']}
-            data-current={index === current ? 'true' : undefined}
+        const fill = (
+          <span
+            className={styles['barFill']}
+            style={{ height: `${String(height)}%` }}
+            aria-hidden="true"
           >
-            <span
-              className={styles['barFill']}
-              style={{ height: `${String(height)}%` }}
-              aria-hidden="true"
-            >
-              {rest > 0 ? <span className={styles['segment']} style={{ flexGrow: rest }} /> : null}
-              {[...parts].reverse().map((part) => (
-                <span
-                  key={part.id}
-                  className={styles['segment']}
-                  data-series={series.get(part.id)}
-                  style={{ flexGrow: part.value }}
-                />
-              ))}
-            </span>
+            {rest > 0 ? <span className={styles['segment']} style={{ flexGrow: rest }} /> : null}
+            {[...parts].reverse().map((part) => (
+              <span
+                key={part.id}
+                className={styles['segment']}
+                data-series={series.get(part.id)}
+                data-fest={part.id}
+                data-dimmed={focused !== null && focused !== part.id ? 'true' : undefined}
+                style={{ flexGrow: part.value }}
+              />
+            ))}
+          </span>
+        );
+        const label = (
+          <>
             <span className={styles['barLabel']} aria-hidden="true">
               {MONTH_SHORT[index]}
             </span>
@@ -286,11 +346,54 @@ function MonthBars({
                 amount: formatMoney(amount),
               })}
             </span>
+          </>
+        );
+        return (
+          <li
+            key={index}
+            className={styles['bar']}
+            data-current={index === current ? 'true' : undefined}
+          >
+            {parts.length > 0 ? (
+              <button
+                type="button"
+                className={styles['barButton']}
+                aria-pressed={parts.some((part) => part.id === focused)}
+                onClick={(event) => {
+                  onFocus(nextFocus(parts, focused, event.target));
+                }}
+              >
+                {fill}
+                {label}
+                <span className="visually-hidden">
+                  {parts.map((part) => names.get(part.id)).join(', ')}
+                </span>
+              </button>
+            ) : (
+              <>
+                {fill}
+                {label}
+              </>
+            )}
           </li>
         );
       })}
     </ol>
   );
+}
+
+/** Welches Fest nach einem Tipp auf einen Monatsbalken hervorgehoben ist (siehe MonthBars). */
+function nextFocus(
+  parts: readonly { readonly id: string; readonly value: number }[],
+  focused: string | null,
+  target: EventTarget,
+): string | null {
+  const hit =
+    target instanceof Element ? target.closest('[data-fest]')?.getAttribute('data-fest') : null;
+  if (hit && hit !== focused) return hit;
+  const position = parts.findIndex((part) => part.id === focused);
+  if (position >= 0) return parts[position + 1]?.id ?? null;
+  return parts.reduce((largest, part) => (part.value > largest.value ? part : largest)).id;
 }
 
 interface RowProps {

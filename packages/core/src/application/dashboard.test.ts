@@ -105,7 +105,7 @@ describe('getDashboard', () => {
     expect(dashboard.total).toEqual(overview.total);
   });
 
-  it('[FA-DSH-13] listet die Feste des Jahres nach Netto mit ihren Monatswerten', async () => {
+  it('[FA-DSH-13] listet die Feste des Jahres nach erstem Tag mit ihren Monatswerten', async () => {
     const { useCases, spring, summer } = await withTwoYears();
     const dashboard = await useCases.getDashboard();
 
