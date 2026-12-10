@@ -25,6 +25,10 @@
   --color-accent-strong: #174a87;
   --color-accent-soft: #e8f0fa;
   --color-accent-muted: #a9c2e3;
+  /* Feste im Diagramm „Dein Jahr“, die nicht laufen: drei Grautöne im Wechsel */
+  --color-series-1: #5f5f64;
+  --color-series-2: #9a9aa0;
+  --color-series-3: #c7c7cc;
   --color-on-accent: #ffffff;
   --color-scrim: rgb(0 0 0 / 35%);
   --color-focus: #1d5ba6;
@@ -72,6 +76,7 @@
   --switch-size: 22px; /* Kästchen der Schalter; die ganze Zeile ist das Ziel */
   --chart-height: 96px; /* Balken „Dein Jahr“ */
   --chart-bar-min: 2px; /* sichtbarer Rest für leere Monate */
+  --chart-swatch: 10px; /* Farbkästchen je Fest in der Liste „Dein Jahr“ */
   /* Abstand zum Home-Balken des iPhones; als Token, damit Tests ihn nachstellen können. */
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --row-height: 50px;
@@ -103,6 +108,9 @@
     --color-accent-strong: #b5d0f5;
     --color-accent-soft: #1b2c44;
     --color-accent-muted: #3a5274;
+    --color-series-1: #d1d1d6;
+    --color-series-2: #8e8e93;
+    --color-series-3: #545458;
     --color-on-accent: #0e1a2b;
     --color-scrim: rgb(0 0 0 / 60%);
     --color-focus: #8db8f2;
@@ -126,6 +134,9 @@
   --color-accent-strong: #b5d0f5;
   --color-accent-soft: #1b2c44;
   --color-accent-muted: #3a5274;
+  --color-series-1: #d1d1d6;
+  --color-series-2: #8e8e93;
+  --color-series-3: #545458;
   --color-on-accent: #0e1a2b;
   --color-scrim: rgb(0 0 0 / 60%);
   --color-focus: #8db8f2;

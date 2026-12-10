@@ -1,4 +1,4 @@
-/** Use Case der Startseite „Dein Jahr“ (FA-DSH-01 bis -12). Alle Daten sind erfunden. */
+/** Use Case der Startseite „Dein Jahr“ (FA-DSH-01 bis -13). Alle Daten sind erfunden. */
 import { describe, expect, it } from 'vitest';
 import { isoDate } from '../domain/time.ts';
 import { euro } from '../testing/builders.ts';
@@ -21,6 +21,7 @@ describe('[FA-DSH-12] getDashboard ohne Daten', () => {
       yearSummary: null,
       comparison: null,
       awaitingBackPayment: [],
+      fests: [],
       bestFest: null,
       bestDay: null,
       weekdays: [],
@@ -102,6 +103,32 @@ describe('getDashboard', () => {
     });
     expect(dashboard.yearSummary).toMatchObject(overview.years[0] ?? {});
     expect(dashboard.total).toEqual(overview.total);
+  });
+
+  it('[FA-DSH-13] listet die Feste des Jahres nach Netto mit ihren Monatswerten', async () => {
+    const { useCases, spring, summer } = await withTwoYears();
+    const dashboard = await useCases.getDashboard();
+
+    // Frühlingsfest: 333 + 505 − 66 = 772; Volksfest: 606 − 11 = 595 (777 € nur theoretisch).
+    expect(
+      dashboard.fests.map(({ fest, net, workdays, firstDate }) => ({
+        id: fest.id,
+        net,
+        workdays,
+        firstDate,
+      })),
+    ).toEqual([
+      { id: spring.id, net: euro(772), workdays: 2, firstDate: '2026-04-24' },
+      { id: summer.id, net: euro(595), workdays: 2, firstDate: '2026-07-03' },
+    ]);
+    expect(dashboard.fests[0]?.months[3]).toBe(euro(772));
+    expect(dashboard.fests[1]?.months[6]).toBe(euro(595));
+
+    // Die Monatswerte der Feste ergeben zusammen den Monatsverlauf (Regel 11 und 14).
+    const stacked = dashboard.months.current.map((_, month) =>
+      dashboard.fests.reduce((sum, item) => sum + (item.months[month] ?? 0), 0),
+    );
+    expect(stacked).toEqual(dashboard.months.current);
   });
 
   it('[FA-DSH-03] vergleicht mit dem Vorjahr bis heute', async () => {
