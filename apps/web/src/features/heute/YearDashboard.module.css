@@ -130,9 +130,24 @@
   background: var(--color-series-6);
 }
 
-.segment[data-series='other'],
-.swatch[data-series='other'] {
-  background: var(--color-series-other);
+.segment[data-series='7'],
+.swatch[data-series='7'] {
+  background: var(--color-series-7);
+}
+
+.segment[data-series='8'],
+.swatch[data-series='8'] {
+  background: var(--color-series-8);
+}
+
+.segment[data-series='9'],
+.swatch[data-series='9'] {
+  background: var(--color-series-9);
+}
+
+.segment[data-series='10'],
+.swatch[data-series='10'] {
+  background: var(--color-series-10);
 }
 
 .barLabel {
