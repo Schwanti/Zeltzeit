@@ -1,4 +1,4 @@
-/* „Dein Jahr“: Karte mit Jahres-Netto und Monatsbalken, darunter gruppierte Listen. */
+/* „Dein Jahr“: Karte mit Jahres-Netto, Monatsbalken nach Fest und den Festen des Jahres, darunter gruppierte Listen. */
 .root {
   display: flex;
   flex-direction: column;
@@ -49,32 +49,9 @@
   font-size: var(--font-size-xs);
 }
 
-.figures {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin: 0;
-}
-
-.figures > div {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--color-tile);
-}
-
-.figures dt {
+.summary {
   color: var(--color-text-muted);
-  font-size: var(--font-size-xxs);
-}
-
-.figures dd {
-  margin: 0;
-  font-size: var(--font-size-md);
-  font-weight: var(--font-weight-strong);
-  overflow-wrap: anywhere;
+  font-size: var(--font-size-sm);
 }
 
 .bars {
@@ -97,20 +74,88 @@
   height: 100%;
 }
 
+/* Ein Balken je Monat, darin ein Abschnitt je Fest (FA-DSH-13). */
 .barFill {
+  display: flex;
+  flex-direction: column;
   width: 100%;
   min-height: var(--chart-bar-min);
+  overflow: hidden;
   border-radius: 3px;
-  background: var(--color-accent-muted);
+  background: var(--color-line);
 }
 
-.bar[data-current='true'] .barFill {
+.segment {
+  flex-basis: 0;
+  min-height: 1px;
+  background: var(--color-chevron);
+}
+
+.segment + .segment {
+  border-top: 1px solid var(--color-surface);
+}
+
+.segment[data-series='accent'],
+.swatch[data-series='accent'] {
   background: var(--color-accent);
+}
+
+.segment[data-series='1'],
+.swatch[data-series='1'] {
+  background: var(--color-series-1);
+}
+
+.segment[data-series='2'],
+.swatch[data-series='2'] {
+  background: var(--color-series-2);
+}
+
+.segment[data-series='3'],
+.swatch[data-series='3'] {
+  background: var(--color-series-3);
 }
 
 .barLabel {
   font-size: var(--font-size-xxs);
   color: var(--color-text-muted);
+}
+
+/* Der laufende Monat ist an der Beschriftung erkennbar, nicht an der Farbe. */
+.bar[data-current='true'] .barLabel {
+  color: var(--color-text);
+  font-weight: var(--font-weight-strong);
+}
+
+.fests {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid var(--color-line);
+}
+
+.fests > li + li {
+  border-top: 1px solid var(--color-line);
+}
+
+.festRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--row-height);
+  padding: var(--space-2) 0;
+  color: var(--color-text);
+  text-decoration: none;
+}
+
+.festRow .text {
+  flex: 1;
+}
+
+.swatch {
+  flex-shrink: 0;
+  width: var(--chart-swatch);
+  height: var(--chart-swatch);
+  border-radius: 2px;
 }
 
 .block {

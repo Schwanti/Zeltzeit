@@ -234,6 +234,18 @@ export interface FestListItem {
 }
 
 /** Startseite „Dein Jahr“ (Konzept, Abschnitt 6a; FA-DSH-01 bis -12). */
+/** Ein Fest im Abschnitt „Dein Jahr“ (FA-DSH-13). */
+export interface DashboardFest {
+  readonly fest: Fest;
+  readonly net: Cent;
+  readonly hasEstimates: boolean;
+  readonly workdays: number;
+  /** Erster Tag des Festes; `null` ohne Tage. */
+  readonly firstDate: IsoDate | null;
+  /** Netto je Monat des Jahres (Index 0 = Januar). */
+  readonly months: Cent[];
+}
+
 export interface Dashboard {
   /** Laufendes Jahr nach dem aktuellen Arbeitstag. */
   readonly year: number;
@@ -245,6 +257,12 @@ export interface Dashboard {
   readonly awaitingBackPayment: Fest[];
   /** Regel 14: Netto je Monat, laufendes Jahr und Vorjahr (Index 0 = Januar). */
   readonly months: { readonly current: Cent[]; readonly previous: Cent[] };
+  /**
+   * Feste des Jahres (Regel 10), nach Netto absteigend, bei Gleichstand das frühere zuerst
+   * (FA-DSH-13). `months` ist ihr Netto je Monat des Jahres nach Regel 14; zusammen ergeben
+   * sie `months.current`, soweit kein Fest eines anderen Jahres in dieses Jahr hineinreicht.
+   */
+  readonly fests: DashboardFest[];
   readonly bestFest: { readonly fest: Fest; readonly grossPerDay: Cent } | null;
   readonly bestDay: {
     readonly fest: Fest;
@@ -951,6 +969,18 @@ export function createUseCases(deps: Dependencies) {
           .filter((item) => item.fest.status === 'awaiting_back_payment')
           .map((item) => item.fest),
         months: { current: monthlyNet(dated, year), previous: monthlyNet(dated, year - 1) },
+        fests: inYear
+          .map((item) => ({
+            fest: item.fest,
+            net: item.figures.net,
+            hasEstimates: item.figures.hasEstimates,
+            workdays: item.figures.workdays,
+            firstDate: item.days[0]?.date ?? null,
+            months: monthlyNet(item.dated, year),
+          }))
+          .sort(
+            (a, b) => b.net - a.net || (a.firstDate ?? '9999').localeCompare(b.firstDate ?? '9999'),
+          ),
         bestFest:
           topFest && topFest.figures.grossPerDay !== null
             ? { fest: topFest.fest, grossPerDay: topFest.figures.grossPerDay }

@@ -1,4 +1,4 @@
-/** Startseite mit Dashboard „Dein Jahr“ (FA-DSH-01 bis -12). Alle Daten sind erfunden. */
+/** Startseite mit Dashboard „Dein Jahr“ (FA-DSH-01 bis -13). Alle Daten sind erfunden. */
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isoDate } from '@zeltzeit/core';
@@ -42,9 +42,9 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
 
     const dashboard = within(await screen.findByRole('region', { name: 'Dein Jahr 2026' }));
     expect(dashboard.getByTestId('dashboard-net')).toHaveTextContent(/^772,00/);
-    expect(dashboard.getByText('Feste').nextElementSibling).toHaveTextContent('1');
-    expect(dashboard.getByText('Arbeitstage').nextElementSibling).toHaveTextContent('2');
-    expect(dashboard.getByText('Ø Netto/Tag').nextElementSibling).toHaveTextContent('386,00');
+    expect(dashboard.getByTestId('dashboard-summary')).toHaveTextContent(
+      /^1 Fest, 2 Arbeitstage, Ø 386,00.€ netto je Tag$/,
+    );
     expect(dashboard.getByTestId('dashboard-comparison')).toHaveTextContent(
       /Gegenüber 2025 bis heute\+368,00.€ \(\+91.%\)/,
     );
@@ -57,6 +57,39 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     expect(dashboard.getByRole('link', { name: /Gesamt seit Beginn/ })).toHaveTextContent(
       /1\.176,00/,
     );
+  });
+
+  it('[FA-DSH-13] listet die Feste des Jahres mit Netto und teilt die Monatsbalken danach auf', async () => {
+    const user = userEvent.setup();
+    const { app, spring } = await withData();
+    const summer = await app.useCases.createFest({
+      name: 'Volksfest Musterstadt',
+      kind: 'folk_festival',
+    });
+    await app.useCases.addDayEntry({
+      festId: summer.id,
+      date: isoDate('2026-07-03'),
+      amount: euro(909),
+    });
+    const { router } = renderApp('/', app);
+
+    const fests = within(await screen.findByRole('list', { name: 'Feste 2026' }));
+    // Zwischen Betrag und Euro-Zeichen steht ein geschütztes Leerzeichen.
+    expect(fests.getAllByRole('listitem').map((li) => li.textContent.replace(/\s/g, ' '))).toEqual([
+      'Volksfest MusterstadtLäuft, 1 Tag909,00 €',
+      'Frühlingsfest MusterstadtNachzahlung offen, 2 Tage772,00 €',
+    ]);
+    // Laufendes Fest in der Akzentfarbe, die anderen in Grautönen; Zuordnung auch als Text.
+    const [running, spring2026] = fests.getAllByRole('listitem');
+    expect(running?.querySelector('[data-series]')).toHaveAttribute('data-series', 'accent');
+    expect(spring2026?.querySelector('[data-series]')).toHaveAttribute('data-series', '1');
+
+    const months = within(screen.getByRole('list', { name: 'Netto je Monat' }));
+    expect(months.getByText('April: 772,00 €')).toBeInTheDocument();
+    expect(months.getByText('Juli: 909,00 €')).toBeInTheDocument();
+
+    await user.click(fests.getByRole('link', { name: /Frühlingsfest Musterstadt/ }));
+    expect(router.state.location.pathname).toBe(`/feste/${spring.id}`);
   });
 
   it('[FA-DSH-04] [FA-DSH-08] [FA-DSH-09] zeigt offene Nachzahlungen, Wochentage und Abzüge', async () => {

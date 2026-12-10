@@ -179,6 +179,7 @@ export {
   type AddFestEntryInput,
   type AddMultiDayEntryInput,
   type Dashboard,
+  type DashboardFest,
   type EntryExportRow,
   type SettingsChanges,
   type DayShare,

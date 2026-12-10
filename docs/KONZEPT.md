@@ -148,17 +148,18 @@ Die Startseite bleibt zuerst ein Werkzeug für den Festabend: Das laufende Fest 
 
 | Block                     | Inhalt                                                                                              | Warum                                                 |
 | ------------------------- | --------------------------------------------------------------------------------------------------- | ----------------------------------------------------- |
-| **Jahr bisher**           | Netto des Jahres groß, darunter Feste, Arbeitstage, Ø Netto/Tag                                     | Die wichtigste Zahl auf einen Blick                   |
+| **Jahr bisher**           | Netto des Jahres groß, darunter in einem Satz Feste, Arbeitstage, Ø Netto/Tag                       | Die wichtigste Zahl auf einen Blick                   |
 | **Vergleich zum Vorjahr** | „+1.234 € (+18 %) gegenüber dem Vorjahr bis heute“ (Regel 15)                                       | Faire Antwort auf „Läuft es besser als letztes Jahr?“ |
 | **Offene Nachzahlungen**  | Anzahl und Namen, direkt antippbar                                                                  | Geld, das noch aussteht                               |
-| **Monatsverlauf**         | Schlichtes Balkendiagramm Netto je Monat, Vorjahr als feine Linie (Regel 14)                        | Saison im Überblick                                   |
+| **Monatsverlauf**         | Balken Netto je Monat, nach Fest aufgeteilt (Regel 14); Vorjahr als feine Linie                     | Saison im Überblick                                   |
+| **Feste des Jahres**      | Jedes Fest des Jahres (Regel 10) mit Netto, Status bzw. Monat und Arbeitstagen, nach Netto sortiert | Woher das Jahres-Netto kommt                          |
 | **Bestes Fest**           | Fest mit dem höchsten Ø Brutto/Tag im Jahr, mit Wert                                                | Wo lohnt es sich wieder hinzugehen                    |
 | **Bester Tag**            | Höchster Tagesverdienst mit Datum und Fest                                                          | Persönlicher Rekord                                   |
 | **Wochentage**            | Ø pro Wochentag (Regel 16), z. B. Sa am stärksten                                                   | Hilft bei der Planung, welche Tage man arbeitet       |
 | **Wohin geht Geld**       | Summen der Abzüge nach Kategorie (Trinkgeld abgegeben, Unterkunft …) und einbehaltene Steuer (Info) | Transparenz über Kosten                               |
 | **Gesamt**                | Netto über alle Jahre                                                                               | Langfristiger Überblick                               |
 
-Gestaltung nach den Regeln aus Abschnitt 7: Zahlen im Vordergrund, Listen mit feinen Linien statt Kacheln, Diagramme schlicht in Graustufen mit der Akzentfarbe für das aktuelle Jahr, jeder Wert auch als Text lesbar (kein Wert nur im Diagramm). Jeder Block führt per Tap zur passenden Detailansicht unter „Auswertung“. Ohne Daten erscheinen die Blöcke nicht; mit wenig Daten nur die sinnvollen (z. B. kein Vorjahresvergleich im ersten Jahr).
+Gestaltung nach den Regeln aus Abschnitt 7: Zahlen im Vordergrund, Listen mit feinen Linien statt Kacheln, Diagramme schlicht in Graustufen; die Akzentfarbe markiert das laufende Fest, abgeschlossene Feste wechseln zwischen drei Grautönen, jeder Wert auch als Text lesbar (kein Wert nur im Diagramm). Jeder Block führt per Tap zur passenden Detailansicht unter „Auswertung“. Ohne Daten erscheinen die Blöcke nicht; mit wenig Daten nur die sinnvollen (z. B. kein Vorjahresvergleich im ersten Jahr).
 
 Die Seite **„Auswertung“** bleibt die ausführliche Ansicht: alle Jahre, alle Feste als sortierbare Liste, alle Kennzahlen.
 
