@@ -159,7 +159,7 @@ Die Startseite bleibt zuerst ein Werkzeug für den Festabend: Das laufende Fest 
 | **Wohin geht Geld**       | Summen der Abzüge nach Kategorie (Trinkgeld abgegeben, Unterkunft …) und einbehaltene Steuer (Info) | Transparenz über Kosten                               |
 | **Gesamt**                | Netto über alle Jahre                                                                               | Langfristiger Überblick                               |
 
-Gestaltung nach den Regeln aus Abschnitt 7: Zahlen im Vordergrund, Listen mit feinen Linien statt Kacheln, Diagramme schlicht in Graustufen; die Akzentfarbe markiert das laufende Fest, abgeschlossene Feste wechseln zwischen drei Grautönen, jeder Wert auch als Text lesbar (kein Wert nur im Diagramm). Jeder Block führt per Tap zur passenden Detailansicht unter „Auswertung“. Ohne Daten erscheinen die Blöcke nicht; mit wenig Daten nur die sinnvollen (z. B. kein Vorjahresvergleich im ersten Jahr).
+Gestaltung nach den Regeln aus Abschnitt 7: Zahlen im Vordergrund, Listen mit feinen Linien statt Kacheln, Diagramme schlicht; das laufende Fest ist blau, die anderen Feste bekommen nach ihrem ersten Tag feste Farbtöne (Orange, Türkis, Gelb, Rosa, Grün, Violett, ab dem siebten Grau), damit sich die Abschnitte der Monatsbalken unterscheiden lassen. Jeder Wert ist auch als Text lesbar (kein Wert nur im Diagramm). Jeder Block führt per Tap zur passenden Detailansicht unter „Auswertung“. Ohne Daten erscheinen die Blöcke nicht; mit wenig Daten nur die sinnvollen (z. B. kein Vorjahresvergleich im ersten Jahr).
 
 Die Seite **„Auswertung“** bleibt die ausführliche Ansicht: alle Jahre, alle Feste als sortierbare Liste, alle Kennzahlen.
 
@@ -178,7 +178,7 @@ App öffnen → „Heute“: Volksfest Musterstadt · Tag 5
 
 ## 7. Gestaltung
 
-Schlicht und sachlich, ohne typischen „AI-Look“: Zahlen im Vordergrund, Listen statt Kacheln, Graustufen plus eine Akzentfarbe, Systemschrift, keine Verläufe, Emojis oder Marketing-Texte. Die verbindlichen Regeln stehen in ANFORDERUNGEN.md, Abschnitt 3.2.
+Schlicht und sachlich, ohne typischen „AI-Look“: Zahlen im Vordergrund, Listen statt Kacheln, Graustufen plus eine Akzentfarbe (Diagramme dürfen Feste farbig unterscheiden), Systemschrift, keine Verläufe, Emojis oder Marketing-Texte. Die verbindlichen Regeln stehen in ANFORDERUNGEN.md, Abschnitt 3.2.
 
 ## 8. Technische Architektur
 

@@ -19,7 +19,7 @@ Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Vol
 4a. **Jeder Datensatz** hat `id` (UUIDv7), `ownerId`, `createdAt`, `updatedAt`, `deletedAt`, `rev`. Löschen ist Soft Delete. Keine fortlaufenden IDs. Kategorien als stabile Schlüssel, Texte aus dem Sprachkatalog.
 4b. **Erweiterbarkeit mitdenken:** Bei jeder Entscheidung prüfen, ob sie mehrere Nutzer, Sync oder ein späteres Backend verbaut. Teures jetzt richtig machen, Ergänzbares nur vorbereiten.
 5. **Tests gehören zu jeder Änderung**, auf der passenden Stufe (Unit, Integration, E2E). Anforderungs-ID im Testnamen: `it('[FA-BUC-04] …')`. Bugfix = zuerst ein Test, der den Fehler zeigt.
-6. **Gestaltung ohne „AI-Look“** (ANFORDERUNGEN.md, Abschnitt 3.2): Zahlen im Vordergrund, Listen statt Kacheln, Graustufen plus eine Akzentfarbe, Systemschrift, keine Verläufe, keine Emojis, keine Marketing-Texte, Werte nur über Design-Tokens.
+6. **Gestaltung ohne „AI-Look“** (ANFORDERUNGEN.md, Abschnitt 3.2): Zahlen im Vordergrund, Listen statt Kacheln, Graustufen plus eine Akzentfarbe (Ausnahme: Diagramme unterscheiden Feste farbig, NFA-DES-03), Systemschrift, keine Verläufe, keine Emojis, keine Marketing-Texte, Werte nur über Design-Tokens.
 7. **Oberfläche, Kommentare, Commits und Doku auf Deutsch**, Anrede „du“. Bezeichner im Code auf Englisch (Domänenbegriffe siehe `packages/core/src/domain/README.md`).
 8. **Netzwerk nur zur eigenen Supabase-Adresse und zur Google-Anmeldung**, keine Tracker, keine neuen Abhängigkeiten ohne Begründung. Geheime Schlüssel (Service-Key) nie in App oder Repository.
 8a. **Zugriffsschutz in der Datenbank:** Jede Tabelle hat Row Level Security (`owner_id = auth.uid()`), jede Datenbank-Änderung ist eine Migration in `supabase/migrations` mit Test.

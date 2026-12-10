@@ -92,12 +92,12 @@
 }
 
 .segment + .segment {
-  border-top: 1px solid var(--color-surface);
+  border-top: 2px solid var(--color-surface);
 }
 
-.segment[data-series='accent'],
-.swatch[data-series='accent'] {
-  background: var(--color-accent);
+.segment[data-series='running'],
+.swatch[data-series='running'] {
+  background: var(--color-series-running);
 }
 
 .segment[data-series='1'],
@@ -113,6 +113,26 @@
 .segment[data-series='3'],
 .swatch[data-series='3'] {
   background: var(--color-series-3);
+}
+
+.segment[data-series='4'],
+.swatch[data-series='4'] {
+  background: var(--color-series-4);
+}
+
+.segment[data-series='5'],
+.swatch[data-series='5'] {
+  background: var(--color-series-5);
+}
+
+.segment[data-series='6'],
+.swatch[data-series='6'] {
+  background: var(--color-series-6);
+}
+
+.segment[data-series='other'],
+.swatch[data-series='other'] {
+  background: var(--color-series-other);
 }
 
 .barLabel {
