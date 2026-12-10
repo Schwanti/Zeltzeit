@@ -258,7 +258,7 @@ export interface Dashboard {
   /** Regel 14: Netto je Monat, laufendes Jahr und Vorjahr (Index 0 = Januar). */
   readonly months: { readonly current: Cent[]; readonly previous: Cent[] };
   /**
-   * Feste des Jahres (Regel 10), nach Netto absteigend, bei Gleichstand das frühere zuerst
+   * Feste des Jahres (Regel 10), nach dem ersten Tag, bei gleichem Tag das höhere Netto zuerst
    * (FA-DSH-13). `months` ist ihr Netto je Monat des Jahres nach Regel 14; zusammen ergeben
    * sie `months.current`, soweit kein Fest eines anderen Jahres in dieses Jahr hineinreicht.
    */
@@ -978,8 +978,9 @@ export function createUseCases(deps: Dependencies) {
             firstDate: item.days[0]?.date ?? null,
             months: monthlyNet(item.dated, year),
           }))
+          // Nach dem ersten Tag, wie die Monatsbalken von links nach rechts (FA-DSH-13).
           .sort(
-            (a, b) => b.net - a.net || (a.firstDate ?? '9999').localeCompare(b.firstDate ?? '9999'),
+            (a, b) => (a.firstDate ?? '9999').localeCompare(b.firstDate ?? '9999') || b.net - a.net,
           ),
         bestFest:
           topFest && topFest.figures.grossPerDay !== null

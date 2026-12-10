@@ -150,6 +150,63 @@
   background: var(--color-series-10);
 }
 
+/* Ganzer Monatsbalken als Tippfläche (FA-DSH-13). */
+.barButton {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.barButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.segment {
+  transition: opacity var(--motion-fast) ease-out;
+}
+
+.segment[data-dimmed='true'],
+.fests[data-focus='true'] > li:not([data-focused='true']) {
+  opacity: var(--chart-dimmed);
+}
+
+.fests[data-focus='true'] > li[data-focused='true'] .festRow {
+  font-weight: var(--font-weight-strong);
+}
+
+.festsBlock {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Hebt die Hervorhebung auf; als Taste mit Rand, wie die übrigen Nebenaktionen. */
+.clear {
+  align-self: flex-end;
+  min-height: var(--touch-target);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
 .barLabel {
   font-size: var(--font-size-xxs);
   color: var(--color-text-muted);

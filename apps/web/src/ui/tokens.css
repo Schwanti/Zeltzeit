@@ -86,6 +86,7 @@
   --switch-size: 22px; /* Kästchen der Schalter; die ganze Zeile ist das Ziel */
   --chart-height: 96px; /* Balken „Dein Jahr“ */
   --chart-bar-min: 2px; /* sichtbarer Rest für leere Monate */
+  --chart-dimmed: 0.25; /* Deckkraft nicht hervorgehobener Feste in „Dein Jahr“ */
   --chart-swatch: 10px; /* Farbkästchen je Fest in der Liste „Dein Jahr“ */
   /* Abstand zum Home-Balken des iPhones; als Token, damit Tests ihn nachstellen können. */
   --safe-bottom: env(safe-area-inset-bottom, 0px);

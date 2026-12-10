@@ -127,7 +127,7 @@ Konzept, Abschnitt 6a „Startseite mit Dashboard“; Rechenregeln 14–16. Umse
 | FA-DSH-10  | Gesamt-Netto über alle Jahre                                                                                                                             |  S   | = FA-AUS-04                                                            |
 | FA-DSH-11  | Jeder Block führt zur passenden Detailansicht                                                                                                            |  S   | E2E-Navigation je Block                                                |
 | FA-DSH-12  | Blöcke ohne aussagekräftige Daten werden ausgeblendet                                                                                                    |  S   | Leere App zeigt nur den leeren Zustand                                 |
-| FA-DSH-13  | Feste des Jahres mit Netto, nach Netto absteigend, antippbar; Monatsbalken nach diesen Festen aufgeteilt                                                 |  S   | Summe der Feste = Netto des Jahres (Regel 11)                          |
+| FA-DSH-13  | Feste des Jahres mit Netto, nach erstem Tag sortiert, antippbar; Monatsbalken nach diesen Festen aufgeteilt; Tipp auf einen Balken hebt sein Fest hervor |  S   | Summe der Feste = Netto des Jahres (Regel 11)                          |
 | NFA-DSH-01 | Dashboard lädt bei 10 Jahren Daten in ≤ 200 ms (wie NFA-PER-03); Diagramme ohne zusätzliche Bibliothek oder mit einer kleinen (Bundle-Budget NFA-PER-04) |  S   | Lasttest                                                               |
 
 ### 2.5b Konto und Abgleich (KON, SYN)
