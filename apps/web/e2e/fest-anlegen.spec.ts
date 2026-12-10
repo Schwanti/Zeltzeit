@@ -31,6 +31,9 @@ test.describe('Fest anlegen', () => {
       .getByRole('navigation', { name: 'Hauptnavigation' })
       .getByRole('link', { name: 'Feste' })
       .click();
+    // Erst auf die Feste-Seite warten: „Heute“ zeigt das Fest ebenfalls als Link.
+    await expect(page).toHaveURL(/#\/feste$/);
+    await expect(page.getByRole('link', { name: /^Details zu/ })).toHaveCount(0);
     await expect(page.getByRole('link', { name: /Kellerfest Beispielhausen/ })).toBeVisible();
   });
 

@@ -46,6 +46,9 @@ test.describe('Navigation', () => {
 
     const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
     const income = page.getByRole('link', { name: 'Einnahme', exact: true });
+    // Erst messen, wenn die Fest-Seite steht: vorher kann die Leiste noch ohne Maße sein.
+    await expect(page).toHaveURL(/#\/feste\/[^/]+$/);
+    await expect(income).toBeVisible();
     // Ohne und mit Abstand zum Home-Balken (iPhone: 34 px).
     for (const safeBottom of ['0px', '34px']) {
       await page.evaluate((value) => {
