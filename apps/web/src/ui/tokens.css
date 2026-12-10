@@ -26,7 +26,7 @@
   --color-accent-soft: #e8f0fa;
   --color-accent-muted: #a9c2e3;
   /* Feste im Diagramm „Dein Jahr“ (NFA-DES-03, Ausnahme Diagramme): laufendes Fest in Blau,
-     die anderen nach ihrem ersten Tag in festen Farbtönen, ab dem siebten grau. Geprüft auf
+     die anderen nach ihrem ersten Tag in zehn festen Farbtönen. Geprüft auf
      Farbfehlsichtigkeit (Abstand ΔE ≥ 10 zwischen Nachbarn), hell wie dunkel. */
   --color-series-running: #1d5ba6;
   --color-series-1: #f47230;
@@ -35,7 +35,10 @@
   --color-series-4: #ee7fac;
   --color-series-5: #008a17;
   --color-series-6: #6a4ce2;
-  --color-series-other: #9a9aa0;
+  --color-series-7: #b13065;
+  --color-series-8: #659dfb;
+  --color-series-9: #92ac18;
+  --color-series-10: #915c08;
   --color-on-accent: #ffffff;
   --color-scrim: rgb(0 0 0 / 35%);
   --color-focus: #1d5ba6;
@@ -122,7 +125,10 @@
     --color-series-4: #e24d8b;
     --color-series-5: #0aac23;
     --color-series-6: #9887ef;
-    --color-series-other: #8e8e93;
+    --color-series-7: #ac3225;
+    --color-series-8: #0e6a9b;
+    --color-series-9: #686800;
+    --color-series-10: #7f42a6;
     --color-on-accent: #0e1a2b;
     --color-scrim: rgb(0 0 0 / 60%);
     --color-focus: #8db8f2;
@@ -153,7 +159,10 @@
   --color-series-4: #e24d8b;
   --color-series-5: #0aac23;
   --color-series-6: #9887ef;
-  --color-series-other: #8e8e93;
+  --color-series-7: #ac3225;
+  --color-series-8: #0e6a9b;
+  --color-series-9: #686800;
+  --color-series-10: #7f42a6;
   --color-on-accent: #0e1a2b;
   --color-scrim: rgb(0 0 0 / 60%);
   --color-focus: #8db8f2;

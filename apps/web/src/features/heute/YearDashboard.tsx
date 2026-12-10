@@ -14,6 +14,7 @@ import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { plural, t, type MessageKey } from '../../i18n/index.ts';
 import { formatDay, formatDifference, formatMoney, formatPercent } from '../../ui/format.ts';
 import { categoryLabel } from '../feste/labels.ts';
+import { seriesOf, type Series } from './festSeries.ts';
 import styles from './YearDashboard.module.css';
 
 export function YearDashboard() {
@@ -169,31 +170,6 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
       </Link>
     </section>
   );
-}
-
-type Series = 'running' | '1' | '2' | '3' | '4' | '5' | '6' | 'other';
-
-/**
- * Farbe je Fest für Balken und Liste: laufende Feste in Blau, die anderen nach ihrem ersten
- * Tag in festen Farbtönen (die Farbe hängt am Fest, nicht an der Rangfolge nach Netto), ab dem
- * siebten in Grau. Die Zuordnung steht zusätzlich als Text in der Liste (NFA-DES-08).
- */
-function seriesOf(fests: readonly DashboardFest[]): ReadonlyMap<string, Series> {
-  const hues = ['1', '2', '3', '4', '5', '6'] as const;
-  const byStart = [...fests].sort((a, b) =>
-    (a.firstDate ?? '9999').localeCompare(b.firstDate ?? '9999'),
-  );
-  const result = new Map<string, Series>();
-  let next = 0;
-  for (const item of byStart) {
-    if (item.fest.status === 'running') {
-      result.set(item.fest.id, 'running');
-    } else {
-      result.set(item.fest.id, hues[next] ?? 'other');
-      next += 1;
-    }
-  }
-  return result;
 }
 
 function summaryText(summary: NonNullable<Dashboard['yearSummary']>): string {
