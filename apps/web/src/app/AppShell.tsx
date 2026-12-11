@@ -13,6 +13,7 @@ import styles from './AppShell.module.css';
 import type { RouteHandle } from './routes.tsx';
 import { ToastProvider } from './Toast.tsx';
 import { UpdateNotice } from './UpdateNotice.tsx';
+import { InstallHint } from './InstallHint.tsx';
 import { useEffect, useRef } from 'react';
 import { applyTheme } from '../ui/theme.ts';
 import { useLiveQuery } from './useLiveQuery.ts';
@@ -82,6 +83,7 @@ export function AppShell() {
       <ToastProvider>
         <main ref={mainRef} className={styles['main']} tabIndex={-1}>
           <UpdateNotice />
+          <InstallHint />
           <Outlet />
         </main>
       </ToastProvider>

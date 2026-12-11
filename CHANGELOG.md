@@ -18,6 +18,7 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ### Neu
 
+- Im Browser schlägt Zeltzeit vor, sich als App zu installieren: auf Android und am PC mit einem Tipp, auf dem iPhone und in Safari am Mac mit kurzer Anleitung; wegklickbar, in den Einstellungen unter „App installieren“ jederzeit erreichbar (FA-APP-07)
 - Lohn als Stunden × Stundenlohn eintragen: beide Felder in beliebiger Reihenfolge, Betrag wird sofort ausgerechnet; der Stundenlohn wird je Fest gemerkt. Der Gesamtbetrag geht weiterhin (FA-BUC-10, Regel 17)
 - Beginn und Ende der Schicht beim Eintragen unter „Mehr Angaben“, bei jeder Vergütung; vorhandene Zeiten sind vorausgefüllt (FA-BUC-13)
 - Automatische Sicherung: einmal am Tag ein vollständiges Backup im Konto, die letzten 30 bleiben, wiederherstellen in den Einstellungen (ADR 0013)

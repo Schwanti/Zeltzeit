@@ -180,6 +180,7 @@ ADR 0011. Umsetzung in Meilenstein M6, vor Release 1.0.
 | FA-APP-04 | Anzeige von App-Version und Datum des letzten Backups                                                      |  M   | In den Einstellungen                                       |
 | FA-APP-05 | Kein Onboarding und keine Tour; der Startzustand erklärt sich selbst                                       |  M   | Leerer Zustand: ein Satz plus Button „Erstes Fest anlegen“ |
 | FA-APP-06 | App-Sperre per Geräte-PIN/Biometrie                                                                        |  K   | —                                                          |
+| FA-APP-07 | Im Browser schlägt die App vor, sie zu installieren: wo möglich mit einem Tipp (Installationsdialog), sonst mit kurzer Anleitung (iPhone: Teilen, Mac-Safari: Dock); wegklickbar, in den Einstellungen dauerhaft erreichbar | M | Nicht sichtbar in der installierten App; Wegklicken gilt pro Gerät |
 
 ---
 

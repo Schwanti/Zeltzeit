@@ -1,0 +1,23 @@
+/* Eine Gruppe wie die übrigen Karten: weiße Fläche, keine Akzentfarbe (NFA-DES-03). */
+.hint {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.title {
+  font-weight: var(--font-weight-strong);
+}
+
+.text {
+  font-size: var(--font-size-sm);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
