@@ -1,9 +1,10 @@
 /**
- * Fest-Liste nach Jahren mit Jahressumme (FA-AUS-03) und Filter „Nachzahlung offen“
- * (FA-ABR-04). Der Filter steht in der Adresse (`?filter=offen`), damit Links von der
- * Startseite direkt dorthin führen.
+ * Fest-Liste nach Jahren mit Jahressumme (FA-AUS-03), Filter „Nachzahlung offen“
+ * (FA-ABR-04) und Suche (FA-FEST-13). Filter und Suchtext stehen in der Adresse
+ * (`?filter=offen&q=…`), damit Links von der Startseite direkt dorthin führen und die
+ * Suche nach dem Öffnen eines Festes beim Zurückgehen erhalten bleibt.
  */
-import type { FestListItem, YearSummary } from '@zeltzeit/core';
+import { matchFestSearch, type FestListItem, type YearSummary } from '@zeltzeit/core';
 import { Link, useSearchParams } from 'react-router';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { t } from '../../i18n/index.ts';
@@ -18,6 +19,17 @@ export function FestePage() {
   const query = useLiveQuery((uc) => uc.getOverview());
   const [searchParams, setSearchParams] = useSearchParams();
   const onlyAwaiting = searchParams.get('filter') === 'offen';
+  const search = searchParams.get('q') ?? '';
+  const searching = search.trim() !== '';
+
+  /** Ändert Filter oder Suche, ohne den anderen Wert zu verlieren. */
+  const update = (next: { readonly onlyAwaiting?: boolean; readonly search?: string }) => {
+    const params = new URLSearchParams();
+    if (next.onlyAwaiting ?? onlyAwaiting) params.set('filter', 'offen');
+    const q = next.search ?? search;
+    if (q !== '') params.set('q', q);
+    setSearchParams(params, { replace: true });
+  };
 
   if (query.status !== 'ready') return <LoadState query={query} />;
   const { fests, years } = query.data;
@@ -32,18 +44,36 @@ export function FestePage() {
     return <EmptyState title={t('fests.empty')} hint={t('fests.emptyHint')} action={newFest} />;
   }
 
-  const visible = onlyAwaiting
-    ? fests.filter((item) => item.fest.status === 'awaiting_back_payment')
-    : fests;
+  const visible: VisibleFest[] = fests.flatMap((item) => {
+    if (onlyAwaiting && item.fest.status !== 'awaiting_back_payment') return [];
+    const match = matchFestSearch(item.fest, item.year, search);
+    return match ? [{ ...item, hint: match.hint }] : [];
+  });
+
+  const emptyMessage = searching
+    ? t(onlyAwaiting ? 'fests.noMatchAwaiting' : 'fests.noMatch', { query: search.trim() })
+    : t('fests.noneAwaiting');
 
   return (
     <section className={styles['root']}>
+      <input
+        type="search"
+        className={styles['search']}
+        aria-label={t('fests.search')}
+        placeholder={t('fests.search')}
+        value={search}
+        autoComplete="off"
+        enterKeyHint="search"
+        onChange={(event) => {
+          update({ search: event.target.value });
+        }}
+      />
       <ChipGroup legend={t('fests.filter')}>
         <Chip
           name="filter"
           checked={!onlyAwaiting}
           onChange={() => {
-            setSearchParams({}, { replace: true });
+            update({ onlyAwaiting: false });
           }}
           label={t('fests.filterAll')}
         />
@@ -51,19 +81,23 @@ export function FestePage() {
           name="filter"
           checked={onlyAwaiting}
           onChange={() => {
-            setSearchParams({ filter: 'offen' }, { replace: true });
+            update({ onlyAwaiting: true });
           }}
           label={t('fests.filterAwaiting')}
         />
       </ChipGroup>
 
-      {visible.length === 0 ? <p className={styles['meta']}>{t('fests.noneAwaiting')}</p> : null}
+      {visible.length === 0 ? (
+        <p className={styles['meta']} role="status">
+          {emptyMessage}
+        </p>
+      ) : null}
 
       {years.map((summary) => (
         <YearGroup
           key={summary.year}
           summary={summary}
-          showSum={!onlyAwaiting}
+          showSum={!onlyAwaiting && !searching}
           items={visible.filter((item) => item.year === summary.year)}
         />
       ))}
@@ -72,10 +106,15 @@ export function FestePage() {
   );
 }
 
+/** Fest in der Liste; `hint` nennt Ort oder Veranstalter, wenn die Suche dort passt. */
+interface VisibleFest extends FestListItem {
+  readonly hint: string | null;
+}
+
 interface YearGroupProps {
   readonly summary: YearSummary;
-  readonly items: readonly FestListItem[];
-  /** Die Jahressumme gilt für alle Feste, im Filter wäre sie irreführend. */
+  readonly items: readonly VisibleFest[];
+  /** Die Jahressumme gilt für alle Feste, in Filter oder Suche wäre sie irreführend. */
   readonly showSum: boolean;
 }
 
@@ -98,13 +137,15 @@ function YearGroup({ summary, items, showSum }: YearGroupProps) {
         {showSum ? <span>{formatMoney(summary.net, summary.hasEstimates)}</span> : null}
       </h2>
       <ul className={styles['list']}>
-        {items.map(({ fest, year, figures }) => (
+        {items.map(({ fest, year, figures, hint }) => (
           <li key={fest.id}>
             <Link to={`/feste/${fest.id}`} className={styles['row']}>
               <span className={styles['text']}>
                 <span className={styles['name']}>{fest.name}</span>
                 <span className={styles['meta']}>
-                  {t('fests.meta', { year, status: festStatusLabel(fest.status) })}
+                  {hint === null
+                    ? t('fests.meta', { year, status: festStatusLabel(fest.status) })
+                    : t('fests.metaHint', { year, status: festStatusLabel(fest.status), hint })}
                 </span>
               </span>
               <span className={styles['amount']}>

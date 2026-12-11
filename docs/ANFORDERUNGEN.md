@@ -50,6 +50,7 @@
 | FA-FEST-10 | Gleicher Festname in verschiedenen Jahren ist erlaubt                                                                                                                             |  M   | „Kellerfest“ 2025 und 2026 sind getrennte Feste                                                     |
 | FA-FEST-11 | Schichten eines Festes dürfen Lücken haben (z. B. zwei Wochenenden)                                                                                                               |  M   | Kennzahlen zählen nur erfasste Tage                                                                 |
 | FA-FEST-12 | Neues Fest als Kopie eines früheren anlegen („wie letztes Jahr“), ohne Schichten und Buchungen                                                                                    |  K   | Stammdaten übernommen, Jahr neu                                                                     |
+| FA-FEST-13 | Suche in der Fest-Liste nach Name, Ort, Veranstalter und Jahr (nicht Notiz); Groß- und Kleinschreibung egal, Umlaute und ß wie ihre Umschreibung, alle Wörter müssen passen. Gilt zusammen mit dem Filter „Nachzahlung offen“. | S | Suchtext in der Adresse (`?q=`); bei aktiver Suche keine Jahressumme; Treffer über Ort oder Veranstalter zeigen diesen in der Zeile |
 
 ### 2.2 Schichten (SCH)
 

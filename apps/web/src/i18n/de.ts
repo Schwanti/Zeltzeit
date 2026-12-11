@@ -262,6 +262,10 @@ export const de = {
   'fests.filterAll': 'Alle',
   'fests.filterAwaiting': 'Nachzahlung offen',
   'fests.noneAwaiting': 'Kein Fest wartet auf eine Nachzahlung.',
+  'fests.metaHint': '{year} · {status} · {hint}',
+  'fests.search': 'Fest suchen',
+  'fests.noMatch': 'Kein Fest passt zu „{query}“.',
+  'fests.noMatchAwaiting': 'Kein Fest mit offener Nachzahlung passt zu „{query}“.',
 
   'festForm.newTitle': 'Neues Fest',
   'festForm.editTitle': 'Fest bearbeiten',

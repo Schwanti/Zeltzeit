@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { cleanup, screen, within } from '@testing-library/react';
 import { isoDate } from '@zeltzeit/core';
 import { euro } from '@zeltzeit/core/testing';
 import userEvent from '@testing-library/user-event';
@@ -83,5 +83,74 @@ describe('Fest-Liste', () => {
     });
     renderApp('/feste', app);
     expect(await screen.findByRole('heading', { name: /^2026, 333,00.€$/ })).toBeInTheDocument();
+  });
+  describe('[FA-FEST-13] Suche', () => {
+    async function seed() {
+      const app = setupApp();
+      const make = async (
+        name: string,
+        date: string,
+        awaiting: boolean,
+        extra: { location?: string; organizer?: string } = {},
+      ) => {
+        const fest = await app.useCases.createFest({ name, kind: 'folk_festival', ...extra });
+        await app.useCases.addDayEntry({ festId: fest.id, date: isoDate(date), amount: euro(100) });
+        await app.useCases.changeFestStatus(fest.id, { type: 'end', expectsBackPayment: awaiting });
+      };
+      await make('Kellerfest', '2025-07-18', false);
+      await make('Kellerfest', '2026-07-17', true, { location: 'Musterstadt' });
+      await make('Weinfest Süßenbach', '2026-09-04', false, { organizer: 'Verein Beispielhausen' });
+      return app;
+    }
+
+    it('[FA-FEST-13] filtert nach Name und Jahr, merkt sich die Suche in der Adresse und blendet Summen aus', async () => {
+      const user = userEvent.setup();
+      const { router } = renderApp('/feste', await seed());
+      const search = await screen.findByRole('searchbox', { name: 'Fest suchen' });
+
+      await user.type(search, 'keller 2026');
+      expect(router.state.location.search).toBe('?q=keller+2026');
+      expect(screen.getAllByRole('link', { name: /Kellerfest/ })).toHaveLength(1);
+      expect(screen.queryByRole('link', { name: /Weinfest/ })).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: /^2025/ })).not.toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: /^2026/ })).not.toHaveTextContent(/€/);
+
+      await user.clear(search);
+      expect(router.state.location.search).toBe('');
+      expect(screen.getAllByRole('link', { name: /Kellerfest/ })).toHaveLength(2);
+      expect(screen.getByRole('heading', { name: /^2026/ })).toHaveTextContent(/€/);
+    });
+
+    it('[FA-FEST-13] findet Umschreibungen und zeigt Ort oder Veranstalter als Grund', async () => {
+      renderApp('/feste?q=suessen', await seed());
+      expect(await screen.findByRole('link', { name: /Weinfest Süßenbach/ })).toBeInTheDocument();
+
+      cleanup();
+      renderApp('/feste?q=beispielhausen', await seed());
+      const byOrganizer = await screen.findByRole('link', { name: /Weinfest/ });
+      expect(
+        within(byOrganizer).getByText('2026 · Abgeschlossen · Verein Beispielhausen'),
+      ).toBeInTheDocument();
+
+      cleanup();
+      renderApp('/feste?q=muster', await seed());
+      const byLocation = await screen.findByRole('link', { name: /Kellerfest/ });
+      expect(within(byLocation).getByText(/Musterstadt/)).toBeInTheDocument();
+    });
+
+    it('[FA-FEST-13] [FA-ABR-04] gilt zusammen mit dem Filter und meldet fehlende Treffer', async () => {
+      const user = userEvent.setup();
+      const { router } = renderApp('/feste?filter=offen&q=wein', await seed());
+      expect(
+        await screen.findByText('Kein Fest mit offener Nachzahlung passt zu „wein“.'),
+      ).toBeInTheDocument();
+
+      await user.click(screen.getByRole('radio', { name: 'Alle' }));
+      expect(router.state.location.search).toBe('?q=wein');
+      expect(screen.getByRole('link', { name: /Weinfest/ })).toBeInTheDocument();
+
+      await user.type(screen.getByRole('searchbox', { name: 'Fest suchen' }), 'x');
+      expect(screen.getByText('Kein Fest passt zu „weinx“.')).toBeInTheDocument();
+    });
   });
 });

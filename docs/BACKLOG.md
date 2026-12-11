@@ -1,7 +1,7 @@
 # Zeltzeit – Backlog
 
 > Arbeitspakete pro Meilenstein mit den zugehörigen Anforderungs-IDs. Zusammengehörige kleine Pakete werden in einem Pull Request gebündelt (ADR 0008); die Bündel stehen unter jedem Meilenstein.
-> Stand: 30.11.2026
+> Stand: 11.12.2026
 
 Ein Paket ist fertig, wenn die Definition of Done aus TESTKONZEPT.md, Abschnitt 12, erfüllt ist.
 
@@ -67,6 +67,7 @@ Ergebnis: Feste, Tage und Posten lassen sich am Handy erfassen, ändern und lös
 | M2-04 | Rechenregeln 14–16 im Core: zeitliche Zuordnung, Vorjahresvergleich bis heute, Wochentags-Schnitt, bester Tag, bestes Fest, Abzüge nach Kategorie | FA-DSH-02 bis -10                        |
 | M2-05 | Startseite mit Dashboard „Dein Jahr“ (Blöcke ohne Diagramme)                                                                                      | FA-DSH-01 bis -04, -06, -07, -10 bis -12 |
 | M2-06 | Monatsverlauf, Wochentage, Abzüge nach Kategorie (Diagramme)                                                                                      | FA-DSH-05, -08, -09, NFA-DSH-01          |
+| M2-07 | Suche in der Fest-Liste (Name, Ort, Veranstalter, Jahr), zusammen mit dem Filter „Nachzahlung offen“ | FA-FEST-13 |
 
 **Pull Requests:** Schicht-Details, Auswertung und Dashboard (M1-06 manuell, M1-07, M2-02 bis M2-05; in einem PR zusammen mit der Dashboard-Planung) · Dashboard-Diagramme (M2-06: Monatsverlauf als Diagramm; Wochentage und Abzüge stehen schon als Listen auf der Startseite; kann nach Release 1.0 kommen)
 
