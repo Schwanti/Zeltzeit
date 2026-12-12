@@ -461,6 +461,19 @@ export const de = {
   'update.available': 'Neue Version verfügbar.',
   'update.reload': 'Neu laden',
   'update.later': 'Später',
+  'install.title': 'Zeltzeit als App',
+  'install.why':
+    'Installiert startet Zeltzeit mit eigenem Symbol wie jede andere App, auch offline.',
+  'install.button': 'Installieren',
+  'install.later': 'Nicht jetzt',
+  'install.understood': 'Verstanden',
+  'install.howIos': 'Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“.',
+  'install.howMacSafari':
+    'Wähle in Safari in der Menüleiste „Ablage“ und dann „Zum Dock hinzufügen“.',
+  'install.howOther':
+    'Öffne das Menü deines Browsers und wähle „App installieren“ oder „Zum Startbildschirm hinzufügen“. Auf dem iPhone geht das in Safari über „Teilen“.',
+  'install.installed': 'Zeltzeit läuft als installierte App.',
+  'settings.installTitle': 'App installieren',
 
   'error.title': 'Da ist etwas schiefgelaufen.',
   'error.hint':

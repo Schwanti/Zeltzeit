@@ -211,6 +211,7 @@ Screenshots der Hauptbildschirme (Heute, Eintragen, Fest-Detail, Feste, Einstell
 Einiges lässt sich nur auf echten Geräten verlässlich prüfen. Diese Checkliste wird vor jedem Release auf einem iPhone und einem Android-Handy abgehakt:
 
 - [ ] App über „Zum Home-Bildschirm“ installieren; Icon und Name „Zeltzeit“ korrekt
+- [ ] Im Browser erscheint der Hinweis „Zeltzeit als App“: auf Android „Installieren“ öffnet den Dialog, auf dem iPhone stimmt die Anleitung; in der installierten App fehlt er (FA-APP-07)
 - [ ] Persistenter Speicher wird gewährt (Anzeige in den Einstellungen)
 - [ ] Ein kompletter Fest-Ablauf mit echter Bedienung, auch im Flugmodus
 - [ ] App im Flugmodus neu starten (vom Startbildschirm): sie öffnet sich, Eintragen geht, nach dem Ausschalten des Flugmodus wird abgeglichen. Auf dem iPhone nur manuell prüfbar, weil Playwright-WebKit Service Worker offline nicht nachstellt (E2E-12 läuft nur in Chromium)

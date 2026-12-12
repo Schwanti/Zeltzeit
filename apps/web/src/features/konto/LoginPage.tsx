@@ -5,6 +5,7 @@
 import { AuthError, type AuthPort } from '@zeltzeit/core';
 import { useEffect, useState } from 'react';
 import { plural, t } from '../../i18n/index.ts';
+import { InstallHint } from '../../app/InstallHint.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { TextField } from '../../ui/Field.tsx';
 import styles from './LoginPage.module.css';
@@ -188,6 +189,7 @@ export function LoginPage({ auth, pendingChanges = 0 }: LoginPageProps) {
           </button>
         )}
       </div>
+      <InstallHint />
     </main>
   );
 }

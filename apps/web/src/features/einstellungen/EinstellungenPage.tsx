@@ -20,6 +20,7 @@ import {
 } from '@zeltzeit/core';
 import type { StoredBackup } from '@zeltzeit/core';
 import { useEffect, useId, useState } from 'react';
+import { InstallSection } from '../../app/InstallHint.tsx';
 import { useAutoBackup } from '../../app/AutoBackupContext.tsx';
 import { useAuth } from '../../app/AuthContext.tsx';
 import { useSync, type SyncStatus } from '../../app/SyncContext.tsx';
@@ -282,6 +283,13 @@ export function EinstellungenPage() {
       </section>
 
       {settings.status === 'ready' ? <Defaults settings={settings.data} /> : null}
+
+      <section className={styles['section']} aria-labelledby="install-title">
+        <h2 id="install-title" className={styles['title']}>
+          {t('settings.installTitle')}
+        </h2>
+        <InstallSection />
+      </section>
 
       <section className={styles['section']} aria-labelledby="storage-title">
         <h2 id="storage-title" className={styles['title']}>
