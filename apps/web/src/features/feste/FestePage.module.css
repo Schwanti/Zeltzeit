@@ -4,10 +4,15 @@
   gap: var(--space-5);
 }
 
+.searchBox {
+  position: relative;
+}
+
 .search {
   min-height: var(--control-height);
   width: 100%;
-  padding: var(--space-2) var(--space-3);
+  /* Rechts Platz für das Kreuz, damit langer Text nicht darunter läuft. */
+  padding: var(--space-2) var(--touch-target) var(--space-2) var(--space-3);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-surface);
@@ -15,6 +20,34 @@
   font: inherit;
   /* 16 px verhindert das automatische Zoomen in iOS Safari. */
   font-size: var(--font-size-md);
+}
+
+/* Eigenes Kreuz statt des Browser-Kreuzes, das je nach Browser fehlt oder anders aussieht. */
+.search::-webkit-search-cancel-button {
+  appearance: none;
+}
+
+.clear {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .clear:hover {
+    color: var(--color-text);
+  }
 }
 
 .list {
