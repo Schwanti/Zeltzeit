@@ -225,6 +225,12 @@ export {
 
 export { csvAmount, csvDate, toCsv } from './domain/csv.ts';
 
+export {
+  matchFestSearch,
+  type FestSearchMatch,
+  type SearchableFest,
+} from './application/festSearch.ts';
+
 export { NotFoundError, ValidationError, type ValidationIssue } from './application/errors.ts';
 
 export {
