@@ -138,6 +138,34 @@ describe('Fest-Liste', () => {
       expect(within(byLocation).getByText(/Musterstadt/)).toBeInTheDocument();
     });
 
+    it('[FA-FEST-13] leert die Suche per Kreuz und behält den Fokus im Feld', async () => {
+      const user = userEvent.setup();
+      const { router } = renderApp('/feste?filter=offen', await seed());
+      const search = await screen.findByRole('searchbox', { name: 'Fest suchen' });
+      expect(screen.queryByRole('button', { name: 'Suche löschen' })).not.toBeInTheDocument();
+
+      await user.type(search, ' ');
+      expect(screen.getByRole('button', { name: 'Suche löschen' })).toBeInTheDocument();
+      await user.type(search, 'wein');
+
+      await user.click(screen.getByRole('button', { name: 'Suche löschen' }));
+      expect(search).toHaveValue('');
+      expect(search).toHaveFocus();
+      expect(router.state.location.search).toBe('?filter=offen');
+      expect(screen.queryByRole('button', { name: 'Suche löschen' })).not.toBeInTheDocument();
+    });
+
+    it('[FA-FEST-13] leert die Suche mit Escape', async () => {
+      const user = userEvent.setup();
+      const { router } = renderApp('/feste?q=keller', await seed());
+      const search = await screen.findByRole('searchbox', { name: 'Fest suchen' });
+      await user.click(search);
+      await user.keyboard('{Escape}');
+      expect(search).toHaveValue('');
+      expect(router.state.location.search).toBe('');
+      expect(screen.getByRole('link', { name: /Weinfest/ })).toBeInTheDocument();
+    });
+
     it('[FA-FEST-13] [FA-ABR-04] gilt zusammen mit dem Filter und meldet fehlende Treffer', async () => {
       const user = userEvent.setup();
       const { router } = renderApp('/feste?filter=offen&q=wein', await seed());

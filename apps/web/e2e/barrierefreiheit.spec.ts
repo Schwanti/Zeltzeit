@@ -54,6 +54,10 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await nav.getByRole('link', { name: 'Feste' }).click();
     await expect(page.getByRole('radio', { name: 'Alle' })).toBeChecked();
     await checkAccessibility(page, 'Feste');
+    await page.getByRole('searchbox', { name: 'Fest suchen' }).fill('muster');
+    await expect(page.getByRole('button', { name: 'Suche löschen' })).toBeVisible();
+    await checkAccessibility(page, 'Feste mit Suche');
+    await page.getByRole('button', { name: 'Suche löschen' }).click();
 
     await nav.getByRole('link', { name: 'Auswertung' }).click();
     await expect(page.getByTestId('reports-total')).toBeVisible();

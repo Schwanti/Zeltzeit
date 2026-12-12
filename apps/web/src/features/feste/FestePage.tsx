@@ -4,6 +4,8 @@
  * (`?filter=offen&q=…`), damit Links von der Startseite direkt dorthin führen und die
  * Suche nach dem Öffnen eines Festes beim Zurückgehen erhalten bleibt.
  */
+import { X } from 'lucide-react';
+import { useRef } from 'react';
 import { matchFestSearch, type FestListItem, type YearSummary } from '@zeltzeit/core';
 import { Link, useSearchParams } from 'react-router';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
@@ -18,6 +20,7 @@ import { festStatusLabel } from './labels.ts';
 export function FestePage() {
   const query = useLiveQuery((uc) => uc.getOverview());
   const [searchParams, setSearchParams] = useSearchParams();
+  const searchRef = useRef<HTMLInputElement>(null);
   const onlyAwaiting = searchParams.get('filter') === 'offen';
   const search = searchParams.get('q') ?? '';
   const searching = search.trim() !== '';
@@ -29,6 +32,12 @@ export function FestePage() {
     const q = next.search ?? search;
     if (q !== '') params.set('q', q);
     setSearchParams(params, { replace: true });
+  };
+
+  /** Leert die Suche; der Fokus bleibt im Feld, damit man gleich neu tippen kann. */
+  const clearSearch = () => {
+    update({ search: '' });
+    searchRef.current?.focus();
   };
 
   if (query.status !== 'ready') return <LoadState query={query} />;
@@ -56,18 +65,37 @@ export function FestePage() {
 
   return (
     <section className={styles['root']}>
-      <input
-        type="search"
-        className={styles['search']}
-        aria-label={t('fests.search')}
-        placeholder={t('fests.search')}
-        value={search}
-        autoComplete="off"
-        enterKeyHint="search"
-        onChange={(event) => {
-          update({ search: event.target.value });
-        }}
-      />
+      <div className={styles['searchBox']}>
+        <input
+          ref={searchRef}
+          type="search"
+          className={styles['search']}
+          aria-label={t('fests.search')}
+          placeholder={t('fests.search')}
+          value={search}
+          autoComplete="off"
+          enterKeyHint="search"
+          onChange={(event) => {
+            update({ search: event.target.value });
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape' && search !== '') {
+              event.preventDefault();
+              clearSearch();
+            }
+          }}
+        />
+        {search !== '' ? (
+          <button
+            type="button"
+            className={styles['clear']}
+            aria-label={t('fests.clearSearch')}
+            onClick={clearSearch}
+          >
+            <X size={20} strokeWidth={1.75} aria-hidden="true" />
+          </button>
+        ) : null}
+      </div>
       <ChipGroup legend={t('fests.filter')}>
         <Chip
           name="filter"
