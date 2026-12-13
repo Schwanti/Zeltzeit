@@ -1,10 +1,12 @@
 /**
- * Abnahmefälle T1–T7 aus KONZEPT.md, Anhang A (TESTKONZEPT.md, Abschnitt 4.2).
+ * Abnahmefälle T1–T10 aus KONZEPT.md, Anhang A (TESTKONZEPT.md, Abschnitt 4.2).
  * Jede Änderung der Rechenregeln bekommt hier einen neuen Fall. Alle Daten sind erfunden.
  */
 import { describe, expect, it } from 'vitest';
 import { aFest, euro } from '../testing/builders.ts';
 import { calculateFest, dailyFigures, summarizeYears } from './calc.ts';
+import { categoryTotals, compareFullYears, festComparisons } from './compare.ts';
+import { isoDate } from './time.ts';
 import { cent } from './money.ts';
 
 describe('Abnahmefälle der Rechenregeln (Konzept, Anhang A)', () => {
@@ -101,5 +103,60 @@ describe('Abnahmefälle der Rechenregeln (Konzept, Anhang A)', () => {
     expect(figures.gross).toBe(euro(959));
     expect(figures.withheldTax).toBe(euro(155));
     expect(figures.deductions).toBe(cent(0));
+  });
+
+  it('[T8] Gleiche Feste über die Jahre: Name ohne Schreibweise, Veränderung des Ø/Tag', () => {
+    const fest = (name: string, year: number, days: number[]) => {
+      let builder = aFest({ name });
+      days.forEach((amount, index) => {
+        builder = builder.day(`${String(year)}-07-0${String(index + 1)}`, amount);
+      });
+      return {
+        fest: { name },
+        year,
+        firstDate: isoDate(`${String(year)}-07-01`),
+        figures: builder.figures(),
+      };
+    };
+
+    const [group] = festComparisons([
+      fest('Kellerfest A', 2025, [300, 350, 250]),
+      fest('kellerfest  a', 2026, [330, 330]),
+    ]);
+
+    expect(group?.fests.map((f) => f.item.figures.grossPerDay)).toEqual([euro(300), euro(330)]);
+    expect(group?.fests[1]?.change).toEqual({ difference: euro(30), percent: 10 });
+  });
+
+  it('[T9] Ganzes Jahr gegen Vorjahr', () => {
+    const result = compareFullYears(
+      { net: euro(2000), gross: euro(2000), workdays: 10 },
+      { net: euro(1600), gross: euro(1600), workdays: 8 },
+    );
+
+    expect(result).toMatchObject({ difference: euro(400), percent: 25 });
+    expect(result.current.netPerDay).toBe(euro(200));
+    expect(result.previous.netPerDay).toBe(euro(200));
+  });
+
+  it('[T10] Kategorien im Jahr: Sammelbuchung einmal voll, Steuer nur Info', () => {
+    const { entries } = aFest()
+      .day('2026-07-03', 300)
+      .multiEntry(['2026-07-04', '2026-07-05'], 'daily_earnings', 500)
+      .festEntry('back_payment', 50)
+      .festEntry('accommodation', 80)
+      .festEntry('tax_withheld', 40)
+      .build();
+
+    const totals = categoryTotals(entries);
+
+    expect(totals.income.map((t) => [t.category, t.amount])).toEqual([
+      ['daily_earnings', euro(800)],
+      ['back_payment', euro(50)],
+    ]);
+    expect(totals.expense.map((t) => [t.category, t.amount])).toEqual([
+      ['accommodation', euro(80)],
+    ]);
+    expect(totals.withheldTax?.amount).toBe(euro(40));
   });
 });

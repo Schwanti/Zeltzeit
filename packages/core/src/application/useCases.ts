@@ -29,6 +29,14 @@ import {
   type WeekdayAverage,
   type YearComparison,
 } from '../domain/stats.ts';
+import {
+  categoryTotals,
+  compareFullYears,
+  festComparisons,
+  type CategoryTotals,
+  type FestComparison,
+  type FullYearComparison,
+} from '../domain/compare.ts';
 import { transitionFestStatus, type FestStatusEvent } from '../domain/festStatus.ts';
 import {
   defaultDailyCategory,
@@ -292,6 +300,35 @@ export interface EntryExportRow {
 
 /** Änderbare Einstellungen; Backup-Zeitpunkte setzt die App selbst. */
 export type SettingsChanges = Partial<Pick<DeviceSettings, 'defaultPayModel' | 'theme'>>;
+
+/** Ein Jahr in der Auswertung (Konzept, Abschnitt 6a; FA-AUS-06 bis -08). */
+export interface ReportYear extends YearSummary {
+  readonly workdays: number;
+  /** Netto ÷ Arbeitstage; `null` ohne Arbeitstage. */
+  readonly netPerDay: Cent | null;
+  /**
+   * Vorjahresvergleich: laufendes Jahr bis heute (Regel 15), andere Jahre ganz (Regel 19);
+   * `null` ohne Vorjahr.
+   */
+  readonly comparison:
+    | ({ readonly kind: 'untilToday' } & YearComparison)
+    | ({ readonly kind: 'fullYear' } & FullYearComparison)
+    | null;
+  /** Feste des Jahres (Regel 10) nach dem ersten Tag; sortieren kann die Oberfläche. */
+  readonly fests: FestListItem[];
+  /** Regel 20. */
+  readonly categories: CategoryTotals;
+}
+
+export interface Report {
+  readonly today: IsoDate;
+  /** Gesamt über alle Jahre; `null` ohne Feste. */
+  readonly total: PeriodSummary | null;
+  /** Jahre absteigend. */
+  readonly years: ReportYear[];
+  /** Regel 18: Feste gleichen Namens aus mindestens zwei Jahren. */
+  readonly comparisons: FestComparison<FestListItem>[];
+}
 
 export interface Overview {
   readonly fests: FestListItem[];
@@ -1002,6 +1039,68 @@ export function createUseCases(deps: Dependencies) {
         deductions: deductionsByCategory(inYear.flatMap((item) => item.dated)),
         withheldTax: sumCents(inYear.map((item) => item.figures.withheldTax)),
         total: all.length > 0 ? total : null,
+      };
+    },
+
+    /** Auswertung: Jahre, Vorjahresvergleich, Kategorien, Feste im Vergleich (FA-AUS-06 bis -08). */
+    async getReport(): Promise<Report> {
+      const today = workdayOf(clock.now());
+      const currentYear = yearOf(today);
+      const loaded = await Promise.all((await fests.listByOwner(owner())).map(loadWithRecords));
+      const all = loaded.map(({ details, festShifts, festEntries }) => ({
+        item: {
+          fest: details.fest,
+          year: details.year,
+          figures: details.figures,
+          firstDate: details.days[0]?.date ?? null,
+          lastDate: details.days.at(-1)?.date ?? null,
+        } satisfies FestListItem,
+        entries: festEntries,
+        dated: datedAmounts(details.fest, festShifts, festEntries),
+      }));
+      const items = all.map(({ item }) => item);
+      const { years, total } = summarizeYears(items);
+      const dated = all.flatMap((loadedFest) => loadedFest.dated);
+      const workdaysOf = (year: number) =>
+        items.filter((item) => item.year === year).reduce((sum, i) => sum + i.figures.workdays, 0);
+
+      const comparisonOf = (summary: YearSummary): ReportYear['comparison'] => {
+        if (summary.year === currentYear) {
+          const untilToday = compareWithPreviousYear(dated, today);
+          return untilToday ? { kind: 'untilToday', ...untilToday } : null;
+        }
+        const previous = years.find((y) => y.year === summary.year - 1);
+        if (!previous) return null;
+        const figuresOf = (y: YearSummary) => ({
+          net: y.net,
+          gross: y.gross,
+          workdays: workdaysOf(y.year),
+        });
+        return { kind: 'fullYear', ...compareFullYears(figuresOf(summary), figuresOf(previous)) };
+      };
+
+      return {
+        today,
+        total: items.length > 0 ? total : null,
+        years: years.map((summary) => {
+          const inYear = all.filter(({ item }) => item.year === summary.year);
+          const workdays = workdaysOf(summary.year);
+          return {
+            ...summary,
+            workdays,
+            netPerDay: workdays > 0 ? divideCents(summary.net, workdays) : null,
+            comparison: comparisonOf(summary),
+            fests: inYear
+              .map(({ item }) => item)
+              .sort(
+                (a, b) =>
+                  (a.firstDate ?? '9999').localeCompare(b.firstDate ?? '9999') ||
+                  a.fest.createdAt.localeCompare(b.fest.createdAt),
+              ),
+            categories: categoryTotals(inYear.flatMap((loadedFest) => loadedFest.entries)),
+          };
+        }),
+        comparisons: festComparisons(items),
       };
     },
 

@@ -66,6 +66,9 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await nav.getByRole('link', { name: 'Auswertung' }).click();
     await expect(page.getByTestId('reports-total')).toBeVisible();
     await checkAccessibility(page, 'Auswertung');
+    await page.getByRole('region', { name: 'Jahre' }).getByRole('link').first().click();
+    await expect(page.getByTestId('reports-ranking')).toBeVisible();
+    await checkAccessibility(page, 'Auswertung Jahr');
 
     await nav.getByRole('link', { name: 'Einstellungen' }).click();
     await expect(page.getByRole('heading', { name: 'Backup als Datei' })).toBeVisible();

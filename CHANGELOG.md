@@ -22,6 +22,9 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 - Lohn als Stunden × Stundenlohn eintragen: beide Felder in beliebiger Reihenfolge, Betrag wird sofort ausgerechnet; der Stundenlohn wird je Fest gemerkt. Der Gesamtbetrag geht weiterhin (FA-BUC-10, Regel 17)
 - Beginn und Ende der Schicht beim Eintragen unter „Mehr Angaben“, bei jeder Vergütung; vorhandene Zeiten sind vorausgefüllt (FA-BUC-13)
 - Automatische Sicherung: einmal am Tag ein vollständiges Backup im Konto, die letzten 30 bleiben, wiederherstellen in den Einstellungen (ADR 0013)
+- Auswertung mit Wahl „Alle | 2026 | 2025 …“: je Jahr Netto mit Vorjahresvergleich (laufendes Jahr bis heute, abgeschlossene Jahre ganz), Rangliste der Feste nach Ø/Tag, Netto oder Ø/Stunde, Einnahmen und Abzüge nach Art (FA-AUS-06, FA-AUS-07, FA-AUS-08)
+- „Feste im Vergleich“: Feste mit gleichem Namen aus verschiedenen Jahren nebeneinander, mit Veränderung des Ø Brutto/Tag in Euro und Prozent (FA-AUS-06, Regel 18)
+- „Dein Jahr“ führt direkt zur Auswertung dieses Jahres
 
 ### Entfernt
 

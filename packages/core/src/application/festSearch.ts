@@ -5,6 +5,7 @@
  * Kleinschreibung zählt nicht, Umlaute und ß gelten wie ihre Umschreibung
  * („muenchen“ findet „München“), jedes Wort der Suche muss irgendwo vorkommen.
  */
+import { normalizeText as normalize } from '../domain/compare.ts';
 import type { Fest } from '../domain/model.ts';
 
 export type SearchableFest = Pick<Fest, 'name' | 'location' | 'organizer'>;
@@ -15,18 +16,6 @@ export interface FestSearchMatch {
    * damit der Treffer nachvollziehbar ist. Passen beide, gilt der Ort.
    */
   readonly hint: string | null;
-}
-
-const TRANSCRIPTIONS: Readonly<Record<string, string>> = { ä: 'ae', ö: 'oe', ü: 'ue', ß: 'ss' };
-
-/** Vereinheitlicht Text für den Vergleich: klein, Umlaute umschrieben, Akzente entfernt. */
-function normalize(text: string): string {
-  return text
-    .normalize('NFC')
-    .toLowerCase()
-    .replace(/[äöüß]/g, (char) => TRANSCRIPTIONS[char] ?? char)
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '');
 }
 
 /** Liefert `null`, wenn das Fest nicht zur Suche passt. */

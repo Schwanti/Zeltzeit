@@ -4,6 +4,7 @@
  * Wie alle Kennzahlen werden sie aus den Buchungen berechnet und nie gespeichert.
  */
 import { isCounted, sharesOf, type DayFigures, type FestFigures } from './calc.ts';
+import { changeOf } from './compare.ts';
 import { divideCents, subtractCents, sumCents, type Cent } from './money.ts';
 import { active, directionOf, type Category, type Entry, type Fest, type Shift } from './model.ts';
 import { toIsoDate, yearOf, type IsoDate } from './time.ts';
@@ -92,13 +93,7 @@ export function compareWithPreviousYear(
   const current = until(`${String(year)}-01-01` as IsoDate, today);
   const previousEnd = sameDayPreviousYear(today);
   const previous = until(`${previousEnd.slice(0, 4)}-01-01` as IsoDate, previousEnd);
-  const difference = subtractCents(current, previous);
-  return {
-    current,
-    previous,
-    difference,
-    percent: previous > 0 ? Math.round((difference / previous) * 100) : null,
-  };
+  return { current, previous, ...changeOf(current, previous) };
 }
 
 /** Netto je Monat eines Jahres nach Regel 14 (Index 0 = Januar). */
