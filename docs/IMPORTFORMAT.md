@@ -131,5 +131,12 @@ Diesen Text zusammen mit den Notizen an eine KI geben:
 > - Beträge immer positiv; Abzüge über die passende Kategorie (`tip_out`, `cutlery_fee`, `penalty`, `accommodation`, `other_expense`). Steuer, die der Veranstalter einbehält, als `tax_withheld`.
 > - Ungefähre Beträge („~“, „ca.“, „oder so“) mit `"certainty": "estimated"`.
 > - Rechne nichts zusammen und lass Summen und Durchschnitte weg; die App rechnet selbst.
-> - Wenn ein Datum fehlt oder etwas unklar ist, frag nach, statt zu raten.
-> - Gib nur das JSON aus.
+> - Fehlt bei einem Fest oder Tag das Datum, finde es selbst heraus, bevor du nachfragst:
+>   - Nutze alles, was die Notizen hergeben: Name und Ort des Festes, Jahr, Wochentage („Fr“, „Sa+So“), Reihenfolge der Tage, Feiertage („Pfingstmontag“, „Tag der Deutschen Einheit“), Angaben wie „erstes Wochenende“ oder „letzter Tag“ und Daten von Festen davor und danach.
+>   - Such im Internet nach den Terminen des Festes in diesem Jahr (Website des Festes, der Gemeinde oder des Veranstalters, Zeitungsberichte). Viele Feste haben eine feste Regel, z. B. „immer am zweiten Wochenende im August“ oder „beginnt am Samstag vor dem 1. Mai“.
+>   - Ordne dann die einzelnen Tage zu: Sind z. B. fünf Tage notiert und das Fest lief von Freitag bis Dienstag, gehört der erste Eintrag zum Freitag.
+>   - Schreib bei jedem Tag, dessen Datum du erschlossen hast, in `note`, woher es stammt, z. B. „Datum erschlossen: Fest lief Fr–Di laut Website der Gemeinde“.
+>   - Fehlt das Jahr, nimm es aus dem Zusammenhang (Überschrift, Dateiname, Feste davor und danach). Stimmt der Wochentag in den Notizen mit dem gefundenen Datum nicht überein, prüf das Jahr noch einmal.
+> - Nur wenn du ein Datum so wirklich nicht herausfindest oder es mehrere gleich plausible Möglichkeiten gibt, frag nach, statt zu raten. Sammle dann alle offenen Fragen und stell sie auf einmal, jeweils mit dem, was du schon herausgefunden hast (z. B. „Volksfest Musterstadt: Für 2025 finde ich zwei Termine, das Frühlingsfest im Mai und das Herbstfest im September. Welches meinst du?“).
+> - Frag ebenso nach, wenn sonst etwas unklar ist.
+> - Wenn alles geklärt ist, gib nur das JSON aus.

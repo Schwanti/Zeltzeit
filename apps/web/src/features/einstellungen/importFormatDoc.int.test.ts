@@ -15,6 +15,14 @@ describe('[FA-DAT-09] Dokumentation des Import-Formats', () => {
     ]);
   });
 
+  it('die Anleitung für eine KI lässt fehlende Daten erst erschließen, dann nachfragen', () => {
+    const prompt = doc.split('## Anleitung für eine KI')[1] ?? '';
+    expect(prompt).toContain('Fehlt bei einem Fest oder Tag das Datum, finde es selbst heraus');
+    expect(prompt).toContain('Datum erschlossen');
+    expect(prompt).toContain('Nur wenn du ein Datum so wirklich nicht herausfindest');
+    expect(prompt).toContain('Wenn alles geklärt ist, gib nur das JSON aus.');
+  });
+
   it('die App verlinkt genau diese Anleitung', () => {
     expect(IMPORT_FORMAT_URL).toMatch(/\/docs\/IMPORTFORMAT\.md$/);
     expect(doc).toContain(IMPORT_FORMAT_URL);
