@@ -24,6 +24,17 @@ describe('[FA-APP-03] parseSettings', () => {
       theme: 'system',
       lastBackupAt: at('2026-09-01'),
       localDataAdoption: 'adopted',
+      endSuggestionDismissed: {},
     });
+  });
+
+  it('[FA-FEST-07] liest „Läuft noch“ je Fest, Kaputtes fällt auf leer zurück', () => {
+    const fest = '01900000-0000-7000-8000-000000000101';
+    expect(
+      parseSettings({ endSuggestionDismissed: { [fest]: '2026-07-05' } }).endSuggestionDismissed,
+    ).toEqual({ [fest]: '2026-07-05' });
+    expect(
+      parseSettings({ endSuggestionDismissed: { [fest]: 'gestern' } }).endSuggestionDismissed,
+    ).toEqual({});
   });
 });

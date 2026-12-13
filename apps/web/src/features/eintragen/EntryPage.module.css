@@ -306,3 +306,14 @@
   font-weight: var(--font-weight-strong);
   cursor: pointer;
 }
+
+/* Hinweis bei ungewöhnlichem Betrag (FA-BUC-11): ruhig, ohne Warnfarbe, nie blockierend. */
+.warning:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+}

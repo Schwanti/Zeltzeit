@@ -16,8 +16,16 @@ import { useFocusFirstError } from '../../ui/useFocusFirstError.ts';
 import styles from './FestForm.module.css';
 import { FEST_KIND_OPTIONS, payModelOptions } from './labels.ts';
 
+/** Vorhandenes Fest oder Vorlage für ein neues (FA-FEST-12). */
+export type FestFormInitial = Pick<
+  Fest,
+  'name' | 'kind' | 'payModel' | 'location' | 'organizer'
+> & {
+  readonly note?: string | null;
+};
+
 interface FestFormProps {
-  readonly initial?: Fest;
+  readonly initial?: FestFormInitial;
   /** Vorbelegung der Vergütung bei neuen Festen (FA-APP-03). */
   readonly defaultPayModel?: PayModel;
   readonly submitLabel: string;

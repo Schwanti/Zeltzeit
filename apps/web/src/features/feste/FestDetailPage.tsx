@@ -24,6 +24,7 @@ import { useUseCases } from '../../app/UseCasesContext.tsx';
 import { plural, t } from '../../i18n/index.ts';
 import { Plus } from 'lucide-react';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
+import { EndFestDialog } from './EndFestDialog.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
 import { formatDateRange, formatDay, formatMoney } from '../../ui/format.ts';
 import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
@@ -132,12 +133,6 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
     ...days.flatMap((day) => day.entries.map((entry) => entry.entryId)),
     ...festEntries.map((entry) => entry.id),
   ]).size;
-
-  const end = async (expectsBackPayment: boolean) => {
-    setDialog(null);
-    await useCases.changeFestStatus(fest.id, { type: 'end', expectsBackPayment });
-    showToast({ text: t(expectsBackPayment ? 'toast.awaiting' : 'toast.festClosed') });
-  };
 
   const deductions = [
     ...days.flatMap((day) =>
@@ -430,6 +425,12 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
           >
             {t('festDetail.edit')}
           </Link>
+          <Link
+            to={`/feste/neu?vorlage=${fest.id}`}
+            className={`${String(listStyles['row'])} ${String(listStyles['action'])}`}
+          >
+            {t('festDetail.copy')}
+          </Link>
           <button
             type="button"
             className={`${String(listStyles['row'])} ${String(listStyles['danger'])}`}
@@ -445,18 +446,9 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
       <EntryActionBar festId={fest.id} />
 
       {dialog === 'end' ? (
-        <ConfirmDialog
-          title={t('festDetail.end')}
-          message={t('festDetail.endQuestion', { name: fest.name })}
-          actions={[
-            {
-              label: t('festDetail.endYes'),
-              variant: 'primary',
-              onSelect: () => void end(true),
-            },
-            { label: t('festDetail.endNo'), onSelect: () => void end(false) },
-          ]}
-          onCancel={() => {
+        <EndFestDialog
+          fest={fest}
+          onClose={() => {
             setDialog(null);
           }}
         />

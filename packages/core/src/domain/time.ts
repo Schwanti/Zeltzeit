@@ -90,6 +90,15 @@ export function addDays(date: IsoDate, days: number): IsoDate {
   return toIsoDate(local);
 }
 
+/** Kalendertage von `from` bis `to` (negativ, wenn `to` davor liegt); unabhängig von Zeitumstellungen. */
+export function daysBetween(from: IsoDate, to: IsoDate): number {
+  const utc = (date: IsoDate) => {
+    const [year, month, day] = date.split('-').map(Number) as [number, number, number];
+    return Date.UTC(year, month - 1, day);
+  };
+  return Math.round((utc(to) - utc(from)) / 86_400_000);
+}
+
 /** Höchstens so viele Tage umfasst ein Datumsbereich (Schutz vor Tippfehlern im Jahr). */
 export const MAX_RANGE_DAYS = 62;
 

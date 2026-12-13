@@ -25,6 +25,9 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 - Auswertung mit Wahl „Alle | 2026 | 2025 …“: je Jahr Netto mit Vorjahresvergleich (laufendes Jahr bis heute, abgeschlossene Jahre ganz), Rangliste der Feste nach Ø/Tag, Netto oder Ø/Stunde, Einnahmen und Abzüge nach Art (FA-AUS-06, FA-AUS-07, FA-AUS-08)
 - „Feste im Vergleich“: Feste mit gleichem Namen aus verschiedenen Jahren nebeneinander, mit Veränderung des Ø Brutto/Tag in Euro und Prozent (FA-AUS-06, Regel 18)
 - „Dein Jahr“ führt direkt zur Auswertung dieses Jahres
+- „Heute“ schlägt „Fest beenden“ vor, wenn seit mehr als 3 Tagen nichts eingetragen wurde; „Läuft noch“ blendet den Vorschlag bis zum nächsten Eintrag aus (FA-FEST-07)
+- Im Fest-Detail „Neues Fest mit diesen Angaben“: Formular mit Name, Art, Vergütung, Ort und Veranstalter des früheren Festes, Jahreszahl im Namen aktuell (FA-FEST-12)
+- Hinweis vor dem Speichern bei ungewöhnlichen Beträgen (mehr als das Dreifache des Schnitts) und bei gleichem Betrag am selben Tag; „Trotzdem speichern“ speichert (FA-BUC-11)
 
 ### Entfernt
 

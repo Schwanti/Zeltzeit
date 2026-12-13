@@ -151,6 +151,7 @@ export const de = {
   'festDetail.shared': 'Anteil mehrerer Tage',
   'festDetail.hypothetical': 'theoretisch, zählt nicht',
   'festDetail.end': 'Fest beenden',
+  'festDetail.copy': 'Neues Fest mit diesen Angaben',
   'festDetail.close': 'Ohne Nachzahlung abschließen',
   'festDetail.reopen': 'Wieder öffnen',
   'festDetail.delete': 'Fest löschen',
@@ -161,6 +162,9 @@ export const de = {
     '„{name}“ wird mit {days} und {entries} gelöscht. Das lässt sich nicht rückgängig machen.',
   'festDetail.deleteConfirm': 'Endgültig löschen',
 
+  'today.idle': 'Seit {days} Tagen nichts eingetragen',
+  'today.idleQuestion': 'Ist das Fest vorbei? Beim Beenden fragt die App nach einer Nachzahlung.',
+  'today.stillRunning': 'Läuft noch',
   'today.title': 'Heute',
   'today.empty': 'Gerade läuft kein Fest.',
   'today.newFest': 'Neues Fest anlegen',
@@ -242,6 +246,11 @@ export const de = {
   'entry.estimated': 'Betrag ist geschätzt',
   'entry.taxInfo': 'Nur zur Info: zählt in keiner Summe, weil das Geld nie ausgezahlt wurde.',
   'entry.note': 'Notiz',
+  'entry.saveAnyway': 'Trotzdem speichern',
+  'entry.hint.high':
+    'Das ist mehr als das Dreifache deines Schnitts bei diesem Fest (Ø\u00a0{average}/Tag). Stimmt der Betrag?',
+  'entry.hint.duplicate':
+    'An diesem Tag gibt es schon eine Buchung mit diesem Betrag und dieser Art. Wirklich noch einmal?',
   'entry.save': 'Speichern',
   'entry.saveError': 'Speichern hat nicht geklappt.',
   'entry.dateRequired': 'Wähle ein Datum.',

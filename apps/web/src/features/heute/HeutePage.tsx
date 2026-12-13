@@ -4,15 +4,18 @@
  * mit einem Tap wählen (`?fest=<id>`). Ohne laufendes Fest bleibt oben nur eine schmale
  * Karte, damit „Dein Jahr“ gleich sichtbar ist.
  */
-import type { FestDetails, Id } from '@zeltzeit/core';
+import type { Fest, FestDetails, Id } from '@zeltzeit/core';
 import { Plus } from 'lucide-react';
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
 import { t } from '../../i18n/index.ts';
+import { Button } from '../../ui/Button.tsx';
 import { formatDay, formatMoney } from '../../ui/format.ts';
 import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
+import { EndFestDialog } from '../feste/EndFestDialog.tsx';
 import styles from './HeutePage.module.css';
 import { YearDashboard } from './YearDashboard.tsx';
 
@@ -24,11 +27,11 @@ export function HeutePage() {
   const query = useLiveQuery((uc) => uc.getToday(preferred as Id | undefined), preferred);
 
   if (query.status !== 'ready') return <LoadState query={query} />;
-  const { current, otherRunning } = query.data;
+  const { current, otherRunning, endSuggestion } = query.data;
 
   return (
     <>
-      {current ? <CurrentFest details={current} /> : <NoRunningFest />}
+      {current ? <CurrentFest details={current} idleDays={endSuggestion} /> : <NoRunningFest />}
 
       {otherRunning.length > 0 ? (
         <Section id="other-running" title={t('today.otherRunning')}>
@@ -92,7 +95,13 @@ function NoRunningFest() {
   );
 }
 
-function CurrentFest({ details }: { readonly details: FestDetails }) {
+function CurrentFest({
+  details,
+  idleDays,
+}: {
+  readonly details: FestDetails;
+  readonly idleDays: number | null;
+}) {
   const useCases = useUseCases();
   const { fest, figures, days } = details;
   const workday = useCases.currentWorkday();
@@ -148,6 +157,8 @@ function CurrentFest({ details }: { readonly details: FestDetails }) {
         </dl>
       </section>
 
+      {idleDays === null ? null : <EndSuggestion fest={fest} idleDays={idleDays} />}
+
       <Section id="fest-days" title={t('today.festDays')}>
         <ul className={listStyles['group']}>
           {todayOpen ? (
@@ -186,5 +197,48 @@ function CurrentFest({ details }: { readonly details: FestDetails }) {
         </ul>
       </Section>
     </>
+  );
+}
+
+/**
+ * Vorschlag „Fest beenden“ nach mehr als 3 Tagen ohne Eintrag (FA-FEST-07, Regel 21).
+ * „Läuft noch“ blendet ihn aus, bis wieder etwas eingetragen wird.
+ */
+function EndSuggestion({ fest, idleDays }: { readonly fest: Fest; readonly idleDays: number }) {
+  const useCases = useUseCases();
+  const [ending, setEnding] = useState(false);
+  return (
+    <section className={styles['suggestion']} aria-labelledby="end-suggestion">
+      <p id="end-suggestion" className={styles['suggestionText']}>
+        {t('today.idle', { days: idleDays })}
+      </p>
+      <p className={styles['label']}>{t('today.idleQuestion')}</p>
+      <div className={styles['suggestionActions']}>
+        <Button
+          className={styles['suggestionButton']}
+          onClick={() => {
+            setEnding(true);
+          }}
+        >
+          {t('festDetail.end')}
+        </Button>
+        <Button
+          className={styles['suggestionButton']}
+          onClick={() => {
+            void useCases.dismissEndSuggestion(fest.id);
+          }}
+        >
+          {t('today.stillRunning')}
+        </Button>
+      </div>
+      {ending ? (
+        <EndFestDialog
+          fest={fest}
+          onClose={() => {
+            setEnding(false);
+          }}
+        />
+      ) : null}
+    </section>
   );
 }

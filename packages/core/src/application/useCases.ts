@@ -39,6 +39,14 @@ import {
 } from '../domain/compare.ts';
 import { transitionFestStatus, type FestStatusEvent } from '../domain/festStatus.ts';
 import {
+  endSuggestion,
+  entryHints,
+  festTemplate,
+  lastActivity,
+  type EntryHint,
+  type FestTemplate,
+} from '../domain/hints.ts';
+import {
   defaultDailyCategory,
   type BaseRecord,
   type Category,
@@ -222,6 +230,8 @@ export interface FestDetails {
   readonly festEntries: Entry[];
   /** Zeitpunkt der letzten Eintragung, ohne Eintragungen der Anlage des Festes. */
   readonly lastActivityAt: Timestamp;
+  /** Regel 21: letzter Tag oder Arbeitstag der zuletzt angelegten Buchung. */
+  readonly lastActivity: IsoDate;
 }
 
 export type UpdateFestInput = Partial<CreateFestInput>;
@@ -233,6 +243,18 @@ export interface Today {
   readonly otherRunning: Fest[];
   /** Anzahl der Feste mit offener Nachzahlung (FA-ABR-04). */
   readonly awaitingBackPayment: number;
+  /** Regel 21: Tage ohne Aktivität beim aktuellen Fest, wenn „Fest beenden“ vorgeschlagen wird. */
+  readonly endSuggestion: number | null;
+}
+
+/** Eine Buchung für genau einen Tag, die vor dem Speichern geprüft wird (FA-BUC-11). */
+export interface CheckEntryInput {
+  readonly festId: Id;
+  readonly date: IsoDate;
+  readonly category: Category;
+  readonly amount: Cent;
+  /** Beim Bearbeiten die Buchung selbst. */
+  readonly entryId?: Id | null;
 }
 
 export interface FestListItem {
@@ -581,6 +603,7 @@ export function createUseCases(deps: Dependencies) {
       lastActivityAt: festEntries
         .map((entry) => entry.createdAt)
         .reduce((latest, at) => (at > latest ? at : latest), fest.createdAt),
+      lastActivity: lastActivity(fest, festShifts, festEntries),
     };
   };
 
@@ -952,11 +975,52 @@ export function createUseCases(deps: Dependencies) {
       running.sort((a, b) => b.lastActivityAt.localeCompare(a.lastActivityAt));
       const current =
         running.find((details) => details.fest.id === preferredFestId) ?? running[0] ?? null;
+      const dismissed = (await loadSettings()).endSuggestionDismissed;
       return {
         current,
         otherRunning: running.filter((details) => details !== current).map((d) => d.fest),
         awaitingBackPayment: all.filter((fest) => fest.status === 'awaiting_back_payment').length,
+        endSuggestion: current
+          ? endSuggestion({
+              status: current.fest.status,
+              lastActivity: current.lastActivity,
+              today: workdayOf(clock.now()),
+              dismissed: dismissed[current.fest.id] ?? null,
+            })
+          : null,
       };
+    },
+
+    /**
+     * „Läuft noch“ beim Vorschlag „Fest beenden“ (Regel 21): merkt die letzte Aktivität.
+     * Einträge für Feste, die nicht mehr laufen, fallen dabei weg.
+     */
+    async dismissEndSuggestion(festId: Id): Promise<void> {
+      const details = await loadDetails(await requireFest(festId));
+      const running = new Set(
+        (await fests.listByOwner(owner()))
+          .filter((fest) => fest.status === 'running')
+          .map((fest) => fest.id),
+      );
+      const kept = Object.entries((await loadSettings()).endSuggestionDismissed).filter(
+        ([id]) => running.has(id as Id) && id !== festId,
+      );
+      await saveSettings({
+        endSuggestionDismissed: Object.fromEntries([...kept, [festId, details.lastActivity]]),
+      });
+    },
+
+    /** Hinweise zu einer Buchung für einen Tag, bevor sie gespeichert wird (Regel 22). */
+    async checkEntry(input: CheckEntryInput): Promise<EntryHint[]> {
+      const { details, festShifts, festEntries } = await loadWithRecords(
+        await requireFest(input.festId),
+      );
+      return entryHints(details.fest, festShifts, festEntries, input);
+    },
+
+    /** Stammdaten für „Neues Fest mit diesen Angaben“ (Regel 23). */
+    async getFestTemplate(festId: Id): Promise<FestTemplate> {
+      return festTemplate(await requireFest(festId), yearOf(workdayOf(clock.now())));
     },
 
     /** Alle Feste mit Kennzahlen, Jahres- und Gesamtsummen (FA-AUS-03, FA-AUS-04). */
