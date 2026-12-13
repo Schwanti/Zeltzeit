@@ -42,7 +42,7 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
 
       <div className={styles['card']}>
         {yearSummary ? (
-          <Link to="/auswertung" className={styles['hero']}>
+          <Link to={`/auswertung?jahr=${String(year)}`} className={styles['hero']}>
             <span className={styles['label']}>{t('dashboard.netYear', { year })}</span>
             <span className={styles['heroNumber']} data-testid="dashboard-net">
               {formatMoney(yearSummary.net, yearSummary.hasEstimates)}
@@ -86,7 +86,7 @@ function DashboardView({ dashboard }: { readonly dashboard: Dashboard }) {
       <ul className={styles['list']}>
         {comparison ? (
           <Row
-            to="/auswertung"
+            to={`/auswertung?jahr=${String(year)}`}
             label={t('dashboard.comparison', { year: year - 1 })}
             value={
               comparison.percent === null

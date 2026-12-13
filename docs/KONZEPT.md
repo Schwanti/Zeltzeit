@@ -120,6 +120,9 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 15. **Vorjahresvergleich „bis heute“:** Netto des laufenden Jahres bis zum heutigen Kalendertag gegen Netto des Vorjahres bis zum selben Kalendertag (29. Februar zählt im Nicht-Schaltjahr als 28. Februar), jeweils nach Regel 14. Veränderung in Euro und Prozent; Prozent nur, wenn das Vorjahr größer als 0 ist.
 16. **Wochentags-Schnitt:** Ø Tageseinnahmen (Tageswerte nach Regel 8, ohne Fest-Posten) je Wochentag, nur über gearbeitete Tage.
 17. **Betrag aus Stunden × Stundenlohn** (Eingabehilfe, FA-BUC-10): Betrag = Stunden × Stundenlohn, kaufmännisch auf ganze Cent gerundet. Stunden werden als Dezimalzahl mit höchstens zwei Nachkommastellen („6,5“) oder als Stunden:Minuten („6:30“) eingegeben und intern in ganzen Sekunden gerechnet. Gespeichert wird nur der Betrag als Lohn-Buchung; die Rechnung steht in der Notiz, der Stundenlohn wird am Fest für die nächste Eingabe gemerkt.
+18. **Vergleich gleicher Feste über die Jahre:** Feste gelten als dasselbe Fest, wenn ihre Namen gleich sind; Groß- und Kleinschreibung, Leerzeichen am Rand und mehrfache Leerzeichen, Umlaute und ß (wie ihre Umschreibung) sowie Akzente zählen dabei nicht. Verglichen werden nur Namen, die in mindestens zwei verschiedenen Jahren (Regel 10) vorkommen. Je Fest stehen Ø Brutto/Tag (Regel 6), Arbeitstage und Netto, nach dem ersten Tag sortiert (ohne Tage nach dem Jahr). Die Veränderung ist Ø Brutto/Tag minus dem Ø Brutto/Tag des vorigen Festes mit diesem Namen, in Euro und ganzen Prozent; Prozent nur, wenn der vorige Wert größer als 0 ist; ohne Ø Brutto/Tag bei einem der beiden gibt es keine Veränderung.
+19. **Jahresvergleich in der Auswertung:** Ein Jahr wird mit dem Vorjahr verglichen, wenn das Vorjahr Feste hat (Regel 10). Für das **laufende Jahr** gilt Regel 15 (Netto bis heute). Für **andere Jahre** werden die ganzen Jahre verglichen: Netto, Brutto, Arbeitstage und Ø Netto/Tag (Netto ÷ Arbeitstage) nach Regel 10 und 11; die Veränderung des Netto in Euro und ganzen Prozent, Prozent nur, wenn das Netto des Vorjahres größer als 0 ist.
+20. **Kategorien im Jahr:** Je Kategorie die Summe der gezählten Buchungen (Regel 1) aller Feste des Jahres (Regel 10), getrennt nach Einnahmen und Ausgaben, absteigend nach Betrag; Sammelbuchungen zählen einmal voll (Regel 8), Fest-Posten zählen mit. Die Summe der Einnahmen ist das Brutto, die Summe der Ausgaben die Abzüge des Jahres. Eine Kategorie mit geschätzten Beträgen wird markiert. Einbehaltene Steuer steht getrennt als Info (Regel 12).
 
 ## 6. Anforderungen
 
@@ -139,7 +142,7 @@ Die vollständigen funktionalen und nicht-funktionalen Anforderungen mit Priorit
 | 2   | **Feste**         | Liste pro Jahr: Name, Zeitraum, Brutto, Netto, Ø/Tag, Status-Badge; Filter „Nachzahlung offen“                                                                                                                                                      |
 | 3   | **Fest-Detail**   | Kennzahlen, Tage mit Beträgen, Posten auf Fest-Ebene, Aktionen (Eintragen, Fest beenden, Bearbeiten)                                                                                                                                                |
 | 4   | **Eintragen**     | Großes Betragsfeld oben mit der Zahlentastatur des Handys, direkt darunter „Speichern“ (auch bei offener Tastatur erreichbar), Tag (Standard: heute), Kategorie (Standard aus dem Vergütungsmodell), Schalter „geschätzt“, Link „+ weiterer Posten“ |
-| 5   | **Auswertung**    | Jahressumme, Vorjahresvergleich, Ranking der Feste nach Ø/Tag bzw. Ø/Stunde                                                                                                                                                                         |
+| 5   | **Auswertung**    | Auswahl „Alle“ oder ein Jahr. Alle: Netto gesamt, Jahre, Feste im Vergleich über die Jahre (Regel 18). Jahr: Netto mit Vorjahresvergleich (Regel 19), Rangliste der Feste nach Ø/Tag, Netto oder Ø/Stunde, Einnahmen und Abzüge nach Kategorie (Regel 20) |
 | 6   | **Einstellungen** | Backup/Wiederherstellen, CSV-Export, Standardwerte (z. B. Vergütung)                                                                                                                                                                                |
 
 **Startseite mit Dashboard (Abschnitt „Dein Jahr“ auf „Heute“):**
@@ -161,7 +164,12 @@ Die Startseite bleibt zuerst ein Werkzeug für den Festabend: Das laufende Fest 
 
 Gestaltung nach den Regeln aus Abschnitt 7: Zahlen im Vordergrund, Listen mit feinen Linien statt Kacheln, Diagramme schlicht; das laufende Fest ist blau, die anderen Feste bekommen nach ihrem ersten Tag feste Farbtöne (zehn Töne, zuerst Orange, Türkis, Gelb, Rosa, Grün, Violett; erst ab dem elften Fest wiederholt sich ein Ton), damit sich die Abschnitte der Monatsbalken unterscheiden lassen. Jeder Wert ist auch als Text lesbar (kein Wert nur im Diagramm). Jeder Block führt per Tap zur passenden Detailansicht unter „Auswertung“. Ohne Daten erscheinen die Blöcke nicht; mit wenig Daten nur die sinnvollen (z. B. kein Vorjahresvergleich im ersten Jahr).
 
-Die Seite **„Auswertung“** bleibt die ausführliche Ansicht: alle Jahre, alle Feste als sortierbare Liste, alle Kennzahlen.
+Die Seite **„Auswertung“** bleibt die ausführliche Ansicht. Oben wählt man „Alle“ oder ein Jahr; die Wahl steht in der Adresse (`?jahr=2026`), damit „Dein Jahr“ direkt zum Jahr führt.
+
+- **Alle:** Netto über alle Jahre, darunter die Jahre mit Netto (ein Tipp wählt das Jahr) und **„Feste im Vergleich“**: Feste, die es in mindestens zwei Jahren gibt, je Jahr mit Ø Brutto/Tag, Arbeitstagen, Netto und der Veränderung des Ø Brutto/Tag zum vorigen Mal (Regel 18). Beantwortet „Lohnt sich dieses Fest wieder?“.
+- **Ein Jahr:** Netto des Jahres mit **Vorjahresvergleich** (Regel 19), die **Rangliste** der Feste mit Umschalter „Ø/Tag | Netto | Ø/Stunde“ (Standard Ø/Tag; Ø/Stunde nur, wenn mindestens ein Fest des Jahres vollständige Uhrzeiten hat; Feste ohne Wert stehen am Ende mit „–“; die Sortierung steht in der Adresse) und **Einnahmen und Abzüge nach Kategorie** mit der einbehaltenen Steuer als Info (Regel 20).
+
+Die Liste aller Feste nach Jahren steht unter „Feste“; die Auswertung wiederholt sie nicht.
 
 **Navigation:** untere Leiste mit vier Einträgen: Heute, Feste, Auswertung, Einstellungen. Fest-Detail und Eintragen öffnen sich darüber.
 
@@ -267,3 +275,6 @@ Im Repository stehen ausschließlich **erfundene Beispielfälle**. Sie decken di
 | T5  | Fr 250 € THEORETISCH, Sa 303 €                                    |                     303,00 €, 1 Arbeitstag | Theoretisch zählt nicht                                        |
 | T6  | Fest A 1.000 € + Fest B 2.000,01 € netto                          |                                 3.000,01 € | Jahressumme = Σ Netto der Feste, keine Rundung zwischendurch   |
 | T7  | Tage 909 €, Nachzahlung 50 €, einbehaltene Steuer 155 € (Info)    |                    959,00 € (Brutto 959 €) | Steuer-Info ändert keine Summe                                 |
+| T8  | Kellerfest A 2025: 3 Tage, 900 € brutto; „kellerfest  a“ 2026: 2 Tage, 660 € brutto |     Ø 300 €/Tag → Ø 330 €/Tag, +30 € (+10 %) | Gleiche Feste über Namen ohne Groß-/Kleinschreibung (Regel 18) |
+| T9  | 2025 Netto 2.000 €, 10 Arbeitstage; 2024 Netto 1.600 €, 8 Arbeitstage            | +400 € (+25 %), Ø Netto/Tag 200 € gegen 200 € | Ganzes Jahr gegen Vorjahr (Regel 19)                           |
+| T10 | Tag 300 €, Sammelbuchung 2 Tage 500 €, Nachzahlung 50 €, Unterkunft 80 €, Steuer 40 € | Tagesverdienst 800 €, Nachzahlung 50 €; Unterkunft 80 €; Steuer-Info 40 € | Kategorien im Jahr, Sammelbuchung einmal voll (Regel 20)       |

@@ -81,3 +81,7 @@ Gespeicherte Werte (Status, Kategorien, Arten) sind **stabile Schlüssel** in `s
 | Soll, Ist | `expected`, `actual` |
 | Enthält Schätzungen | `hasEstimates` |
 | Arbeitstag (endet 06:00) | `workday` |
+| Gleiches Fest (Name ohne Schreibweise) | `festNameKey` |
+| Feste im Vergleich | `festComparisons` |
+| Jahresvergleich | `YearComparison`, `FullYearComparison` |
+| Kategorien im Jahr | `categoryTotals` |

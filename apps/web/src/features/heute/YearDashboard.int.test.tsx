@@ -144,6 +144,11 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     await user.click(await screen.findByRole('link', { name: 'Alle Zahlen in der Auswertung' }));
     expect(router.state.location.pathname).toBe('/auswertung');
     expect(await screen.findByTestId('reports-total')).toHaveTextContent(/^1\.176,00/);
+    // [FA-AUS-06] Netto des Jahres führt zur Auswertung dieses Jahres.
+    await router.navigate('/');
+    await user.click(await screen.findByTestId('dashboard-net'));
+    expect(router.state.location.search).toBe('?jahr=2026');
+    expect(await screen.findByTestId('reports-year-net')).toBeInTheDocument();
   });
 
   it('[FA-DSH-01] „Einnahme“ und „Ausgabe“ stehen bei laufendem Fest nach dem Dashboard', async () => {

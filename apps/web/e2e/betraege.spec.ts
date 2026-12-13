@@ -84,6 +84,12 @@ test('[NFA-KOM-03] Beträge und Tage brechen bei 320 px nicht um', async ({ page
       page.getByTestId('reports-total'),
     ],
     [
+      'Auswertung Jahr',
+      () =>
+        page.getByRole('group', { name: 'Zeitraum' }).getByText('2026', { exact: true }).click(),
+      page.getByTestId('reports-ranking'),
+    ],
+    [
       'Fest-Detail',
       () => page.getByRole('link', { name: /Volksfest Musterstadt/ }).click(),
       page.getByTestId('net'),

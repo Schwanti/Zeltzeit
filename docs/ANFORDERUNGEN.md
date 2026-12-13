@@ -104,9 +104,9 @@ Fachlicher Hintergrund: Der Veranstalter behält einen Teil der Provision ein. D
 | FA-AUS-03 | Jahresübersicht: alle Feste mit Brutto, Netto, Ø/Tag, sortierbar; Jahressumme             |  M   | Jahressumme = Σ Netto der Feste                       |
 | FA-AUS-04 | Gesamtübersicht über alle Jahre                                                           |  M   | Summe pro Jahr und gesamt                             |
 | FA-AUS-05 | Summen mit geschätzten Anteilen sind gekennzeichnet                                       |  M   | Kennzeichnung „enthält Schätzungen“                   |
-| FA-AUS-06 | Vergleich mit dem Vorjahr: Jahressumme und gleichnamige Feste                             |  S   | „Kellerfest 2026 vs. 2025“ mit Differenz              |
-| FA-AUS-07 | Ranking der Feste nach Ø/Tag bzw. Ø/Stunde                                                |  S   | Sortierbare Liste                                     |
-| FA-AUS-08 | Aufschlüsselung nach Kategorien pro Jahr (z. B. Trinkgeld abgegeben gesamt)               |  S   | Summe pro Kategorie                                   |
+| FA-AUS-06 | Vergleich mit dem Vorjahr: Jahressumme und gleichnamige Feste                             |  S   | „Kellerfest 2026 vs. 2025“ mit Differenz des Ø Brutto/Tag (Regel 18); Jahr gegen Vorjahr, laufendes Jahr bis heute (Regel 19) |
+| FA-AUS-07 | Ranking der Feste nach Ø/Tag bzw. Ø/Stunde                                                |  S   | Umschalter Ø/Tag, Netto, Ø/Stunde (nur mit Uhrzeiten); Feste ohne Wert am Ende |
+| FA-AUS-08 | Aufschlüsselung nach Kategorien pro Jahr (z. B. Trinkgeld abgegeben gesamt)               |  S   | Summe pro Kategorie, Einnahmen = Brutto, Ausgaben = Abzüge (Regel 20) |
 | FA-AUS-09 | Verlauf als Diagramm (Monat/Jahr)                                                         |  K   | —                                                     |
 | FA-AUS-10 | Jahresbericht als Grundlage für die Steuererklärung (PDF/CSV)                             |  K   | Keine Steuerberatung, nur Aufbereitung                |
 

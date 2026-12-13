@@ -781,6 +781,104 @@ describe('[NFA-ERW-06] Use Cases', () => {
     });
   });
 
+  describe('[FA-AUS-06] [FA-AUS-07] [FA-AUS-08] getReport', () => {
+    async function threeYears() {
+      const app = setup();
+      const { useCases } = app;
+      const fest = async (name: string, days: [string, number][]) => {
+        const created = await useCases.createFest({ name, kind: 'cellar_festival' });
+        for (const [date, amount] of days) {
+          await useCases.addDayEntry({
+            festId: created.id,
+            date: isoDate(date),
+            amount: euro(amount),
+          });
+        }
+        return created;
+      };
+      await fest('Kellerfest Beispielhausen', [['2024-07-05', 400]]);
+      await fest('Kellerfest Beispielhausen', [
+        ['2025-07-04', 300],
+        ['2025-07-05', 300],
+      ]);
+      // Nach dem heutigen Kalendertag (11.09.): zählt im ganzen Jahr, nicht „bis heute“.
+      await fest('Volksfest Musterstadt', [['2025-09-20', 500]]);
+      const current = await fest('kellerfest beispielhausen', [
+        ['2026-07-03', 330],
+        ['2026-07-04', 330],
+      ]);
+      await useCases.addFestEntry({ festId: current.id, category: 'tip_out', amount: euro(20) });
+      await useCases.addFestEntry({
+        festId: current.id,
+        category: 'tax_withheld',
+        amount: euro(40),
+      });
+      return app;
+    }
+
+    it('liefert Jahre mit Kennzahlen, Vorjahresvergleich, Festen und Kategorien', async () => {
+      const { useCases } = await threeYears();
+
+      const report = await useCases.getReport();
+
+      expect(report.today).toBe('2026-09-11');
+      expect(report.total?.net).toBe(euro(2140));
+      expect(report.years.map((y) => [y.year, y.net, y.workdays, y.netPerDay])).toEqual([
+        [2026, euro(640), 2, euro(320)],
+        [2025, euro(1100), 3, cent(36_667)],
+        [2024, euro(400), 1, euro(400)],
+      ]);
+      const [y2026, y2025, y2024] = report.years;
+      // Laufendes Jahr: bis heute (Regel 15); andere Jahre: ganzes Jahr (Regel 19).
+      expect(y2026?.comparison).toEqual({
+        kind: 'untilToday',
+        current: euro(640),
+        previous: euro(600),
+        difference: euro(40),
+        percent: 7,
+      });
+      expect(y2025?.comparison).toMatchObject({
+        kind: 'fullYear',
+        difference: euro(700),
+        percent: 175,
+        previous: { net: euro(400), workdays: 1 },
+      });
+      expect(y2024?.comparison).toBeNull();
+      expect(y2025?.fests.map((f) => f.fest.name)).toEqual([
+        'Kellerfest Beispielhausen',
+        'Volksfest Musterstadt',
+      ]);
+      expect(y2026?.categories).toEqual({
+        income: [{ category: 'daily_earnings', amount: euro(660), hasEstimates: false }],
+        expense: [{ category: 'tip_out', amount: euro(20), hasEstimates: false }],
+        withheldTax: { category: 'tax_withheld', amount: euro(40), hasEstimates: false },
+      });
+    });
+
+    it('vergleicht gleiche Feste über die Jahre (Regel 18)', async () => {
+      const { useCases } = await threeYears();
+
+      const { comparisons } = await useCases.getReport();
+
+      expect(comparisons).toHaveLength(1);
+      expect(comparisons[0]?.fests.map((f) => [f.item.year, f.change])).toEqual([
+        [2024, null],
+        [2025, { difference: euro(-100), percent: -25 }],
+        [2026, { difference: euro(30), percent: 10 }],
+      ]);
+    });
+
+    it('ist ohne Feste leer', async () => {
+      const { useCases } = setup();
+      expect(await useCases.getReport()).toEqual({
+        today: '2026-09-11',
+        total: null,
+        years: [],
+        comparisons: [],
+      });
+    });
+  });
+
   describe('[FA-DAT-01] [FA-DAT-02] Backup', () => {
     async function filled() {
       const app = setup();

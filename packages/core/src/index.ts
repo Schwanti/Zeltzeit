@@ -195,6 +195,8 @@ export {
   type FestListItem,
   type ImportSummary,
   type Overview,
+  type Report,
+  type ReportYear,
   type Today,
   type UpdateFestInput,
   type UseCases,
@@ -215,6 +217,20 @@ export {
   type WeekdayAverage,
   type YearComparison,
 } from './domain/stats.ts';
+export {
+  categoryTotals,
+  changeOf,
+  compareFullYears,
+  festComparisons,
+  festNameKey,
+  type CategoryTotal,
+  type CategoryTotals,
+  type Change,
+  type ComparedFest,
+  type FestComparison,
+  type FullYearComparison,
+  type YearFiguresWithAverage,
+} from './domain/compare.ts';
 
 export {
   DEFAULT_SETTINGS,
