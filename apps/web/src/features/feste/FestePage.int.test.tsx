@@ -12,23 +12,32 @@ describe('Fest-Liste', () => {
     expect(screen.getByRole('link', { name: 'Neues Fest' })).toHaveAttribute('href', '/feste/neu');
   });
 
-  it('listet Feste mit Jahr, Status und Netto', async () => {
+  it('[FA-AUS-03] listet Feste mit Zeitraum, Status und Netto statt das Jahr zu wiederholen', async () => {
     const app = setupApp();
     const fest = await app.useCases.createFest({
       name: 'Kellerfest Beispielhausen',
       kind: 'cellar_festival',
     });
-    await app.useCases.addDayEntry({
-      festId: fest.id,
-      date: isoDate('2025-07-18'),
-      amount: euro(370),
-    });
+    for (const date of ['2025-07-18', '2025-07-19']) {
+      await app.useCases.addDayEntry({ festId: fest.id, date: isoDate(date), amount: euro(185) });
+    }
     await app.useCases.changeFestStatus(fest.id, { type: 'end', expectsBackPayment: false });
+    const oneDay = await app.useCases.createFest({ name: 'Hochzeit Muster', kind: 'wedding' });
+    await app.useCases.addDayEntry({
+      festId: oneDay.id,
+      date: isoDate('2025-06-14'),
+      amount: euro(120),
+    });
+    await app.useCases.createFest({ name: 'Noch ohne Tage', kind: 'wedding' });
 
     renderApp('/feste', app);
 
     const row = await screen.findByRole('link', { name: /Kellerfest Beispielhausen/ });
-    expect(within(row).getByText('2025 · Abgeschlossen')).toBeInTheDocument();
+    expect(within(row).getByText('Fr 18.07. – Sa 19.07. · Abgeschlossen')).toBeInTheDocument();
+    const single = screen.getByRole('link', { name: /Hochzeit Muster/ });
+    expect(within(single).getByText('Sa 14.06. · Läuft')).toBeInTheDocument();
+    const empty = screen.getByRole('link', { name: /Noch ohne Tage/ });
+    expect(within(empty).getByText('Läuft')).toBeInTheDocument();
     expect(row).toHaveTextContent(/370,00/);
     expect(row).toHaveAttribute('href', `/feste/${fest.id}`);
   });
@@ -129,7 +138,7 @@ describe('Fest-Liste', () => {
       renderApp('/feste?q=beispielhausen', await seed());
       const byOrganizer = await screen.findByRole('link', { name: /Weinfest/ });
       expect(
-        within(byOrganizer).getByText('2026 · Abgeschlossen · Verein Beispielhausen'),
+        within(byOrganizer).getByText('Fr 04.09. · Abgeschlossen · Verein Beispielhausen'),
       ).toBeInTheDocument();
 
       cleanup();

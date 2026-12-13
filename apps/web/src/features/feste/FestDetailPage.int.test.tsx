@@ -57,7 +57,7 @@ describe('[FA-AUS-01] Fest-Detail', () => {
     // [FA-AUS-01] Abzüge einzeln mit Herkunft und Summe.
     const deductions = within(screen.getByRole('region', { name: 'Abzüge' }));
     expect(
-      deductions.getByRole('link', { name: /Trinkgeld abgegeben.*Fr 11\.09\. · Küche/ }),
+      deductions.getByRole('link', { name: /Trinkgeld abgegeben.*Fr\s11\.09\. · Küche/ }),
     ).toHaveTextContent(/−11,00/);
     expect(deductions.getByTestId('deductions-total')).toHaveTextContent(/−11,00/);
 
@@ -67,6 +67,35 @@ describe('[FA-AUS-01] Fest-Detail', () => {
       'href',
       `/feste/${fest.id}/posten`,
     );
+  });
+
+  it('fasst Tage mit nur einer Einnahme zu einer Zeile zusammen, die zum Betrag führt', async () => {
+    const app = setupApp();
+    const uc = app.useCases;
+    const fest = await uc.createFest({ name: 'Volksfest Musterstadt', kind: 'folk_festival' });
+    const day = (date: string, amount: number, extra: object = {}) =>
+      uc.addDayEntry({ festId: fest.id, date: isoDate(date), amount: euro(amount), ...extra });
+    const { entry: plain } = await day('2026-09-11', 333);
+    const { entry: bonus } = await day('2026-09-12', 44, { category: 'bonus' });
+    await day('2026-09-13', 222, { note: 'Box 7' });
+    renderApp(`/feste/${fest.id}`, app);
+
+    const days = within(await screen.findByRole('region', { name: 'Tage' }));
+    // Übliche Kategorie: nur Tag und Betrag, ein Tipp führt zum Bearbeiten des Betrags.
+    const plainRow = days.getByRole('link', { name: /^Fr\s11\.09\./ });
+    expect(plainRow).toHaveAttribute('href', `/feste/${fest.id}/buchungen/${plain.id}`);
+    expect(plainRow).toHaveTextContent(/333,00/);
+    expect(days.queryByRole('link', { name: /^Tagesverdienst 333,00/ })).not.toBeInTheDocument();
+    // Andere Kategorie steht in der Unterzeile.
+    const bonusRow = days.getByRole('link', { name: /^Sa\s12\.09\./ });
+    expect(bonusRow).toHaveAttribute('href', `/feste/${fest.id}/buchungen/${bonus.id}`);
+    expect(within(bonusRow).getByText('Bonus')).toBeInTheDocument();
+    // Mit Notiz bleibt der Posten eine eigene Zeile unter dem Tag.
+    expect(days.getByRole('link', { name: /^So\s13\.09\./ })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/tage/'),
+    );
+    expect(days.getByRole('link', { name: /Tagesverdienst.*Box 7/ })).toBeInTheDocument();
   });
 
   it('[FA-FEST-05] beendet ein Fest mit erwarteter Nachzahlung', async () => {

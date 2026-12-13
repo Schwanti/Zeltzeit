@@ -54,13 +54,18 @@ test.describe('Navigation', () => {
       await page.evaluate((value) => {
         document.documentElement.style.setProperty('--safe-bottom', value);
       }, safeBottom);
-      const bar = await income.evaluate((el) =>
-        (el.parentElement as HTMLElement).getBoundingClientRect(),
-      );
+      // Neu messen, bis die Leiste gezeichnet ist: Direkt nach dem Wechsel auf die Fest-Seite
+      // kann sie für einen Moment noch ohne Maße sein.
+      const gap = async () => {
+        const bar = await income.evaluate((el) =>
+          (el.parentElement as HTMLElement).getBoundingClientRect(),
+        );
+        const navBox = await nav.evaluate((el) => el.getBoundingClientRect());
+        return Math.round(navBox.top) - Math.round(bar.bottom);
+      };
+      await expect.poll(gap, { message: `Abstand ${safeBottom}` }).toBe(0);
       const navBox = await nav.evaluate((el) => el.getBoundingClientRect());
-      const viewport = page.viewportSize();
-      expect(Math.round(bar.bottom), `Abstand ${safeBottom}`).toBe(Math.round(navBox.top));
-      expect(Math.round(navBox.bottom)).toBe(viewport?.height);
+      expect(Math.round(navBox.bottom)).toBe(page.viewportSize()?.height);
     }
   });
 });

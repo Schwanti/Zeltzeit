@@ -1,4 +1,4 @@
-import { act, screen } from '@testing-library/react';
+import { act, cleanup, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { isoDate, localTime } from '@zeltzeit/core';
 import { IN_MEMORY_OWNER_ID, euro } from '@zeltzeit/core/testing';
@@ -48,6 +48,36 @@ describe('[FA-BUC-07] Buchung bearbeiten', () => {
     expect((await app.useCases.getFestDetails(fest.id)).days.map((d) => d.date)).toEqual([
       '2026-09-12',
     ]);
+  });
+
+  it('[FA-SCH-08] führt von der Buchung eines Tages zu „Tag bearbeiten“', async () => {
+    const { app, fest, entry } = await prepare();
+    renderApp(`/feste/${fest.id}/buchungen/${entry.id}`, app);
+
+    expect(await screen.findByRole('link', { name: /Tag bearbeiten/ })).toHaveAttribute(
+      'href',
+      `/feste/${fest.id}/tage/${entry.shiftIds[0] ?? ''}`,
+    );
+  });
+
+  it('bietet bei Fest-Posten und Sammelbuchungen kein „Tag bearbeiten“', async () => {
+    const { app, fest } = await prepare();
+    const post = await app.useCases.addFestEntry({
+      festId: fest.id,
+      category: 'bonus',
+      amount: euro(55),
+    });
+    const { entry: multi } = await app.useCases.addMultiDayEntry({
+      festId: fest.id,
+      dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+      amount: euro(500),
+    });
+    for (const id of [post.id, multi.id]) {
+      renderApp(`/feste/${fest.id}/buchungen/${id}`, app);
+      expect(await screen.findByLabelText('Betrag')).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /Tag bearbeiten/ })).not.toBeInTheDocument();
+      cleanup();
+    }
   });
 
   it('zeigt bei Sammelbuchungen die Tage nur an', async () => {

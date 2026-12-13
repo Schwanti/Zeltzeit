@@ -29,6 +29,11 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ### Behoben
 
+- Beträge brechen nicht mehr mitten in der Zahl oder vor dem „€“ um, auch bei 320 px Breite und fünfstelligen Summen; fehlt der Platz, rutscht eine Kachel in die nächste Reihe, große Summen werden etwas kleiner (NFA-KOM-03)
+- „Ø“, „≈“ und Wochentag mit Datum („Di 28.07.“) stehen nie allein am Zeilenende
+- Fest-Detail: Tage mit nur einer Einnahme stehen in einer Zeile statt Tag plus gleichem Betrag darunter; ein Tipp führt zum Betrag, von dort geht es über „Tag bearbeiten“ zu Uhrzeiten, Rolle und „ausgefallen“
+- Fest-Liste zeigt den Zeitraum des Festes statt noch einmal das Jahr (FA-AUS-03)
+- Der Import nimmt die Vergütung „Pauschale“ nicht mehr an, die es bei neuen Festen nicht mehr gibt; Backups behalten sie (FA-DAT-09)
 - Alle Umschalter, Auswahl-Chips und Datumsfelder sind mindestens 44 px hoch, auch der Link zur Import-Anleitung (NFA-BAR-02)
 - Bei 200 % Systemschrift rutscht der Wert einer Zeile in eine zweite Zeile statt die Beschriftung zu überdecken; die Navigation kürzt lange Namen (NFA-BAR-04)
 - „Ø pro Wochentag“: Der stärkste Tag trägt den Zusatz „höchster Schnitt“, nicht nur die blaue Farbe (NFA-DES-08)

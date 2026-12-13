@@ -6,6 +6,7 @@
 import {
   NotFoundError,
   ZERO_CENT,
+  defaultDailyCategory,
   directionOf,
   subtractCents,
   type Category,
@@ -24,7 +25,7 @@ import { plural, t } from '../../i18n/index.ts';
 import { Plus } from 'lucide-react';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
-import { formatDay, formatMoney } from '../../ui/format.ts';
+import { formatDateRange, formatDay, formatMoney } from '../../ui/format.ts';
 import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
 import styles from './FestDetailPage.module.css';
@@ -53,6 +54,19 @@ export function FestDetailPage() {
   }
   if (query.status !== 'ready') return <LoadState query={query} />;
   return <FestDetail details={query.data} />;
+}
+
+/**
+ * Die eine Buchung eines Tages, wenn sie keine eigene Zeile braucht: genau eine Einnahme,
+ * bestätigt oder geschätzt, ohne Notiz und nicht über mehrere Tage verteilt. Dann zeigt
+ * die Tageszeile ihren Betrag und führt direkt zum Bearbeiten.
+ */
+function soleEntry(day: DayFigures) {
+  const [only] = day.entries;
+  if (day.entries.length !== 1 || !only) return null;
+  if (directionOf(only.category) !== 'income') return null;
+  if (only.isShared || only.note !== null || only.certainty === 'hypothetical') return null;
+  return only;
 }
 
 /** Betrag mit Vorzeichen nach Richtung: Ausgaben mit „−“, Info-Posten ohne (NFA-DES-08). */
@@ -104,16 +118,6 @@ function EntryRow({ to, category, amount, certainty, meta, nested = false }: Ent
   );
 }
 
-/** Zeitraum des Festes aus dem ersten und letzten Tag. */
-function dateRange(days: readonly DayFigures[]): string | null {
-  const first = days[0];
-  const last = days.at(-1);
-  if (!first || !last) return null;
-  return first.date === last.date
-    ? formatDay(first.date)
-    : `${formatDay(first.date)} \u2013 ${formatDay(last.date)}`;
-}
-
 type Dialog = 'end' | 'delete' | null;
 
 function FestDetail({ details }: { readonly details: FestDetails }) {
@@ -162,7 +166,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
       })),
   ];
   const otherFestEntries = festEntries.filter((entry) => directionOf(entry.category) !== 'expense');
-  const range = dateRange(days);
+  const range = formatDateRange(days[0]?.date ?? null, days.at(-1)?.date ?? null);
 
   return (
     <>
@@ -246,6 +250,35 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
               ]
                 .filter(Boolean)
                 .join(' · ');
+              const sole = soleEntry(day);
+              if (sole) {
+                const soleMeta = [
+                  dayMeta(day),
+                  sole.category === defaultDailyCategory(fest.payModel)
+                    ? null
+                    : categoryLabel(sole.category),
+                ]
+                  .filter(Boolean)
+                  .join(' · ');
+                return (
+                  <li key={day.shiftId}>
+                    <Link
+                      to={`${base}/buchungen/${sole.entryId}`}
+                      className={`${String(listStyles['row'])} ${String(styles['dayHead'])}`}
+                      data-cancelled={day.status === 'cancelled' ? 'true' : undefined}
+                    >
+                      <span className={listStyles['rowText']}>
+                        <span>{formatDay(day.date)}</span>
+                        {soleMeta ? <span className={listStyles['sub']}>{soleMeta}</span> : null}
+                      </span>
+                      <span className={listStyles['value']}>
+                        {formatMoney(sole.amount, sole.certainty === 'estimated')}
+                      </span>
+                      <Chevron />
+                    </Link>
+                  </li>
+                );
+              }
               return (
                 <li key={day.shiftId}>
                   <Link

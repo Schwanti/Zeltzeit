@@ -19,11 +19,13 @@ async function prepare() {
 }
 
 describe('[FA-SCH-08] Tag bearbeiten', () => {
-  it('öffnet den Tag aus dem Fest-Detail', async () => {
+  it('öffnet den Tag aus dem Fest-Detail über seine Buchung', async () => {
     const user = userEvent.setup();
     const { app, fest, sat } = await prepare();
     const { router } = renderApp(`/feste/${fest.id}`, app);
-    await user.click(await screen.findByRole('link', { name: /^Sa 12\.09\./ }));
+    await user.click(await screen.findByRole('link', { name: /^Sa\s12\.09\./ }));
+    expect(router.state.location.pathname).toBe(`/feste/${fest.id}/buchungen/${sat.entry.id}`);
+    await user.click(await screen.findByRole('link', { name: /Tag bearbeiten/ }));
     expect(router.state.location.pathname).toBe(`/feste/${fest.id}/tage/${sat.shift.id}`);
     expect(await screen.findByLabelText('Datum')).toHaveValue('2026-09-12');
   });

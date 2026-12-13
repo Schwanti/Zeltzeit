@@ -78,7 +78,7 @@ describe('Heute', () => {
     await app.useCases.createFest({ name: 'Hochzeit Familie Muster', kind: 'wedding' });
     renderApp('/', app);
     const open = await screen.findByRole('link', {
-      name: /Fr 11\.09\. · heute.*noch nichts eingetragen/,
+      name: /Fr\s11\.09\. · heute.*noch nichts eingetragen/,
     });
     expect(open).toHaveAttribute('href', expect.stringMatching(/\/eintragen$/));
     expect(screen.getByTestId('workdays')).toHaveTextContent('0');

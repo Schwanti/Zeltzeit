@@ -47,6 +47,16 @@ export const PAY_MODELS = ['commission', 'hourly', 'flat', 'mixed'] as const;
 export type PayModel = (typeof PAY_MODELS)[number];
 
 /**
+ * Vergütungen, die bei neuen Festen zur Wahl stehen (Formular und Import). Die Pauschale
+ * steht nicht mehr zur Wahl; vorhandene Feste und Backups behalten sie.
+ */
+export const SELECTABLE_PAY_MODELS = [
+  'commission',
+  'hourly',
+  'mixed',
+] as const satisfies readonly PayModel[];
+
+/**
  * Vergütung mit Stundenlohn: nur hier gibt es Stunden × Stundenlohn (Regel 9 und 17,
  * FA-BUC-10). Bei Endbetrag und Pauschale zählt nur der eingetragene Betrag.
  */

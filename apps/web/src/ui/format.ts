@@ -11,16 +11,25 @@ import { t, type MessageKey } from '../i18n/index.ts';
 const WEEKDAY = new Intl.DateTimeFormat('de-DE', { weekday: 'short' });
 const DAY_MONTH = new Intl.DateTimeFormat('de-DE', { day: '2-digit', month: '2-digit' });
 
-/** Kurzes Datum mit Wochentag, z. B. „Fr 11.09.“. */
+/** Kurzes Datum mit Wochentag, z. B. „Fr 11.09.“; Wochentag und Datum trennt keine Zeile. */
 export function formatDay(date: IsoDate): string {
   const [year, month, day] = date.split('-').map(Number) as [number, number, number];
   const local = new Date(year, month - 1, day);
-  return `${WEEKDAY.format(local).replace('.', '')} ${DAY_MONTH.format(local)}`;
+  return `${WEEKDAY.format(local).replace('.', '')}\u00a0${DAY_MONTH.format(local)}`;
+}
+
+/**
+ * Zeitraum aus erstem und letztem Tag, z. B. „Fr 11.09. – So 13.09.“; ein Tag allein ohne
+ * Strich, ohne Tage `null`.
+ */
+export function formatDateRange(first: IsoDate | null, last: IsoDate | null): string | null {
+  if (first === null || last === null) return null;
+  return first === last ? formatDay(first) : `${formatDay(first)} \u2013 ${formatDay(last)}`;
 }
 
 /** Betrag mit „≈“ für Schätzungen (NFA-DES-08). */
 export function formatMoney(amount: Cent, estimated = false): string {
-  return `${estimated ? '≈ ' : ''}${formatAmount(amount)}`;
+  return `${estimated ? '≈\u00a0' : ''}${formatAmount(amount)}`;
 }
 
 /** Differenz mit Vorzeichen, z. B. „+963,00 €“ oder „−12,00 €“. */

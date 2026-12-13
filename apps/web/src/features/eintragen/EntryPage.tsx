@@ -37,7 +37,7 @@ import {
 } from '@zeltzeit/core';
 import { Check, Clock, Pencil } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
@@ -944,6 +944,24 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
           ? t('entry.saveDays', { days: multiDates.length })
           : t('entry.save')}
       </Button>
+
+      {original?.shiftIds.length === 1 ? (
+        // Uhrzeiten, Rolle und „ausgefallen“ gehören zum Tag, nicht zur Buchung (FA-SCH-08).
+        <ul className={listStyles['group']}>
+          <li>
+            <Link
+              to={`/feste/${fest.id}/tage/${original.shiftIds[0] ?? ''}`}
+              className={listStyles['row']}
+            >
+              <span className={listStyles['rowText']}>
+                <span>{t('shift.title')}</span>
+                <span className={listStyles['sub']}>{t('entry.editDayHint')}</span>
+              </span>
+              <Chevron />
+            </Link>
+          </li>
+        </ul>
+      ) : null}
 
       {original ? (
         <Button

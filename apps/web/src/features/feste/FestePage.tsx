@@ -12,7 +12,7 @@ import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { t } from '../../i18n/index.ts';
 import { Chip, ChipGroup } from '../../ui/Chip.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
-import { formatMoney } from '../../ui/format.ts';
+import { formatDateRange, formatMoney } from '../../ui/format.ts';
 import { LoadState } from '../../ui/LoadState.tsx';
 import styles from './FestePage.module.css';
 import { festStatusLabel } from './labels.ts';
@@ -165,15 +165,16 @@ function YearGroup({ summary, items, showSum }: YearGroupProps) {
         {showSum ? <span>{formatMoney(summary.net, summary.hasEstimates)}</span> : null}
       </h2>
       <ul className={styles['list']}>
-        {items.map(({ fest, year, figures, hint }) => (
+        {items.map(({ fest, figures, firstDate, lastDate, hint }) => (
           <li key={fest.id}>
             <Link to={`/feste/${fest.id}`} className={styles['row']}>
               <span className={styles['text']}>
                 <span className={styles['name']}>{fest.name}</span>
                 <span className={styles['meta']}>
-                  {hint === null
-                    ? t('fests.meta', { year, status: festStatusLabel(fest.status) })
-                    : t('fests.metaHint', { year, status: festStatusLabel(fest.status), hint })}
+                  {/* Das Jahr steht schon in der Überschrift, hier der Zeitraum. */}
+                  {[formatDateRange(firstDate, lastDate), festStatusLabel(fest.status), hint]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </span>
               </span>
               <span className={styles['amount']}>

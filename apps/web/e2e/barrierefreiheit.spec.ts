@@ -46,7 +46,11 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await expect(page.getByTestId('net')).toBeVisible();
     await checkAccessibility(page, 'Fest-Detail');
 
+    // Ein Tag mit nur einem Betrag führt zur Buchung, von dort geht es zum Tag.
     await page.getByRole('region', { name: 'Tage' }).getByRole('link').first().click();
+    await expect(page.getByLabel('Betrag', { exact: true })).toBeVisible();
+    await checkAccessibility(page, 'Buchung bearbeiten');
+    await page.getByRole('link', { name: /Tag bearbeiten/ }).click();
     await expect(page.getByLabel('Datum')).toBeVisible();
     await checkAccessibility(page, 'Tag bearbeiten');
 

@@ -87,6 +87,9 @@ test('[NFA-BAR-02] Touch-Ziele sind mindestens 44 px hoch', async ({ page }) => 
 
   await page.getByRole('link', { name: 'Details zu Volksfest Musterstadt' }).click();
   await page.getByRole('region', { name: 'Tage' }).getByRole('link').first().click();
+  await expect(page.getByLabel('Betrag', { exact: true })).toBeVisible();
+  expect(await smallTargets(page), 'Buchung bearbeiten').toEqual([]);
+  await page.getByRole('link', { name: /Tag bearbeiten/ }).click();
   await expect(page.getByLabel('Datum')).toBeVisible();
   expect(await smallTargets(page), 'Tag bearbeiten').toEqual([]);
 

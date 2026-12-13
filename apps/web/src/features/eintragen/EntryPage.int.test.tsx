@@ -38,7 +38,7 @@ describe('[FA-BUC-01] Eintragen', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Eintragen' })).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Einnahme' })).toBeChecked();
-    expect(screen.getByRole('radio', { name: 'Heute, Fr 11.09.' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Heute, Fr\s11\.09\.$/ })).toBeChecked();
     expect(screen.getByTestId('category-value')).toHaveTextContent('Tagesverdienst');
 
     await tap(user, '480');
@@ -99,7 +99,7 @@ describe('[FA-BUC-01] Eintragen', () => {
     const user = userEvent.setup();
     const { app, fest } = await prepare();
     renderApp(`/feste/${fest.id}/eintragen`, app);
-    await user.click(await screen.findByRole('radio', { name: 'Gestern, Do 10.09.' }));
+    await user.click(await screen.findByRole('radio', { name: /^Gestern, Do\s10\.09\.$/ }));
     await tap(user, '350');
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('gross');
