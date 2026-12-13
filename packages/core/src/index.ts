@@ -25,6 +25,7 @@ export {
   MAX_RANGE_DAYS,
   WORKDAY_START_HOUR,
   addDays,
+  daysBetween,
   datesBetween,
   isIsoDate,
   isLocalTime,
@@ -198,6 +199,7 @@ export {
   type Report,
   type ReportYear,
   type Today,
+  type CheckEntryInput,
   type UpdateFestInput,
   type UseCases,
 } from './application/useCases.ts';
@@ -231,6 +233,18 @@ export {
   type FullYearComparison,
   type YearFiguresWithAverage,
 } from './domain/compare.ts';
+
+export {
+  HIGH_AMOUNT_FACTOR,
+  IDLE_DAYS,
+  MIN_WORKDAYS_FOR_AVERAGE,
+  endSuggestion,
+  entryHints,
+  festTemplate,
+  lastActivity,
+  type EntryHint,
+  type FestTemplate,
+} from './domain/hints.ts';
 
 export {
   DEFAULT_SETTINGS,

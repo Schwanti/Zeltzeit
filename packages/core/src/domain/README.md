@@ -85,3 +85,7 @@ Gespeicherte Werte (Status, Kategorien, Arten) sind **stabile Schlüssel** in `s
 | Feste im Vergleich | `festComparisons` |
 | Jahresvergleich | `YearComparison`, `FullYearComparison` |
 | Kategorien im Jahr | `categoryTotals` |
+| Letzte Aktivität eines Festes | `lastActivity` |
+| Vorschlag „Fest beenden“ | `endSuggestion` |
+| Hinweis bei ungewöhnlichem Betrag | `entryHints`, `EntryHint` (`high`, `duplicate`) |
+| Fest nach Vorlage | `festTemplate`, `FestTemplate` |

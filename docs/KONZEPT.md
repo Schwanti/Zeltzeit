@@ -80,7 +80,7 @@ LÄUFT ──„Fest beenden“──┬── Nachzahlung erwartet? ja ──�
 - Ein Fest wird über „Neues Fest“ angelegt und hat dann den Status LÄUFT. Schichten entstehen automatisch mit der ersten Buchung für ein Datum.
 - „Nachzahlung offen“ ist **optional**: Beim Beenden fragt die App, ob noch eine Nachzahlung kommt. Viele Feste haben keine, dann geht es direkt auf ABGESCHLOSSEN.
 - Wird eine Nachzahlung eingetragen, schlägt die App vor, das Fest abzuschließen.
-- Ist der letzte Eintrag eines laufenden Festes mehr als 3 Tage her, schlägt die App „Fest beenden“ vor.
+- Ist der letzte Eintrag eines laufenden Festes mehr als 3 Tage her, schlägt die App auf „Heute“ „Fest beenden“ vor (Regel 21).
 - Der Status ist reine Organisation und hat keinen Einfluss auf die Rechenregeln.
 
 **Kategorien:**
@@ -123,6 +123,9 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 18. **Vergleich gleicher Feste über die Jahre:** Feste gelten als dasselbe Fest, wenn ihre Namen gleich sind; Groß- und Kleinschreibung, Leerzeichen am Rand und mehrfache Leerzeichen, Umlaute und ß (wie ihre Umschreibung) sowie Akzente zählen dabei nicht. Verglichen werden nur Namen, die in mindestens zwei verschiedenen Jahren (Regel 10) vorkommen. Je Fest stehen Ø Brutto/Tag (Regel 6), Arbeitstage und Netto, nach dem ersten Tag sortiert (ohne Tage nach dem Jahr). Die Veränderung ist Ø Brutto/Tag minus dem Ø Brutto/Tag des vorigen Festes mit diesem Namen, in Euro und ganzen Prozent; Prozent nur, wenn der vorige Wert größer als 0 ist; ohne Ø Brutto/Tag bei einem der beiden gibt es keine Veränderung.
 19. **Jahresvergleich in der Auswertung:** Ein Jahr wird mit dem Vorjahr verglichen, wenn das Vorjahr Feste hat (Regel 10). Für das **laufende Jahr** gilt Regel 15 (Netto bis heute). Für **andere Jahre** werden die ganzen Jahre verglichen: Netto, Brutto, Arbeitstage und Ø Netto/Tag (Netto ÷ Arbeitstage) nach Regel 10 und 11; die Veränderung des Netto in Euro und ganzen Prozent, Prozent nur, wenn das Netto des Vorjahres größer als 0 ist.
 20. **Kategorien im Jahr:** Je Kategorie die Summe der gezählten Buchungen (Regel 1) aller Feste des Jahres (Regel 10), getrennt nach Einnahmen und Ausgaben, absteigend nach Betrag; Sammelbuchungen zählen einmal voll (Regel 8), Fest-Posten zählen mit. Die Summe der Einnahmen ist das Brutto, die Summe der Ausgaben die Abzüge des Jahres. Eine Kategorie mit geschätzten Beträgen wird markiert. Einbehaltene Steuer steht getrennt als Info (Regel 12).
+21. **Vorschlag „Fest beenden“:** Die letzte Aktivität eines Festes ist das Spätere von seinem letzten Tag und dem Arbeitstag (Ende um 06:00), an dem zuletzt eine Buchung angelegt wurde; ohne Buchungen zählt der Arbeitstag der Anlage. Liegt sie bei einem laufenden Fest mehr als 3 Tage vor dem heutigen Arbeitstag, schlägt die App „Fest beenden“ vor und nennt die Zahl der Tage. „Läuft noch“ blendet den Vorschlag aus, bis die letzte Aktivität später liegt als beim Ausblenden; gemerkt wird das auf dem Gerät.
+22. **Hinweis bei ungewöhnlichen Beträgen** (nie blockierend): Geprüft wird nur eine Buchung für genau einen Tag. (a) **Hoher Betrag:** Eine Einnahme, die mehr als das Dreifache des Ø Brutto/Tag (Regel 6) des Festes ist, wenn das Fest ohne diese Buchung mindestens 3 Arbeitstage hat. (b) **Doppelt:** Am selben Tag gibt es schon eine Buchung mit gleichem Betrag und gleicher Kategorie (Einnahme oder Ausgabe). Beim Bearbeiten zählt die Buchung selbst weder im Schnitt noch als Doppel.
+23. **Neues Fest nach Vorlage:** Übernommen werden Name, Art, Vergütung, Stundensatz, Ort und Veranstalter, nicht Notiz, Status, Tage und Buchungen. Steht im Namen eine Jahreszahl (19xx oder 20xx als eigenes Wort), wird sie durch das aktuelle Jahr ersetzt; sonst bleibt der Name gleich, damit der Vergleich nach Regel 18 greift.
 
 ## 6. Anforderungen
 
@@ -180,7 +183,7 @@ App öffnen → „Heute“: Volksfest Musterstadt · Tag 5
 → „Einnahme“ → 480 → Speichern
 ```
 
-**Neues Fest:** über „Neues Fest“ auf „Heute“ oder in der Fest-Liste. Name und Art sind Pflicht. Ort, Veranstalter, Vergütung und Notiz sind optional; Standard ist „Endbetrag (Provision und Trinkgeld)“. Ein Stundensatz wird nicht abgefragt; er wird beim ersten Eintragen mit „Stunden × Lohn“ am Fest gemerkt (Regel 17). Danach geht es zurück auf „Heute“.
+**Neues Fest:** über „Neues Fest“ auf „Heute“ oder in der Fest-Liste. Name und Art sind Pflicht. Ort, Veranstalter, Vergütung und Notiz sind optional; Standard ist „Endbetrag (Provision und Trinkgeld)“. Ein Stundensatz wird nicht abgefragt; er wird beim ersten Eintragen mit „Stunden × Lohn“ am Fest gemerkt (Regel 17). Danach geht es zurück auf „Heute“. Im Fest-Detail legt „Neues Fest mit diesen Angaben“ ein Fest nach Vorlage an (Regel 23): Das Formular ist ausgefüllt, angelegt wird erst nach dem Prüfen.
 
 **Lohn für mehrere Tage:** Beim Eintragen gibt es neben „Heute“, „Gestern“ und „Anderes Datum“ die Wahl „Mehrere Tage“ (Von–Bis). Der Betrag wird als Sammelbuchung gleichmäßig verteilt (Regel 8).
 
@@ -278,3 +281,5 @@ Im Repository stehen ausschließlich **erfundene Beispielfälle**. Sie decken di
 | T8  | Kellerfest A 2025: 3 Tage, 900 € brutto; „kellerfest  a“ 2026: 2 Tage, 660 € brutto |     Ø 300 €/Tag → Ø 330 €/Tag, +30 € (+10 %) | Gleiche Feste über Namen ohne Groß-/Kleinschreibung (Regel 18) |
 | T9  | 2025 Netto 2.000 €, 10 Arbeitstage; 2024 Netto 1.600 €, 8 Arbeitstage            | +400 € (+25 %), Ø Netto/Tag 200 € gegen 200 € | Ganzes Jahr gegen Vorjahr (Regel 19)                           |
 | T10 | Tag 300 €, Sammelbuchung 2 Tage 500 €, Nachzahlung 50 €, Unterkunft 80 €, Steuer 40 € | Tagesverdienst 800 €, Nachzahlung 50 €; Unterkunft 80 €; Steuer-Info 40 € | Kategorien im Jahr, Sammelbuchung einmal voll (Regel 20)       |
+| T11 | Tage 300 €, 320 €, 310 € (Ø 310 €/Tag); neue Einnahme 931 € bzw. 930 € | Hinweis „hoher Betrag“ bei 931 €, nicht bei 930 € | Mehr als das Dreifache, ab 3 Arbeitstagen (Regel 22) |
+| T12 | Letzter Tag Fr 03.07., letzte Buchung angelegt am 05.07.; heute 09.07. | Vorschlag „Fest beenden“, 4 Tage | Letzte Aktivität, mehr als 3 Tage (Regel 21) |

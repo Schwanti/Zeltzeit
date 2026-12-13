@@ -654,6 +654,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
         current: null,
         otherRunning: [],
         awaitingBackPayment: 0,
+        endSuggestion: null,
       });
     });
 
@@ -682,6 +683,96 @@ describe('[NFA-ERW-06] Use Cases', () => {
       const { useCases } = setup();
       await useCases.createFest({ name: 'Fest A', kind: 'folk_festival' });
       expect((await useCases.getToday(UNKNOWN_ID)).current?.fest.name).toBe('Fest A');
+    });
+  });
+
+  describe('[FA-FEST-07] Vorschlag „Fest beenden“', () => {
+    it('schlägt nach mehr als 3 Tagen ohne Aktivität vor; „Läuft noch“ hält bis zum nächsten Eintrag', async () => {
+      const { useCases, clock } = setup();
+      clock.set(new Date('2026-07-03T20:00:00'));
+      const fest = await useCases.createFest({
+        name: 'Volksfest Musterstadt',
+        kind: 'folk_festival',
+      });
+      await useCases.addDayEntry({ festId: fest.id, amount: euro(300) });
+
+      clock.set(new Date('2026-07-06T20:00:00'));
+      expect((await useCases.getToday()).endSuggestion).toBeNull();
+      clock.set(new Date('2026-07-07T20:00:00'));
+      expect((await useCases.getToday()).endSuggestion).toBe(4);
+
+      await useCases.dismissEndSuggestion(fest.id);
+      clock.set(new Date('2026-07-20T20:00:00'));
+      expect((await useCases.getToday()).endSuggestion).toBeNull();
+
+      // Ein neuer Eintrag hebt „Läuft noch“ auf; nach weiteren 3 Tagen kommt der Vorschlag wieder.
+      await useCases.addDayEntry({ festId: fest.id, amount: euro(310) });
+      expect((await useCases.getToday()).endSuggestion).toBeNull();
+      clock.set(new Date('2026-07-24T20:00:00'));
+      expect((await useCases.getToday()).endSuggestion).toBe(4);
+    });
+
+    it('vergisst „Läuft noch“ für Feste, die nicht mehr laufen', async () => {
+      const { useCases, clock } = setup();
+      clock.set(new Date('2026-07-03T20:00:00'));
+      const a = await useCases.createFest({ name: 'Fest A', kind: 'folk_festival' });
+      const b = await useCases.createFest({ name: 'Fest B', kind: 'folk_festival' });
+      await useCases.dismissEndSuggestion(a.id);
+      await useCases.changeFestStatus(a.id, { type: 'end', expectsBackPayment: false });
+      await useCases.dismissEndSuggestion(b.id);
+
+      expect((await useCases.getSettings()).endSuggestionDismissed).toEqual({
+        [b.id]: '2026-07-03',
+      });
+    });
+  });
+
+  describe('[FA-BUC-11] checkEntry', () => {
+    it('meldet hohe Beträge und Doppel, beim Bearbeiten ohne die Buchung selbst', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({
+        name: 'Volksfest Musterstadt',
+        kind: 'folk_festival',
+      });
+      const day = async (date: string, amount: number) =>
+        useCases.addDayEntry({ festId: fest.id, date: isoDate(date), amount: euro(amount) });
+      await day('2026-07-03', 300);
+      await day('2026-07-04', 320);
+      const { entry } = await day('2026-07-05', 310);
+      const check = (date: string, amount: number, entryId?: Id) =>
+        useCases.checkEntry({
+          festId: fest.id,
+          date: isoDate(date),
+          category: 'daily_earnings',
+          amount: euro(amount),
+          entryId: entryId ?? null,
+        });
+
+      expect(await check('2026-07-06', 931)).toEqual([{ kind: 'high', average: euro(310) }]);
+      expect(await check('2026-07-05', 310)).toEqual([{ kind: 'duplicate' }]);
+      expect(await check('2026-07-05', 310, entry.id)).toEqual([]);
+    });
+  });
+
+  describe('[FA-FEST-12] getFestTemplate', () => {
+    it('liefert die Stammdaten mit dem aktuellen Jahr im Namen', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({
+        name: 'Kellerfest Beispielhausen 2025',
+        kind: 'cellar_festival',
+        payModel: 'hourly',
+        location: 'Kellerberg',
+        note: 'nur Samstag',
+      });
+
+      expect(await useCases.getFestTemplate(fest.id)).toEqual({
+        name: 'Kellerfest Beispielhausen 2026',
+        kind: 'cellar_festival',
+        payModel: 'hourly',
+        hourlyRate: null,
+        location: 'Kellerberg',
+        organizer: null,
+      });
     });
   });
 

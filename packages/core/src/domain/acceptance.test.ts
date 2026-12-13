@@ -1,12 +1,13 @@
 /**
- * Abnahmefälle T1–T10 aus KONZEPT.md, Anhang A (TESTKONZEPT.md, Abschnitt 4.2).
+ * Abnahmefälle T1–T12 aus KONZEPT.md, Anhang A (TESTKONZEPT.md, Abschnitt 4.2).
  * Jede Änderung der Rechenregeln bekommt hier einen neuen Fall. Alle Daten sind erfunden.
  */
 import { describe, expect, it } from 'vitest';
 import { aFest, euro } from '../testing/builders.ts';
 import { calculateFest, dailyFigures, summarizeYears } from './calc.ts';
 import { categoryTotals, compareFullYears, festComparisons } from './compare.ts';
-import { isoDate } from './time.ts';
+import { endSuggestion, entryHints, lastActivity } from './hints.ts';
+import { isoDate, type Timestamp } from './time.ts';
 import { cent } from './money.ts';
 
 describe('Abnahmefälle der Rechenregeln (Konzept, Anhang A)', () => {
@@ -158,5 +159,42 @@ describe('Abnahmefälle der Rechenregeln (Konzept, Anhang A)', () => {
       ['accommodation', euro(80)],
     ]);
     expect(totals.withheldTax?.amount).toBe(euro(40));
+  });
+
+  it('[T11] Hinweis „hoher Betrag“ erst über dem Dreifachen des Ø Brutto/Tag', () => {
+    const { fest, shifts, entries } = aFest()
+      .day('2026-07-03', 300)
+      .day('2026-07-04', 320)
+      .day('2026-07-05', 310)
+      .build();
+    const check = (amount: number) =>
+      entryHints(fest, shifts, entries, {
+        date: isoDate('2026-07-06'),
+        category: 'daily_earnings',
+        amount: euro(amount),
+      });
+
+    expect(check(931)).toEqual([{ kind: 'high', average: euro(310) }]);
+    expect(check(930)).toEqual([]);
+  });
+
+  it('[T12] „Fest beenden“ nach mehr als 3 Tagen ohne Aktivität', () => {
+    const { fest, shifts, entries } = aFest().day('2026-07-03', 300).build();
+    const created = entries.map((entry) => ({
+      ...entry,
+      createdAt: '2026-07-05T20:00:00' as Timestamp,
+    }));
+
+    const last = lastActivity(fest, shifts, created);
+
+    expect(last).toBe('2026-07-05');
+    expect(
+      endSuggestion({
+        status: 'running',
+        lastActivity: last,
+        today: isoDate('2026-07-09'),
+        dismissed: null,
+      }),
+    ).toBe(4);
   });
 });

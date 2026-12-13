@@ -34,6 +34,7 @@ import {
   type Id,
   type IsoDate,
   type ShiftTimes,
+  type EntryHint,
 } from '@zeltzeit/core';
 import { Check, Clock, Pencil } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
@@ -228,6 +229,8 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
   const [shareError, setShareError] = useState<string>();
   const [error, setError] = useState<string>();
   const [saving, setSaving] = useState(false);
+  // Hinweis bei ungewöhnlichem Betrag (FA-BUC-11): gilt für genau diese Eingabe.
+  const [warning, setWarning] = useState<{ key: string; hints: EntryHint[] } | null>(null);
 
   const amountId = useId();
   const hoursId = useId();
@@ -357,6 +360,23 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
   };
 
   const parsedAmount = resolveAmount();
+
+  // Beim Bearbeiten lässt sich nur das Datum einer Tagesbuchung ändern.
+  const canChooseDate = level === 'day' && (!edit || editDates.length === 1);
+  /** Datum einer Buchung für genau einen Tag, sonst `null`: nur sie wird geprüft (Regel 22). */
+  const checkedDate = (dates: ResolvedDates): IsoDate | null => {
+    if (!canChooseDate) return null;
+    if (dates.kind === 'workday') return workday;
+    return dates.kind === 'single' ? dates.date : null;
+  };
+  const checkKey = (amount: Cent, date: IsoDate) => `${category}|${String(amount)}|${date}`;
+  const currentDate = checkedDate(canChooseDate ? resolveDates() : { kind: 'workday' });
+  const shownHints =
+    warning && parsedAmount.ok && currentDate
+      ? warning.key === checkKey(parsedAmount.value, currentDate)
+        ? warning.hints
+        : null
+      : null;
   const sharesOpen =
     manual && parsedAmount.ok
       ? subtractCents(
@@ -385,8 +405,6 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
         })
       : null;
     const fullNote = hourlyNote ? [hourlyNote, note.trim()].filter(Boolean).join(' · ') : note;
-    // Beim Bearbeiten lässt sich nur das Datum einer Tagesbuchung ändern.
-    const canChooseDate = level === 'day' && (!edit || editDates.length === 1);
     const dates: ResolvedDates = canChooseDate ? resolveDates() : { kind: 'workday' };
     if (dates.kind === 'invalid') {
       setError(dates.message);
@@ -408,6 +426,26 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
         return;
       }
       shares = collected;
+    }
+    // Ungewöhnlicher Betrag: einmal nachfragen, „Trotzdem speichern“ speichert (FA-BUC-11).
+    const hintDate = checkedDate(dates);
+    if (hintDate) {
+      const key = checkKey(parsed.value, hintDate);
+      if (warning?.key !== key) {
+        const hints = await useCases
+          .checkEntry({
+            festId: fest.id,
+            date: hintDate,
+            category,
+            amount: parsed.value,
+            entryId: original?.id ?? null,
+          })
+          .catch((): EntryHint[] => []); // Ein Hinweis darf das Speichern nie verhindern.
+        if (hints.length > 0) {
+          setWarning({ key, hints });
+          return;
+        }
+      }
     }
     setSaving(true);
     const common = {
@@ -939,10 +977,22 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
       </div>
       {category === 'tax_withheld' ? <p className={styles['hint']}>{t('entry.taxInfo')}</p> : null}
 
+      <div role="status" className={styles['warning']} data-testid="entry-warning">
+        {shownHints?.map((hint) => (
+          <p key={hint.kind}>
+            {hint.kind === 'high'
+              ? t('entry.hint.high', { average: formatMoney(hint.average) })
+              : t('entry.hint.duplicate')}
+          </p>
+        ))}
+      </div>
+
       <Button type="submit" variant="primary" fullWidth disabled={saving}>
-        {multiDates.length > 1 && !edit
-          ? t('entry.saveDays', { days: multiDates.length })
-          : t('entry.save')}
+        {shownHints
+          ? t('entry.saveAnyway')
+          : multiDates.length > 1 && !edit
+            ? t('entry.saveDays', { days: multiDates.length })
+            : t('entry.save')}
       </Button>
 
       {original?.shiftIds.length === 1 ? (

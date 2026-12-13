@@ -3,8 +3,8 @@
  * Die frühere Backup-Erinnerung ist durch automatische Sicherungen ersetzt (ADR 0013).
  */
 import { z } from 'zod';
-import { PAY_MODELS, type PayModel } from './model.ts';
-import { isTimestamp, type Timestamp } from './time.ts';
+import { PAY_MODELS, type Id, type PayModel } from './model.ts';
+import { isIsoDate, isTimestamp, type IsoDate, type Timestamp } from './time.ts';
 
 export const THEMES = ['system', 'light', 'dark'] as const;
 export type Theme = (typeof THEMES)[number];
@@ -21,6 +21,11 @@ export interface DeviceSettings {
    * übernommen, bewusst auf dem Gerät gelassen, oder noch nicht gefragt.
    */
   readonly localDataAdoption: 'adopted' | 'declined' | null;
+  /**
+   * „Läuft noch“ beim Vorschlag „Fest beenden“ (Regel 21): je Fest die letzte Aktivität
+   * beim Ausblenden. Nur auf diesem Gerät, keine Geld-Angabe.
+   */
+  readonly endSuggestionDismissed: Readonly<Record<Id, IsoDate>>;
 }
 
 export const DEFAULT_SETTINGS: DeviceSettings = {
@@ -28,6 +33,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   theme: 'system',
   lastBackupAt: null,
   localDataAdoption: null,
+  endSuggestionDismissed: {},
 };
 
 const timestamp = z.custom<Timestamp>(isTimestamp).nullable();
@@ -47,5 +53,10 @@ export function parseSettings(raw: unknown): DeviceSettings {
     theme: field(z.enum(THEMES), 'theme', DEFAULT_SETTINGS.theme),
     lastBackupAt: field(timestamp, 'lastBackupAt', null),
     localDataAdoption: field(z.enum(['adopted', 'declined']).nullable(), 'localDataAdoption', null),
+    endSuggestionDismissed: field(
+      z.record(z.string(), z.custom<IsoDate>(isIsoDate)) as z.ZodType<Record<Id, IsoDate>>,
+      'endSuggestionDismissed',
+      {},
+    ),
   };
 }
