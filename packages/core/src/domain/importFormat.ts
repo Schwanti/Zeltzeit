@@ -11,7 +11,7 @@ import {
   CERTAINTIES,
   FEST_KINDS,
   FEST_STATUSES,
-  PAY_MODELS,
+  SELECTABLE_PAY_MODELS,
   type Category,
   type Certainty,
   type FestKind,
@@ -87,7 +87,7 @@ const postInput = z.strictObject({
 const festInput = z.strictObject({
   name: text(100),
   kind: z.enum(FEST_KINDS).default('folk_festival'),
-  payModel: z.enum(PAY_MODELS).default('commission'),
+  payModel: z.enum(SELECTABLE_PAY_MODELS).default('commission'),
   status: z.enum(FEST_STATUSES).default('closed'),
   location: text(100).optional(),
   organizer: text(100).optional(),

@@ -73,7 +73,7 @@ test.describe('Eintragen', () => {
     await page.getByRole('button', { name: 'Speichern' }).click();
 
     // 250 + 600 + 37,50 = 887,50 brutto; −15 Abzug; Steuer zählt nicht.
-    await expect(page.getByTestId('gross')).toHaveText(/^≈ 887,50\s€$/);
+    await expect(page.getByTestId('gross')).toHaveText(/^≈\s887,50\s€$/);
     await expect(page.getByText('Läuft seit Fr 05.06.')).toBeVisible();
     await expect(page.getByTestId('workdays')).toHaveText('3');
     await expect(page.getByText('Netto', { exact: true }).locator('..')).toContainText('872,50');
@@ -85,7 +85,7 @@ test.describe('Eintragen', () => {
     await page.goBack();
 
     await page.reload();
-    await expect(page.getByTestId('gross')).toHaveText(/^≈ 887,50\s€$/);
+    await expect(page.getByTestId('gross')).toHaveText(/^≈\s887,50\s€$/);
   });
 
   test('[FA-BUC-10] Weihnachtsmarkt: Stunden × Stundenlohn, Satz wird gemerkt', async ({

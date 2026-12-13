@@ -66,6 +66,9 @@
   --font-size-title: 1.875rem; /* 30 px: großer Seitentitel */
   --font-size-number: 2.5rem; /* 40 px: Summen */
   --font-size-hero: 2.75rem; /* 44 px: wichtigste Zahl */
+  /* Obergrenze für Summen auf schmalen Bildschirmen: „≈ 12.345,67 €“ passt ab 320 px in
+     eine Karte, statt überzustehen oder umzubrechen (NFA-KOM-03). */
+  --font-size-number-fit: 10vw;
   --font-size-amount: 3.5rem; /* 56 px: Betragseingabe */
   --font-weight-regular: 400;
   --font-weight-strong: 600;

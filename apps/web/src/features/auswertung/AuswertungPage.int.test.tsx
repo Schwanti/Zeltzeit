@@ -39,11 +39,13 @@ describe('[FA-AUS-04] Auswertung', () => {
 
     const year2026 = within(screen.getByRole('region', { name: /^2026/ }));
     expect(screen.getByRole('heading', { name: /^2026/ })).toHaveTextContent(/940,00/);
-    expect(year2026.getByText(/^3 Feste · Brutto 951,00.€ · Abzüge 11,00.€$/)).toBeInTheDocument();
+    expect(
+      year2026.getByText(/^3 Feste · Brutto\s951,00.€ · Abzüge\s11,00.€$/),
+    ).toBeInTheDocument();
     expect(year2026.getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Hochzeit Muster1 Arbeitstag · Ø 333,00 €/Tag333,00 €',
-      'Volksfest Musterstadt2 Arbeitstage · Ø 303,00 €/Tag595,00 €',
-      'Ohne Tage0 Arbeitstage · Ø –/Tag12,00 €',
+      'Hochzeit Muster1 Arbeitstag · Ø\u00a0333,00 €/Tag333,00 €',
+      'Volksfest Musterstadt2 Arbeitstage · Ø\u00a0303,00 €/Tag595,00 €',
+      'Ohne Tage0 Arbeitstage · Ø\u00a0–/Tag12,00 €',
     ]);
     expect(screen.getByRole('heading', { name: /^2025/ })).toHaveTextContent(/404,00/);
   });

@@ -120,7 +120,7 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     );
     expect(awaiting.getByRole('link', { name: 'Frühlingsfest Musterstadt' })).toBeInTheDocument();
 
-    const weekdays = within(screen.getByRole('list', { name: 'Ø pro Wochentag' }));
+    const weekdays = within(screen.getByRole('list', { name: /^Ø\spro Wochentag$/ }));
     expect(weekdays.getAllByRole('listitem').map((li) => li.textContent)).toEqual([
       'Freitag1 Tag333,00 €',
       'Samstag1 Tag · höchster Schnitt505,00 €',
@@ -177,7 +177,7 @@ describe('[FA-DSH-01] Startseite mit Dashboard', () => {
     const { app } = await withData();
     renderApp('/', app);
 
-    const weekdays = within(await screen.findByRole('list', { name: 'Ø pro Wochentag' }));
+    const weekdays = within(await screen.findByRole('list', { name: /^Ø\spro Wochentag$/ }));
     const [friday, saturday] = weekdays.getAllByRole('listitem');
     expect(saturday).toHaveTextContent('höchster Schnitt');
     expect(friday).not.toHaveTextContent('höchster Schnitt');

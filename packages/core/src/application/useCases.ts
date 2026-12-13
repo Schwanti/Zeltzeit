@@ -231,6 +231,9 @@ export interface FestListItem {
   readonly fest: Fest;
   readonly year: number;
   readonly figures: FestFigures;
+  /** Erster und letzter Tag des Festes, `null` ohne Tage (Zeitraum in der Fest-Liste). */
+  readonly firstDate: IsoDate | null;
+  readonly lastDate: IsoDate | null;
 }
 
 /** Startseite „Dein Jahr“ (Konzept, Abschnitt 6a; FA-DSH-01 bis -12). */
@@ -924,7 +927,13 @@ export function createUseCases(deps: Dependencies) {
       const all = await fests.listByOwner(owner());
       const details = await Promise.all(all.map(loadDetails));
       const items = details
-        .map(({ fest, year, figures }) => ({ fest, year, figures }))
+        .map(({ fest, year, figures, days }) => ({
+          fest,
+          year,
+          figures,
+          firstDate: days[0]?.date ?? null,
+          lastDate: days.at(-1)?.date ?? null,
+        }))
         .sort((a, b) => b.year - a.year || b.fest.createdAt.localeCompare(a.fest.createdAt));
       return { fests: items, ...summarizeYears(items) };
     },

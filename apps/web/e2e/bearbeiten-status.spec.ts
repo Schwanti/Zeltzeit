@@ -22,12 +22,13 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
   test('[FA-BUC-07] [E2E-14] Buchung bearbeiten, löschen und zurückholen', async ({ page }) => {
     await festWithDay(page);
 
-    await page.getByRole('link', { name: /Tagesverdienst/ }).click();
+    // Ein Tag mit nur einem Betrag ist eine Zeile und führt direkt zur Buchung.
+    await page.getByRole('region', { name: 'Tage' }).getByRole('link').first().click();
     await tap(page, '334');
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByTestId('net')).toHaveText(/^334,00\s€$/);
 
-    await page.getByRole('link', { name: /Tagesverdienst/ }).click();
+    await page.getByRole('region', { name: 'Tage' }).getByRole('link').first().click();
     await page.getByRole('button', { name: 'Buchung löschen' }).click();
     await expect(page.getByText('Noch keine Tage eingetragen.')).toBeVisible();
     await page.getByRole('button', { name: 'Rückgängig' }).click();
@@ -40,6 +41,7 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
     await festWithDay(page);
 
     await page.getByRole('region', { name: 'Tage' }).getByRole('link').first().click();
+    await page.getByRole('link', { name: /Tag bearbeiten/ }).click();
     await page.getByLabel('Von').fill('18:00');
     await page.getByLabel('Bis').fill('01:30');
     await page.getByText('Abräumer', { exact: true }).click();
@@ -53,6 +55,7 @@ test.describe('Bearbeiten, Löschen und Fest-Status', () => {
     );
 
     await days.getByRole('link').first().click();
+    await page.getByRole('link', { name: /Tag bearbeiten/ }).click();
     await page.getByRole('button', { name: 'Tag löschen' }).click();
     await page.getByRole('dialog').getByRole('button', { name: 'Tag löschen' }).click();
     await expect(page.getByText('Noch keine Tage eingetragen.')).toBeVisible();

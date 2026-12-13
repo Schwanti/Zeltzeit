@@ -58,9 +58,10 @@
 }
 
 .net {
-  font-size: var(--font-size-number);
+  font-size: min(var(--font-size-number), var(--font-size-number-fit));
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
+  white-space: nowrap;
   line-height: 1.1;
 }
 
@@ -99,14 +100,18 @@
   color: var(--color-text);
 }
 
+/* Kacheln so breit wie ihr Inhalt; passt eine nicht mehr daneben, kommt sie in die
+   nächste Reihe. So bricht kein Betrag um (NFA-DES-01, NFA-KOM-03). */
 .tiles {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin: 0;
 }
 
 .tiles > div {
+  flex: 1 1 0;
+  min-width: min(100%, max-content);
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -124,6 +129,7 @@
   margin: 0;
   font-size: var(--font-size-md);
   font-weight: var(--font-weight-strong);
+  white-space: nowrap;
 }
 
 .dayHead[data-cancelled='true'] {

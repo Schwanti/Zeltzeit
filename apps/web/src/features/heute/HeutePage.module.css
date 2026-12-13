@@ -57,21 +57,25 @@
 }
 
 .hero {
-  font-size: var(--font-size-hero);
+  font-size: min(var(--font-size-hero), var(--font-size-number-fit));
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
+  white-space: nowrap;
   line-height: 1.1;
 }
 
+/* Kacheln so breit wie ihr Inhalt; passt eine nicht mehr daneben, kommt sie in die
+   nächste Reihe. So bricht kein Betrag um (NFA-DES-01, NFA-KOM-03). */
 .tiles {
-  display: grid;
-  /* Arbeitstage brauchen wenig Platz, Netto mit „≈“ und Tausenderpunkt am meisten. */
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr) minmax(0, 1.3fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-2);
   margin: 0;
 }
 
 .tiles > div {
+  flex: 1 1 auto;
+  min-width: min(100%, max-content);
   display: flex;
   flex-direction: column;
   gap: 2px;

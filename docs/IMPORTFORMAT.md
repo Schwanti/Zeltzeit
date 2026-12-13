@@ -60,7 +60,7 @@ Wie ein Tag, aber `dates` statt `date`: mindestens zwei verschiedene Tage.
 
 **`kind`:** `folk_festival` (Volksfest/Bierzelt), `cellar_festival` (Kellerfest), `wedding` (Hochzeit), `corporate_event` (Firmenfeier), `christmas_market` (Weihnachtsmarkt), `bar_service` (Ausschank), `other`
 
-**`payModel`:** `commission` (Endbetrag aus Provision und Trinkgeld), `hourly` (Lohn), `flat` (Pauschale), `mixed` (Provision und Lohn)
+**`payModel`:** `commission` (Endbetrag aus Provision und Trinkgeld), `hourly` (Stundenlohn und Trinkgeld), `mixed` (Provision und Lohn). Die frühere Pauschale (`flat`) nimmt der Import nicht mehr an; vorhandene Feste und Backups behalten sie.
 
 **`category`:**
 

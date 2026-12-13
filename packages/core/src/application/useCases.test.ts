@@ -748,6 +748,33 @@ describe('[NFA-ERW-06] Use Cases', () => {
       expect(overview.total.net).toBe(euro(883));
     });
 
+    it('[FA-AUS-03] nennt je Fest den ersten und letzten Tag', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Volksfest', kind: 'folk_festival' });
+      await useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-09-13'),
+        amount: euro(210),
+      });
+      await useCases.addDayEntry({
+        festId: fest.id,
+        date: isoDate('2026-09-11'),
+        amount: euro(303),
+      });
+      const empty = await useCases.createFest({ name: 'Noch ohne Tage', kind: 'wedding' });
+
+      const { fests } = await useCases.getOverview();
+
+      expect(fests.find((item) => item.fest.id === fest.id)).toMatchObject({
+        firstDate: '2026-09-11',
+        lastDate: '2026-09-13',
+      });
+      expect(fests.find((item) => item.fest.id === empty.id)).toMatchObject({
+        firstDate: null,
+        lastDate: null,
+      });
+    });
+
     it('meldet ein unbekanntes Fest', async () => {
       const { useCases } = setup();
       await expect(useCases.getFestDetails(UNKNOWN_ID)).rejects.toThrow(NotFoundError);
@@ -847,7 +874,7 @@ describe('[NFA-ERW-06] Use Cases', () => {
         {
           name: 'Hochzeit Familie Muster',
           kind: 'wedding',
-          payModel: 'flat',
+          payModel: 'hourly',
           status: 'running',
           days: [{ date: '2026-08-01', amount: 444 }],
         },

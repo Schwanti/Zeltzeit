@@ -2,6 +2,7 @@
 import {
   FEST_KINDS,
   PAY_MODELS,
+  SELECTABLE_PAY_MODELS,
   type Category,
   type FestKind,
   type FestStatus,
@@ -69,7 +70,6 @@ export const FEST_KIND_OPTIONS = FEST_KINDS.map((value) => ({
 }));
 /** Die Pauschale steht nur zur Wahl, wenn sie schon eingestellt ist; das Modell kennt sie weiter. */
 export const payModelOptions = (current?: PayModel) =>
-  PAY_MODELS.filter((model) => model !== 'flat' || model === current).map((value) => ({
-    value,
-    label: payModelLabel(value),
-  }));
+  PAY_MODELS.filter(
+    (model) => (SELECTABLE_PAY_MODELS as readonly PayModel[]).includes(model) || model === current,
+  ).map((value) => ({ value, label: payModelLabel(value) }));

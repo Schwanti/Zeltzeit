@@ -38,9 +38,10 @@
 }
 
 .heroNumber {
-  font-size: var(--font-size-number);
+  font-size: min(var(--font-size-number), var(--font-size-number-fit));
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-tight);
+  white-space: nowrap;
   line-height: 1.1;
 }
 

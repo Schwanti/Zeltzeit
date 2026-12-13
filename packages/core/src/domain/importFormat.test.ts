@@ -121,6 +121,14 @@ describe('[FA-DAT-09] Import-Format', () => {
     expect(errorOf(raw)).toBeInstanceOf(ImportError);
   });
 
+  it('lehnt die Vergütung „Pauschale“ ab, die bei neuen Festen nicht mehr zur Wahl steht', () => {
+    const error = errorOf(file([{ name: 'Fest', payModel: 'flat' }]));
+    expect(error.details).toHaveLength(1);
+    expect(error.details[0]).toMatch(/^fests\.0\.payModel: /);
+    expect(error.details[0]).toContain('"hourly"');
+    expect(error.details[0]).not.toContain('"flat"');
+  });
+
   it('nennt die Datei als Fundstelle, wenn die Struktur nicht stimmt', () => {
     expect(errorOf(null).details[0]).toMatch(/^\(Datei\): /);
   });
