@@ -138,19 +138,19 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen G
 
 ## M7 – Team-Feste (nach 1.0)
 
-Ergebnis: Ein Team, das in einen Geldbeutel arbeitet, teilt ein Fest. Die Kasse wird einmal eingetragen und zählt für alle, die an dem Tag da waren; Persönliches bleibt persönlich (ADR 0014, KONZEPT.md Regel 24, ANFORDERUNGEN.md 2.5c). Nicht blockiert durch M6-08, das aber nicht vergessen.
+Spec: #58. Ergebnis: Ein Team, das in einen Geldbeutel arbeitet, teilt ein Fest. Die Kasse wird einmal eingetragen und zählt für alle, die an dem Tag da waren; Persönliches bleibt persönlich (ADR 0014, KONZEPT.md Regel 24, ANFORDERUNGEN.md 2.5c). Nicht blockiert durch M6-08, das aber nicht vergessen.
 
 | Nr.   | Paket                                                                                                                                                       | Anforderungen                              |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| M7-01 | Core: Domänenmodell (Mitglied, `scope`, `beneficiaryId`, `days`), Schema-Version mit Migration, Regel 24 mit Abnahmetests T13–T15, Hinweis Dublette        | FA-TEAM-05, -06, -07, -09, -10, NFA-ERW-08 |
-| M7-02 | Datenbank: Migrationen `profiles`, `fest_members`, `fest_invites`, `fest_log`, neue Spalten, RLS über Mitgliedschaft, Funktionen `join_fest`, `leave_fest`, `remove_member`, `delete_shared_fest`; RLS-Tests | FA-KON-04, FA-TEAM-01, -03, -04, -08, -15 |
-| M7-03 | Abgleich und lokale Datenbank: Herunterladen nach Sichtbarkeit statt `ownerId`, Hochladen fremder Schichten, Zugriff verloren → Fest lokal entfernen; Abfragen über sichtbare Feste | FA-TEAM-16, FA-SYN-01, -02                 |
-| M7-04 | Teilen und Beitreten: Anzeigename, Einladungslink erzeugen und widerrufen, Beitritt, bestehendes Fest teilen (Vorschau), Beitritt mit eigenem Fest (Vorschau) | FA-TEAM-01, -02, -03, -12, -13             |
-| M7-05 | Eintragen im Team: für alle oder für ein Mitglied, Anwesenheit je Tag, Teambuchung über mehrere Tage, „eingetragen von“, Hinweis Dublette                    | FA-TEAM-05, -06, -07, -10, -16             |
-| M7-06 | Fest-Detail und Auswertung in der eigenen Sicht, Anwesende je Tag; gemeinsamer Status, persönlicher Merker „Nachzahlung offen“                               | FA-TEAM-09, -11                            |
-| M7-07 | Mitglieder: Liste, austreten, entfernen, private Kopie; Fest für alle löschen (nur Ersteller)                                                               | FA-TEAM-04, -14                            |
-| M7-08 | Protokoll „Änderungen“ je Team-Fest in der App                                                                                                              | FA-TEAM-15                                 |
-| M7-09 | E2E gegen lokale Supabase mit zwei Konten: teilen, beitreten, offline eintragen, Dublette, austreten                                                       | FA-TEAM-01, -02, -10, -14, -16             |
+| M7-01 | Core: Domänenmodell (Mitglied, `scope`, `beneficiaryId`, `days`), Schema-Version mit Migration, Regel 24 mit Abnahmetests T13–T15, Hinweis Dublette (#59) | FA-TEAM-05, -06, -07, -09, -10, NFA-ERW-08 |
+| M7-02 | Datenbank: Migrationen `profiles`, `fest_members`, `fest_invites`, `fest_log`, neue Spalten, RLS über Mitgliedschaft, Funktionen `join_fest`, `leave_fest`, `remove_member`, `delete_shared_fest`; RLS-Tests (#60) | FA-KON-04, FA-TEAM-01, -03, -04, -08, -15 |
+| M7-03 | Abgleich und lokale Datenbank: Herunterladen nach Sichtbarkeit statt `ownerId`, Hochladen fremder Schichten, Zugriff verloren → Fest lokal entfernen; Abfragen über sichtbare Feste (#61) | FA-TEAM-16, FA-SYN-01, -02                 |
+| M7-04 | Teilen und Beitreten: Anzeigename, Einladungslink erzeugen und widerrufen, Beitritt, bestehendes Fest teilen (Vorschau), Beitritt mit eigenem Fest (Vorschau) (#62) | FA-TEAM-01, -02, -03, -12, -13             |
+| M7-05 | Eintragen im Team: für alle oder für ein Mitglied, Anwesenheit je Tag, Teambuchung über mehrere Tage, „eingetragen von“, Hinweis Dublette (#63) | FA-TEAM-05, -06, -07, -10, -16             |
+| M7-06 | Fest-Detail und Auswertung in der eigenen Sicht, Anwesende je Tag; gemeinsamer Status, persönlicher Merker „Nachzahlung offen“ (#64) | FA-TEAM-09, -11                            |
+| M7-07 | Mitglieder: Liste, austreten, entfernen, private Kopie; Fest für alle löschen (nur Ersteller) (#65) | FA-TEAM-04, -14                            |
+| M7-08 | Protokoll „Änderungen“ je Team-Fest in der App (#66) | FA-TEAM-15                                 |
+| M7-09 | E2E gegen lokale Supabase mit zwei Konten: teilen, beitreten, offline eintragen, Dublette, austreten (#67) | FA-TEAM-01, -02, -10, -14, -16             |
 
 Offene Punkte vor dem Start: K-04, K-05, K-06 (ANFORDERUNGEN.md Abschnitt 5).
 
