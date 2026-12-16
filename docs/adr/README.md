@@ -17,5 +17,6 @@ Jede wichtige technische Entscheidung wird hier kurz festgehalten: Was wurde ent
 | [0011](0011-server-und-konten.md)          | Server und Konten mit Supabase, offline eintragen mit Sync    | angenommen |
 | [0013](0013-automatische-sicherungen.md)    | Automatische Sicherungen im Konto                             | angenommen |
 | [0012](0012-gestaltung-gruppierte-listen.md) | Gestaltung: gruppierte Listen im Stil einer iPhone-App      | angenommen |
+| [0014](0014-team-feste.md)                 | Team-Feste: ein Fest mit mehreren Konten teilen               | vorgeschlagen |
 
 Neue ADRs nach [Vorlage](0000-vorlage.md), fortlaufend nummeriert.

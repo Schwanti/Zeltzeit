@@ -3,6 +3,8 @@
 - **Status:** angenommen
 - **Datum:** 2026-11-30
 - **Ersetzt:** ADR 0001 in den Punkten „Daten nur lokal“ und „keine Konten“
+- **Ergänzt durch:** ADR 0014 (Team-Feste: Zugriff auch über Mitgliedschaft)
+- **Nachtrag 16.12.2026:** Die Google-Anmeldung steht inzwischen jedem offen; „Wer darf rein“ (Abschnitt 2) beschreibt den Stand zum Start.
 
 ## Kontext
 

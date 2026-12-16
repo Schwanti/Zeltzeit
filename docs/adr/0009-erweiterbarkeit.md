@@ -83,7 +83,7 @@ Weitere Festlegungen:
 1. **Backend:** `apps/api` mit Postgres-Adapter für dieselben Ports, gleiche Zod-Schemas als API-Vertrag.
 2. **Konten:** Anmeldung, `CurrentUser` liefert echte Nutzer, Server prüft `ownerId`.
 3. **Sync:** Änderungen seit dem letzten Stand austauschen (`updatedAt`/`rev`), Löschungen über `deletedAt`, Konflikte zunächst „letzte Änderung gewinnt“ pro Datensatz.
-4. **Mehrbenutzer-Funktionen:** z. B. Teams, gemeinsame Feste, Vergleiche, jeweils mit eigenem ADR.
+4. **Mehrbenutzer-Funktionen:** z. B. Teams, gemeinsame Feste, Vergleiche, jeweils mit eigenem ADR. Gemeinsame Feste: ADR 0014.
 
 ## Alternativen
 

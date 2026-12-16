@@ -14,7 +14,17 @@ Gespeicherte Werte (Status, Kategorien, Arten) sind **stabile Schlüssel** in `s
 | Sammelbuchung | `Entry` mit `shiftIds.length > 1` | Kein eigener Typ |
 | Verteilung einer Sammelbuchung | `distribution` | `'even'` \| `'manual'` |
 | Einstellungen | `Settings` | |
-| Besitzer eines Datensatzes | `ownerId` | ADR 0009 |
+| Besitzer eines Datensatzes | `ownerId` | ADR 0009; bei Buchungen in Team-Festen: wer sie eingetragen hat |
+| Team-Fest | `Fest` mit Mitgliedern | ADR 0014; kein eigener Typ |
+| Mitglied | `FestMember` | |
+| Einladung | `FestInvite` | |
+| Protokoll | `FestLog` | |
+| Anzeigename | `displayName` | |
+| Umfang einer Buchung | `scope` | `'team'` (Teambuchung) \| `'person'` (Einzelbuchung) |
+| Begünstigtes Mitglied | `beneficiaryId` | bei `scope = 'person'` |
+| Tage einer Teambuchung | `days` | `JJJJ-MM-TT`[] |
+| Anwesenheit | Schicht des Mitglieds mit `status = 'worked'` | Kein eigener Typ |
+| Nachzahlung offen (persönlich) | `awaitingBackPayment` | an `FestMember` |
 | Betrag in Cent | `Cent` | Branded Type, ADR 0002 |
 
 ## Basisfelder jedes Datensatzes (ADR 0009)
