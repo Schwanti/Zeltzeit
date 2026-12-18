@@ -211,6 +211,31 @@ describe('[FA-SYN-04] Abgleichsregeln in der Datenbank', () => {
     expect(await name()).toBe('höhere Revision, früher');
   });
 
+  it('[FA-BUC-10] speichert Stunden × Lohn nur gültig und nur bei einem Tag', async () => {
+    const fest = await insertFest(alice);
+    const insert = (hourly: unknown, shiftIds: string[]) =>
+      db.asUser(
+        alice,
+        `insert into public.entries (id, owner_id, created_at, updated_at, rev, fest_id, shift_ids, category, amount, certainty, hourly)
+         values ($1, $2, '${T0}', '${T0}', 1, $3, $4, 'wage', 7800, 'confirmed', $5)`,
+        [randomUUID(), alice, fest.id, shiftIds, hourly === null ? null : JSON.stringify(hourly)],
+      );
+    await insert({ seconds: 23400, rate: 1200 }, [randomUUID()]);
+    await insert(null, [randomUUID(), randomUUID()]);
+    for (const invalid of [
+      { seconds: 0, rate: 1200 },
+      { seconds: 1.5, rate: 1200 },
+      { seconds: 23400, rate: 12.5 },
+      { seconds: 23400 },
+      { seconds: '23400', rate: 1200 },
+    ]) {
+      await expect(insert(invalid, [randomUUID()])).rejects.toThrow(/check constraint/);
+    }
+    await expect(
+      insert({ seconds: 23400, rate: 1200 }, [randomUUID(), randomUUID()]),
+    ).rejects.toThrow(/check constraint/);
+  });
+
   it('prüft Geld als ganze Cent und Uhrzeiten paarweise', async () => {
     const fest = await insertFest(alice);
     await expect(

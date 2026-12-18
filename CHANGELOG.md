@@ -18,6 +18,7 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ### Neu
 
+- Lohn-Buchungen aus Stunden × Stundenlohn lassen sich wieder als Stunden und Stundenlohn bearbeiten: beide Werte bleiben an der Buchung gespeichert, das Fest-Detail zeigt die Rechnung am Tag. Ältere Buchungen mit der Rechnung in der Notiz werden beim Bearbeiten übernommen (FA-BUC-10, Regel 17)
 - Im Browser schlägt Zeltzeit vor, sich als App zu installieren: auf Android und am PC mit einem Tipp, auf dem iPhone und in Safari am Mac mit kurzer Anleitung; wegklickbar, in den Einstellungen unter „App installieren“ jederzeit erreichbar (FA-APP-07)
 - Lohn als Stunden × Stundenlohn eintragen: beide Felder in beliebiger Reihenfolge, Betrag wird sofort ausgerechnet; der Stundenlohn wird je Fest gemerkt. Der Gesamtbetrag geht weiterhin (FA-BUC-10, Regel 17)
 - Beginn und Ende der Schicht beim Eintragen unter „Mehr Angaben“, bei jeder Vergütung; vorhandene Zeiten sind vorausgefüllt (FA-BUC-13)

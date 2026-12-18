@@ -172,6 +172,7 @@ export class FestBuilder {
       amount: euro(amount),
       certainty: options.certainty ?? 'confirmed',
       distribution,
+      hourly: null,
       note: options.note ?? null,
     });
   }

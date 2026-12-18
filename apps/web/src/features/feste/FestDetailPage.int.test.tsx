@@ -98,6 +98,24 @@ describe('[FA-AUS-01] Fest-Detail', () => {
     expect(days.getByRole('link', { name: /Tagesverdienst.*Box 7/ })).toBeInTheDocument();
   });
 
+  it('[FA-BUC-10] zeigt die Rechnung Stunden × Lohn am Tag', async () => {
+    const app = setupApp();
+    const fest = await app.useCases.createFest({
+      name: 'Weinfest Beispielhausen',
+      kind: 'folk_festival',
+      payModel: 'hourly',
+    });
+    await app.useCases.addDayEntry({
+      festId: fest.id,
+      date: isoDate('2026-09-11'),
+      amount: euro(78),
+      hourly: { seconds: 23_400, rate: euro(12) },
+    });
+    renderApp(`/feste/${fest.id}`, app);
+    expect(await screen.findByText(/^Fr 11\.09\.$/)).toBeInTheDocument();
+    expect(screen.getByText(/6,5 Std\. × 12,00\s€/)).toBeInTheDocument();
+  });
+
   it('[FA-FEST-05] beendet ein Fest mit erwarteter Nachzahlung', async () => {
     const user = userEvent.setup();
     const { app, fest } = await sampleFest();

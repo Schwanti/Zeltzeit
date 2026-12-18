@@ -1,4 +1,5 @@
 import 'fake-indexeddb/auto';
+import { Dexie } from 'dexie';
 import { createUseCases, idSchema, isoDate, type Id } from '@zeltzeit/core';
 import { FixedClock, MemoryLogger, describeRepositoryContract, euro } from '@zeltzeit/core/testing';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -28,10 +29,10 @@ afterEach(async () => {
 describeRepositoryContract('Dexie (IndexedDB)', () => createDexieRepositories(freshDb()));
 
 describe('Dexie-Datenbank', () => {
-  it('[NFA-ZUV-04] Schema Version 1 bleibt unverändert', async () => {
+  it('[NFA-ZUV-04] Indizes von Version 1 bleiben unverändert', async () => {
     const db = freshDb();
     await db.open();
-    expect(db.verno).toBe(1);
+    expect(db.verno).toBe(2);
     const indexes = Object.fromEntries(
       db.tables.map((table) => [
         table.name,
@@ -39,6 +40,33 @@ describe('Dexie-Datenbank', () => {
       ]),
     );
     expect(indexes).toEqual(SCHEMA_V1);
+  });
+
+  it('[IT-DAT-07] [FA-BUC-10] Version 2 ergänzt Buchungen von Version 1 um leere Stunden', async () => {
+    // Beispiel-Datenbank in Version 1, wie sie auf Geräten vor der Änderung liegt.
+    const legacy = new Dexie('migration-v1');
+    legacy.version(1).stores(SCHEMA_V1);
+    const entry = {
+      id: '01900000-0000-7000-8000-000000000001',
+      ownerId: '01900000-0000-7000-8000-000000000002',
+      createdAt: '2026-09-11T20:00:00.000Z',
+      updatedAt: '2026-09-11T20:00:00.000Z',
+      deletedAt: null,
+      rev: 3,
+      festId: '01900000-0000-7000-8000-000000000003',
+      shiftIds: ['01900000-0000-7000-8000-000000000004'],
+      category: 'wage',
+      amount: 7800,
+      certainty: 'confirmed',
+      distribution: null,
+      note: '6,5 Std. × 12,00 €',
+    };
+    await legacy.table('entries').add(entry);
+    legacy.close();
+
+    const db = freshDb('migration-v1');
+    await db.open();
+    expect(await db.entries.get(entry.id as Id)).toEqual({ ...entry, hourly: null });
   });
 
   it('[NFA-ERW-11] erzeugt den lokalen Nutzer einmal und behält ihn', async () => {

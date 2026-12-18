@@ -1,8 +1,10 @@
 /** Anzeige-Formate der Oberfläche (de-DE). Rechnen passiert nur im Core. */
 import {
   formatAmount,
+  formatHours,
   type AmountParseError,
   type Cent,
+  type HourlyPay,
   type HoursError,
   type IsoDate,
 } from '@zeltzeit/core';
@@ -30,6 +32,14 @@ export function formatDateRange(first: IsoDate | null, last: IsoDate | null): st
 /** Betrag mit „≈“ für Schätzungen (NFA-DES-08). */
 export function formatMoney(amount: Cent, estimated = false): string {
   return `${estimated ? '≈\u00a0' : ''}${formatAmount(amount)}`;
+}
+
+/** Rechnung Stunden × Lohn, z. B. „6,5 Std. × 12,00 €“ (Regel 17). */
+export function formatHourly(hourly: HourlyPay): string {
+  return t('entry.hoursNote', {
+    hours: formatHours(hourly.seconds),
+    rate: formatMoney(hourly.rate),
+  });
 }
 
 /** Differenz mit Vorzeichen, z. B. „+963,00 €“ oder „−12,00 €“. */

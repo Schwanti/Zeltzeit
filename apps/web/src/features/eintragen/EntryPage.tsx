@@ -57,7 +57,12 @@ import { useFocusFirstError } from '../../ui/useFocusFirstError.ts';
 import sheetStyles from '../../ui/Sheet.module.css';
 import { categoryLabel } from '../feste/labels.ts';
 import styles from './EntryPage.module.css';
-import { inputFromCents, sanitizeAmountInput, sanitizeHoursInput } from './amountInput.ts';
+import {
+  hourlyForEdit,
+  inputFromCents,
+  sanitizeAmountInput,
+  sanitizeHoursInput,
+} from './amountInput.ts';
 
 export type EntryLevel = 'day' | 'fest';
 
@@ -192,23 +197,32 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
   const editDates = edit?.dates ?? [];
 
   const [input, setInput] = useState(original ? inputFromCents(original.amount) : '');
-  // Stunden × Lohn nur bei Festen mit Stundenlohn (FA-BUC-10) und nur beim Neuanlegen
-  // einer Einnahme für einen Tag; „Stundenlohn und Trinkgeld“ startet so, „Provision und
-  // Lohn“ mit dem Gesamtbetrag. Bei Endbetrag-Festen bleibt es beim Betrag allein.
+  // Beim Bearbeiten: gespeicherte Rechnung oder die aus der Notiz einer älteren Buchung.
+  const [stored] = useState(() => (original ? hourlyForEdit(original) : null));
+  // Stunden × Lohn nur bei Festen mit Stundenlohn (FA-BUC-10) und nur bei einer Einnahme
+  // für einen Tag; „Stundenlohn und Trinkgeld“ startet so, „Provision und Lohn“ mit dem
+  // Gesamtbetrag. Beim Bearbeiten startet es so, wie die Buchung erfasst wurde.
+  // Bei Endbetrag-Festen bleibt es beim Betrag allein.
   const [amountMode, setAmountMode] = useState<AmountMode>(
-    fest.payModel === 'hourly' ? 'hours' : 'total',
+    stored ? (stored.hourly ? 'hours' : 'total') : fest.payModel === 'hourly' ? 'hours' : 'total',
   );
-  const [hoursInput, setHoursInput] = useState('');
-  const [rateInput, setRateInput] = useState(
-    fest.hourlyRate === null ? '' : inputFromCents(fest.hourlyRate),
+  const [hoursInput, setHoursInput] = useState(
+    stored?.hourly ? formatHours(stored.hourly.seconds) : '',
   );
+  const [rateInput, setRateInput] = useState(() => {
+    const rate = stored?.hourly?.rate ?? fest.hourlyRate;
+    return rate === null ? '' : inputFromCents(rate);
+  });
   const hoursAvailable =
-    usesHourlyRate(fest.payModel) && level === 'day' && !edit && direction === 'income';
+    usesHourlyRate(fest.payModel) &&
+    level === 'day' &&
+    (!edit || edit.dates.length === 1) &&
+    direction === 'income';
   const mode: AmountMode = hoursAvailable ? amountMode : 'total';
   const [category, setCategory] = useState<Category>(
     original?.category ?? categories[0] ?? 'other_income',
   );
-  const [showMore, setShowMore] = useState(Boolean(original?.note) || estimatedInitially(original));
+  const [showMore, setShowMore] = useState(Boolean(stored?.note) || estimatedInitially(original));
   const [dateChoice, setDateChoice] = useState<DateChoice>(edit ? 'other' : 'today');
   const [otherDate, setOtherDate] = useState<string>(
     editDates.length === 1 ? (editDates[0] ?? '') : '',
@@ -216,7 +230,7 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
   const [rangeFrom, setRangeFrom] = useState('');
   const [rangeTo, setRangeTo] = useState('');
   const [estimated, setEstimated] = useState(original?.certainty === 'estimated');
-  const [note, setNote] = useState(original?.note ?? '');
+  const [note, setNote] = useState(stored?.note ?? original?.note ?? '');
   // Uhrzeiten: bis zur ersten Eingabe zeigen die Felder, was am gewählten Tag gespeichert ist.
   const [timesInput, setTimesInput] = useState<{ start: string; end: string } | null>(null);
   const [timesError, setTimesError] = useState<string>();
@@ -397,14 +411,6 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
       focusFirstError();
       return;
     }
-    // Die Rechnung bleibt in der Notiz nachvollziehbar, z. B. „6,5 Std. × 13,50 €“.
-    const hourlyNote = parsed.hourly
-      ? t('entry.hoursNote', {
-          hours: formatHours(parsed.hourly.seconds),
-          rate: formatMoney(parsed.hourly.rate),
-        })
-      : null;
-    const fullNote = hourlyNote ? [hourlyNote, note.trim()].filter(Boolean).join(' · ') : note;
     const dates: ResolvedDates = canChooseDate ? resolveDates() : { kind: 'workday' };
     if (dates.kind === 'invalid') {
       setError(dates.message);
@@ -457,8 +463,10 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
         : original?.certainty === 'hypothetical'
           ? ('hypothetical' as const)
           : ('confirmed' as const),
-      note: fullNote,
+      note,
     };
+    // Die Rechnung gehört zur Buchung, aber nur bei genau einem Tag (Regel 17).
+    const hourly = dates.kind === 'multi' ? null : (parsed.hourly ?? null);
     try {
       if (original) {
         await useCases.updateEntry(original.id, {
@@ -466,6 +474,7 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
           category,
           certainty: common.certainty,
           note,
+          hourly,
           ...(dates.kind === 'single' ? { date: dates.date } : {}),
           ...(editDates.length > 1 ? { shares } : {}),
           ...(times.times === undefined ? {} : { times: times.times }),
@@ -485,14 +494,15 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
       else {
         const day = {
           ...common,
+          hourly,
           ...(dates.kind === 'single' ? { date: dates.date } : {}),
           ...(times.times === undefined ? {} : { times: times.times }),
         };
         await useCases.addDayEntry(day);
       }
       // Stundenlohn am Fest merken und beim nächsten Mal vorschlagen (FA-BUC-10).
-      if (parsed.hourly && parsed.hourly.rate !== fest.hourlyRate) {
-        await useCases.updateFest(fest.id, { hourlyRate: parsed.hourly.rate });
+      if (hourly && hourly.rate !== fest.hourlyRate) {
+        await useCases.updateFest(fest.id, { hourlyRate: hourly.rate });
       }
       if (category === 'back_payment' && fest.status === 'awaiting_back_payment') {
         // FA-FEST-06: nach der Nachzahlung das Abschließen anbieten.

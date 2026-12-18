@@ -122,6 +122,27 @@ describe('[NFA-ERW-08] Schemas', () => {
       ]);
     });
 
+    it('[FA-BUC-10] Stunden × Lohn: ganze Sekunden, gültiger Stundenlohn, nur bei einem Tag', () => {
+      const hourly = { seconds: 23_400, rate: 1200 };
+      expect(entrySchema.parse({ ...entry, hourly }).hourly).toEqual(hourly);
+      expect(
+        issues(entrySchema.safeParse({ ...entry, hourly: { ...hourly, seconds: 0 } })),
+      ).toEqual(['hourly.seconds']);
+      expect(
+        issues(entrySchema.safeParse({ ...entry, hourly: { ...hourly, seconds: 1.5 } })),
+      ).toEqual(['hourly.seconds']);
+      expect(issues(entrySchema.safeParse({ ...entry, hourly: { ...hourly, rate: 0 } }))).toEqual([
+        'hourly.rate',
+      ]);
+      expect(issues(entrySchema.safeParse({ ...evenEntry, hourly }))).toEqual(['hourly']);
+    });
+
+    it('[FA-BUC-10] ältere Buchungen ohne Stunden-Rechnung bleiben gültig', () => {
+      const legacy: Record<string, unknown> = { ...entry };
+      delete legacy['hourly'];
+      expect(entrySchema.parse(legacy).hourly).toBeNull();
+    });
+
     it('[FA-BUC-04] manuelle Anteile müssen den Betrag exakt ergeben', () => {
       expect(issues(entrySchema.safeParse({ ...manualEntry, amount: 64_100 }))).toEqual([
         'distribution',
