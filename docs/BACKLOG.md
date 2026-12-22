@@ -152,7 +152,7 @@ Spec: #58. Ergebnis: Ein Team, das in einen Geldbeutel arbeitet, teilt ein Fest.
 | M7-08 | Protokoll „Änderungen“ je Team-Fest in der App (#66) | FA-TEAM-15                                 |
 | M7-09 | E2E gegen lokale Supabase mit zwei Konten: teilen, beitreten, offline eintragen, Dublette, austreten (#67) | FA-TEAM-01, -02, -10, -14, -16             |
 
-Offene Punkte vor dem Start: K-04, K-05, K-06 (ANFORDERUNGEN.md Abschnitt 5).
+Die Punkte K-04 bis K-06 sind entschieden (ANFORDERUNGEN.md Abschnitt 5).
 
 **Pull Requests:** Fundament (M7-01, M7-02, M7-03) · Teilen und Eintragen (M7-04, M7-05, M7-06) · Mitglieder und Protokoll (M7-07, M7-08, M7-09)
 

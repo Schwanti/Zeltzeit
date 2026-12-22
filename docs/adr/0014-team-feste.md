@@ -1,6 +1,6 @@
 # 0014 – Team-Feste: ein Fest mit mehreren Konten teilen
 
-- **Status:** vorgeschlagen
+- **Status:** angenommen
 - **Datum:** 2026-12-16
 - **Ergänzt:** ADR 0011 (Zugriff nicht mehr nur über `owner_id`), ADR 0009 (Ausbaupfad Punkt 4)
 
@@ -84,7 +84,7 @@ Die fachlichen Entscheidungen sind im Gespräch vom 16.12.2026 gefallen und in K
 
 - Neue Migrationen mit RLS-Tests für jede Tabelle und jede Datenbankfunktion, auch für die Sichtbarkeit von Einzelbuchungen und Protokoll (CLAUDE.md Regel 8a).
 - CLAUDE.md Regel 8a, FA-KON-04 und ADR 0011 (Abschnitt 1, Row Level Security) gelten in der erweiterten Form: eigene Zeile oder Mitglied.
-- Backup und CSV-Export enthalten geteilte Feste in der Sicht des Exportierenden (offener Punkt K-06).
+- Backup und CSV-Export enthalten geteilte Feste in der Sicht des Exportierenden (K-06, entschieden).
 - Beitreten, Austreten und Entfernen brauchen Netz; Eintragen in geteilten Festen geht offline wie bisher.
 - Da sich jeder mit Google anmelden kann, werden Datenschutzerklärung, Impressum und Konto löschen (M6-08) wichtiger; sie blockieren das Teilen aber nicht.
 - Umsetzung in Meilenstein M7 (BACKLOG.md).
