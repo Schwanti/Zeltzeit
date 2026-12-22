@@ -4,6 +4,10 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ## [Unveröffentlicht]
 
+## [1.0.0] – 2026-12-22
+
+Erste stabile Version, geprüft auf echten Geräten (TESTKONZEPT.md, Abschnitt 7). Aufgeführt sind die Änderungen seit 0.9.0.
+
 ### Geändert
 
 - Neue Gestaltung im Stil einer iPhone-App, ruhig und reduziert: graue Fläche, weiße Gruppen, große Titel, Dunkelmodus angepasst (ADR 0012)
@@ -95,5 +99,6 @@ Erste vollständige Fassung. Version 1.0.0 folgt nach der Prüfung auf echten Ge
 - Hell und Dunkel, Vergütung bei neuen Festen voreinstellbar
 - Content Security Policy, geprüft auf Barrierefreiheit nach WCAG 2.2 AA
 
-[Unveröffentlicht]: https://github.com/Schwanti/Zeltzeit/compare/v0.9.0...HEAD
-[0.9.0]: https://github.com/Schwanti/Zeltzeit/releases/tag/v0.9.0
+[Unveröffentlicht]: https://github.com/Schwanti/Zeltzeit/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/Schwanti/Zeltzeit/releases/tag/v1.0.0
+[0.9.0]: https://github.com/Schwanti/Zeltzeit/tree/b549d3fbd61b7d518f11338ed075f30d9f21dde7
