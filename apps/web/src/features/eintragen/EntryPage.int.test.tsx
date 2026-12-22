@@ -1,4 +1,4 @@
-import { act, cleanup, screen, within } from '@testing-library/react';
+import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent, { type UserEvent } from '@testing-library/user-event';
 import { localTime, type Fest } from '@zeltzeit/core';
 import { IN_MEMORY_OWNER_ID, euro } from '@zeltzeit/core/testing';
@@ -402,7 +402,11 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
     async (payModel) => {
       const { app, fest } = await prepare({ payModel });
       renderApp(`/feste/${fest.id}/eintragen`, app);
-      expect(await screen.findByLabelText('Betrag')).toHaveFocus();
+      const amount = await screen.findByLabelText('Betrag');
+      // Der Fokus folgt erst nach dem Rendern (Effekt).
+      await waitFor(() => {
+        expect(amount).toHaveFocus();
+      });
       expect(screen.queryByRole('button', { name: 'Aus Stunden berechnen' })).toBeNull();
       expect(screen.queryByLabelText('Stundenlohn')).toBeNull();
     },

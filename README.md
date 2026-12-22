@@ -6,7 +6,7 @@ Verdienst-Tracker für Festbedienungen: Einsätze auf Bierzelten, Volksfesten, H
 - Anmeldung mit Google oder E-Mail; Daten auf allen Geräten gleich (Server in der EU); eintragen geht auch offline
 - Datensicherung per Backup-Datei und CSV-Export
 
-**Status:** Release-Kandidat 0.9.0; Version 1.0.0 nach der Prüfung auf echten Geräten. Änderungen: [CHANGELOG.md](CHANGELOG.md).
+**Status:** Version 1.0.0. Änderungen: [CHANGELOG.md](CHANGELOG.md).
 
 **App:** https://schwanti.github.io/Zeltzeit/ (wird bei jedem grünen Stand von `main` automatisch veröffentlicht)
 
