@@ -1,7 +1,7 @@
 # Zeltzeit – Anforderungskatalog
 
 > Ergänzt [KONZEPT.md](KONZEPT.md). Begriffe, Datenmodell und Rechenregeln sind dort definiert.
-> Status: v1.0 – Planung abgeschlossen · Stand: 30.11.2026
+> Status: v1.0 – Planung abgeschlossen · Stand: 16.12.2026
 
 ## 0. Konventionen
 
@@ -23,7 +23,7 @@
 
 | ID    | Randbedingung                                                                                                                                                  |
 | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| RB-01 | Version 1.x: zunächst ein Nutzer, aber mit Konto (Google) und Daten auf dem Server (Supabase, EU). Weitere Nutzer nur nach Freigabe (ADR 0011).                |
+| RB-01 | Konten mit Google oder E-Mail und Daten auf dem Server (Supabase, EU, ADR 0011). Die Google-Anmeldung steht jedem offen; genutzt wird die App von einem kleinen Kreis Bekannter. Feste lassen sich im Team teilen (ADR 0014). |
 | RB-02 | Daten liegen auf dem Server und lokal als Zwischenspeicher; Eintragen geht offline und wird abgeglichen (ADR 0011)                                             |
 | RB-03 | Echte Verdienstdaten gelangen nie ins Git-Repository (auch nicht verschleiert). Testdaten sind fiktiv.                                                         |
 | RB-04 | Laufende Kosten: 0 € (GitHub Pages und kostenloser Supabase-Tarif)                                                                                             |
@@ -140,8 +140,8 @@ ADR 0011. Umsetzung in Meilenstein M6, vor Release 1.0.
 | FA-KON-01  | Anmelden mit Google-Konto oder mit E-Mail und Passwort                                                         |  M   | Ohne Anmeldung nur die Anmeldeseite                                  |
 | FA-KON-02  | Angemeldet bleiben, auch nach Neustart und offline                                                             |  M   | Kein erneutes Anmelden bei jedem Öffnen; offline öffnet die App sofort mit dem letzten Stand, auch wenn die Sitzung abgelaufen ist |
 | FA-KON-03  | Abmelden; liegen noch nicht hochgeladene Änderungen vor, fragt die App nach                                    |  M   | Keine Änderung geht durch Abmelden verloren                          |
-| FA-KON-04  | Jeder sieht nur eigene Daten                                                                                   |  M   | Row-Level-Security-Tests: fremde Zeilen weder lesbar noch änderbar   |
-| FA-KON-05  | Neue Konten nur, solange die Registrierung in Supabase offen ist (zunächst zu); Google zusätzlich im Testmodus  |  M   | Bei geschlossener Registrierung kein „Registrieren“, neues Konto wird abgewiesen |
+| FA-KON-04  | Jeder sieht nur eigene Daten und die Team-Feste, in denen er Mitglied ist (ADR 0014)                          |  M   | Row-Level-Security-Tests: fremde Zeilen weder lesbar noch änderbar, außer über Mitgliedschaft |
+| FA-KON-05  | Neue Konten nur, solange die Registrierung in Supabase offen ist; die Google-Anmeldung ist für jeden offen (Stand 16.12.2026) |  M   | Bei geschlossener Registrierung kein „Registrieren“, neues Konto wird abgewiesen |
 | FA-KON-08  | Passwort vergessen: Link per E-Mail, neues Passwort setzen                                                     |  M   | Ablauf mit lokaler Supabase im E2E-Test                              |
 | FA-KON-09  | Registrieren mit E-Mail und Passwort, mit Bestätigung per E-Mail                                               |  S   | Nur sichtbar bei offener Registrierung                               |
 | FA-KON-10  | Lehnt der Server die Sitzung ab (widerrufen, abgemeldet), zeigt die App die Anmeldeseite und öffnet offline nicht mehr | M | Anmeldeseite nennt wartende Änderungen; hochgeladen nur nach Anmeldung mit demselben Konto |
@@ -156,6 +156,29 @@ ADR 0011. Umsetzung in Meilenstein M6, vor Release 1.0.
 | NFA-SRV-02 | Betrieb im kostenlosen Tarif; täglicher Abruf verhindert die Pause bei Inaktivität                             |  M   | Geplanter GitHub-Workflow                                            |
 | NFA-SRV-03 | Datenbank-Änderungen nur als versionierte Migrationen, getestet gegen eine lokale Supabase in der CI           |  M   | CI-Job „Datenbank“                                                   |
 | NFA-SRV-04 | Kein geheimer Schlüssel in App, Repository oder CI-Logs; im Browser nur der öffentliche Schlüssel              |  M   | Secret-Scan in der CI                                                |
+
+### 2.5c Team-Feste (TEAM)
+
+ADR 0014, KONZEPT.md Abschnitt 4 und Regel 24. Ein Team arbeitet in einen Geldbeutel und teilt die Kasse; das Fest wird geteilt, die Kasse einmal eingetragen. Umsetzung in Meilenstein M7, nach Release 1.0.
+
+| ID         | Anforderung                                                                                                                                                       | Prio | Abnahmekriterium                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | :--: | -------------------------------------------------------------------------------------------------- |
+| FA-TEAM-01 | Fest teilen: Jedes Mitglied erzeugt einen Einladungslink (7 Tage gültig, mehrfach nutzbar, widerrufbar) und verschickt ihn über den Teilen-Dialog des Systems    |  S   | Abgelaufener oder widerrufener Link führt nicht zum Beitritt (RLS- und E2E-Test)                   |
+| FA-TEAM-02 | Beitreten über den Link; dafür sind Netz und Anmeldung nötig                                                                                                       |  S   | Nach dem Beitritt sind Fest, Tage und Teambuchungen da; ohne Netz klare Meldung                    |
+| FA-TEAM-03 | Mitglieder sehen voneinander nur einen selbst gewählten Anzeigenamen, nie die E-Mail-Adresse                                                                      |  S   | RLS-Test: keine fremde E-Mail-Adresse abrufbar                                                     |
+| FA-TEAM-04 | Alle Mitglieder sind gleichberechtigt: eintragen, ändern, löschen, Fest bearbeiten und beenden, einladen, Mitglieder entfernen; nur der Ersteller löscht das Fest für alle |  S   | RLS-Tests je Recht                                                                                 |
+| FA-TEAM-05 | Beim Eintragen wählen: für alle (Teambuchung) oder für ein bestimmtes Mitglied (Einzelbuchung); Vorgabe nach Kategorie (KONZEPT 4); Nachzahlung immer Einzelbuchung |  S   | Vorgabe je Kategorie im Unit-Test; Umschalten im E2E-Test                                          |
+| FA-TEAM-06 | Anwesenheit je Tag: Vorgabe alle Mitglieder; jedes Mitglied kann sich und andere für einen Tag aus- und eintragen                                                 |  S   | Teambuchung zählt nur für Anwesende (Regel 24, Abnahmetest T13)                                    |
+| FA-TEAM-07 | Teambuchung über mehrere Tage: Verteilung nach Regel 8, Anwesenheit pro Tag                                                                                         |  S   | Abnahmetest T14                                                                                    |
+| FA-TEAM-08 | Einzelbuchungen sehen nur das begünstigte Mitglied und wer sie eingetragen hat                                                                                     |  S   | RLS-Test: weitere Mitglieder können sie weder lesen noch ändern                                    |
+| FA-TEAM-09 | Fest-Detail, Dashboard und Auswertung zeigen nur die eigenen Zahlen (Regel 24); keine Team-Summe, keine Zahlen anderer; je Tag sichtbar, wer da war                |  S   | Abnahmetests T13–T15; Summe der Feste = eigenes Netto (Regel 11)                                   |
+| FA-TEAM-10 | Hinweis auf Dubletten: beim Eintragen, wenn es für den Tag schon eine Teambuchung derselben Kategorie gibt; nach dem Abgleich am Fest; nie automatisch zusammenführen |  S   | Unit-Test der Regel 24 (Hinweis Dublette); E2E mit zwei Konten offline                             |
+| FA-TEAM-11 | Status „läuft“/„abgeschlossen“ gilt für alle; „Nachzahlung offen“ ist ein persönlicher Merker; der Filter „Nachzahlung offen“ zeigt den eigenen Stand             |  S   | Use-Case-Test: Merker eines Mitglieds ändert die Liste der anderen nicht                           |
+| FA-TEAM-12 | Ein bestehendes Fest nachträglich teilen; bisherige Buchungen werden nach der Vorgabe zu Team- oder Einzelbuchungen, anwesend ist zunächst nur, wer teilt; Vorschau vorher |  S   | Use-Case-Test: eigenes Netto vor und nach dem Teilen gleich                                        |
+| FA-TEAM-13 | Beitreten mit eigenem Fest: eigenes Fest auswählen, Einzelbuchungen übernehmen, Kassenbuchungen verwerfen, eigenes Fest weich löschen; Vorschau vorher            |  S   | Use-Case-Test mit Vorschau und Ergebnis                                                            |
+| FA-TEAM-14 | Austreten (mit Rückfrage) oder entfernt werden: private Kopie mit eigenen Tagen, Anteilen und Einzelbuchungen bis dahin; spätere Änderungen erreichen sie nicht   |  S   | Eigenes Netto der Kopie = eigenes Netto im Team-Fest vor dem Austreten                             |
+| FA-TEAM-15 | Protokoll je Team-Fest: wer hat wann Buchungen, Anwesenheit, Fest-Daten oder Mitgliedschaft angelegt, geändert, gelöscht; bei Beträgen alt und neu; nur anhängen, auf dem Server | S | RLS-Test: niemand kann Einträge ändern oder löschen; Einträge zu Einzelbuchungen nur für Begünstigten und Ersteller |
+| FA-TEAM-16 | Eintragen, Ändern und Anwesenheit in Team-Festen gehen offline und werden abgeglichen; „eingetragen von“ an jeder Buchung                                            |  S   | E2E mit zwei Konten: offline eintragen → online → beim anderen Mitglied sichtbar                   |
 
 ### 2.6 Datenhaltung (DAT)
 
@@ -312,7 +335,7 @@ Ziel: mehrere Nutzer, Sync zwischen Geräten und ein Backend lassen sich später
 
 - Erfassung von Umsatz, Provisionssatz und Bonabrechnung (vorbereitet im Datenmodell, nicht in der Oberfläche)
 - Vorausplanung von Festen und Schichten, Kalender
-- Mehrere Nutzer, Cloud-Synchronisation, Server: in 1.x nicht gebaut, aber vorbereitet (Abschnitt 3.10, ADR 0009)
+- Dauerhafte Teams mit Namen (Team-Feste werden pro Fest geteilt, ADR 0014); Team-Summen und Zahlen anderer Mitglieder
 - Steuerberatung oder Steuerberechnung
 - Native Apps in App Store und Google Play
 
@@ -322,4 +345,7 @@ Ziel: mehrere Nutzer, Sync zwischen Geräten und ein Backend lassen sich später
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
 | ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: Es wird immer nur der ausgezahlte Betrag erfasst; Steuer ist ein Info-Posten. | —                     |
 | ~~K-02~~ | ~~Produktname~~ Entschieden am 01.12.2026: **Zeltzeit**. Eine Markenrecherche (DPMA, EUIPO) ist vor einer breiteren Veröffentlichung sinnvoll (keine Rechtsberatung). | Konzept, Abschnitt 11 |
-| K-03     | Klären, ob ein Impressum und eine Datenschutzerklärung nötig sind (keine Rechtsberatung); spätestens bevor andere Nutzer zugelassen werden | M6-08                 |
+| K-03     | Klären, ob ein Impressum und eine Datenschutzerklärung nötig sind (keine Rechtsberatung). Die Google-Anmeldung ist schon offen, genutzt wird die App von Bekannten: nicht blockierend, aber nicht vergessen | M6-08                 |
+| ~~K-04~~ | ~~Team-Fest: Soll eine Teambuchung ohne Tag (Fest-Ebene) für jedes Mitglied mit Arbeitstag zählen? Vorläufig ja (Regel 24 d)~~ Entschieden am 22.12.2026: ja (Regel 24 d). | FA-TEAM-09, M7 |
+| ~~K-05~~ | ~~Team-Fest: Bekommen die anderen Mitglieder eine private Kopie, wenn der Ersteller das Fest für alle löscht? Vorläufig nein, Rückfrage mit Hinweis~~ Entschieden am 22.12.2026: keine Kopie, Rückfrage mit Hinweis. | FA-TEAM-04, M7 |
+| ~~K-06~~ | ~~Team-Fest in Backup, automatischer Sicherung und CSV-Export: vorläufig in der Sicht des Exportierenden (Regel 24); Wiederherstellen als privates Fest~~ Entschieden am 22.12.2026: Sicht des Exportierenden, Wiederherstellen als privates Fest. | FA-DAT-01, M7 |
