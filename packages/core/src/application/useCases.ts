@@ -54,6 +54,7 @@ import {
   type Entry,
   type Fest,
   type FestKind,
+  type HourlyPay,
   type Id,
   type PayModel,
   type Shift,
@@ -127,6 +128,8 @@ export interface AddDayEntryInput {
   readonly amount: Cent;
   readonly certainty?: Certainty;
   readonly note?: string | null;
+  /** Rechnung, wenn der Betrag aus Stunden × Stundenlohn stammt (Regel 17). */
+  readonly hourly?: HourlyPay | null;
   /** Uhrzeiten der Schicht dieses Tages setzen (`null` = leeren); ohne Angabe unverändert (FA-BUC-13). */
   readonly times?: ShiftTimes | null;
 }
@@ -161,6 +164,11 @@ export interface UpdateEntryInput {
   readonly category?: Category;
   readonly certainty?: Certainty;
   readonly note?: string | null;
+  /**
+   * Rechnung aus Stunden × Stundenlohn (Regel 17), `null` = entfernen. Ohne Angabe bleibt
+   * sie, solange der Betrag gleich bleibt; ein anderer Betrag ohne Rechnung entfernt sie.
+   */
+  readonly hourly?: HourlyPay | null;
   /** Nur bei Buchungen für genau einen Tag: verschiebt die Buchung auf dieses Datum. */
   readonly date?: IsoDate;
   /**
@@ -567,6 +575,7 @@ export function createUseCases(deps: Dependencies) {
           amount: input.amount,
           certainty: input.certainty,
           distribution: shiftIds.length > 1 ? { kind: 'even' as const } : null,
+          hourly: null,
           note: input.note,
         }),
       );
@@ -668,6 +677,7 @@ export function createUseCases(deps: Dependencies) {
           amount: input.amount,
           certainty: input.certainty ?? 'confirmed',
           distribution: null,
+          hourly: input.hourly ?? null,
           note: optional(input.note),
         });
         await entries.create(entry);
@@ -704,6 +714,7 @@ export function createUseCases(deps: Dependencies) {
           distribution: input.shares
             ? manualDistribution(input.shares, dayShifts, input.amount)
             : { kind: 'even' as const },
+          hourly: null,
           note: optional(input.note),
         });
         await entries.create(entry);
@@ -722,6 +733,7 @@ export function createUseCases(deps: Dependencies) {
         amount: input.amount,
         certainty: input.certainty ?? 'confirmed',
         distribution: null,
+        hourly: null,
         note: optional(input.note),
       });
       await entries.create(entry);
@@ -813,6 +825,12 @@ export function createUseCases(deps: Dependencies) {
             amount,
             category: changes.category ?? entry.category,
             certainty: changes.certainty ?? entry.certainty,
+            hourly:
+              changes.hourly !== undefined
+                ? changes.hourly
+                : amount === entry.amount
+                  ? (entry.hourly ?? null)
+                  : null,
             note: changes.note === undefined ? entry.note : optional(changes.note),
           }),
         );

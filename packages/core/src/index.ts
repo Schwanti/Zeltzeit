@@ -64,6 +64,7 @@ export {
   type Entry,
   type Fest,
   type FestKind,
+  type HourlyPay,
   type FestStatus,
   type Id,
   type ManualShare,

@@ -26,7 +26,7 @@ import { Plus } from 'lucide-react';
 import { ConfirmDialog } from '../../ui/ConfirmDialog.tsx';
 import { EndFestDialog } from './EndFestDialog.tsx';
 import { EmptyState } from '../../ui/EmptyState.tsx';
-import { formatDateRange, formatDay, formatMoney } from '../../ui/format.ts';
+import { formatDateRange, formatDay, formatHourly, formatMoney } from '../../ui/format.ts';
 import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
 import styles from './FestDetailPage.module.css';
@@ -252,6 +252,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
                   sole.category === defaultDailyCategory(fest.payModel)
                     ? null
                     : categoryLabel(sole.category),
+                  sole.hourly ? formatHourly(sole.hourly) : null,
                 ]
                   .filter(Boolean)
                   .join(' · ');
@@ -301,7 +302,11 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
                           amount={entry.amount}
                           certainty={entry.certainty}
                           meta={
-                            [entry.isShared ? t('festDetail.shared') : null, entry.note]
+                            [
+                              entry.isShared ? t('festDetail.shared') : null,
+                              entry.hourly ? formatHourly(entry.hourly) : null,
+                              entry.note,
+                            ]
                               .filter(Boolean)
                               .join(' · ') || undefined
                           }

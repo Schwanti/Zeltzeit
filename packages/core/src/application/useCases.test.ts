@@ -417,6 +417,75 @@ describe('[NFA-ERW-06] Use Cases', () => {
     });
   });
 
+  describe('[FA-BUC-10] Stunden × Lohn an der Buchung', () => {
+    const hourly = { seconds: 23_400, rate: euro(12) }; // 6,5 Std. × 12,00 € = 78,00 €
+
+    async function hourlyEntry() {
+      const setupResult = setup();
+      const fest = await setupResult.useCases.createFest({
+        name: 'Weinfest Beispielhausen',
+        kind: 'folk_festival',
+        payModel: 'hourly',
+      });
+      const { entry } = await setupResult.useCases.addDayEntry({
+        festId: fest.id,
+        amount: euro(78),
+        hourly,
+      });
+      return { ...setupResult, entry };
+    }
+
+    it('speichert Stunden und Stundenlohn mit dem Betrag', async () => {
+      const { entry, useCases } = await hourlyEntry();
+      expect(entry).toMatchObject({ amount: euro(78), hourly });
+      expect((await useCases.getEntry(entry.id)).entry.hourly).toEqual(hourly);
+    });
+
+    it('ändert Stunden und Stundenlohn beim Bearbeiten', async () => {
+      const { entry, useCases } = await hourlyEntry();
+      const changed = { seconds: 25_200, rate: euro(13) }; // 7 Std. × 13,00 €
+      const updated = await useCases.updateEntry(entry.id, {
+        amount: euro(91),
+        hourly: changed,
+      });
+      expect(updated).toMatchObject({ amount: euro(91), hourly: changed });
+    });
+
+    it('behält die Rechnung bei gleichem Betrag und entfernt sie bei anderem Betrag', async () => {
+      const { entry, useCases } = await hourlyEntry();
+      expect(await useCases.updateEntry(entry.id, { note: 'Abbau' })).toMatchObject({ hourly });
+      expect(await useCases.updateEntry(entry.id, { amount: euro(80) })).toMatchObject({
+        amount: euro(80),
+        hourly: null,
+      });
+    });
+
+    it('entfernt die Rechnung mit null', async () => {
+      const { entry, useCases } = await hourlyEntry();
+      expect(await useCases.updateEntry(entry.id, { hourly: null })).toMatchObject({
+        amount: euro(78),
+        hourly: null,
+      });
+    });
+
+    it('andere Buchungen haben keine Rechnung', async () => {
+      const { useCases } = setup();
+      const fest = await useCases.createFest({ name: 'Fest', kind: 'folk_festival' });
+      const { entry } = await useCases.addDayEntry({ festId: fest.id, amount: euro(100) });
+      const multi = await useCases.addMultiDayEntry({
+        festId: fest.id,
+        dates: [isoDate('2026-09-12'), isoDate('2026-09-13')],
+        amount: euro(200),
+      });
+      const post = await useCases.addFestEntry({
+        festId: fest.id,
+        category: 'bonus',
+        amount: euro(50),
+      });
+      expect([entry.hourly, multi.entry.hourly, post.hourly]).toEqual([null, null, null]);
+    });
+  });
+
   describe('[FA-BUC-13] Uhrzeiten beim Eintragen', () => {
     const times = { start: localTime('18:00'), end: localTime('01:30') };
 
