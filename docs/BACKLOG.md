@@ -1,7 +1,7 @@
 # Zeltzeit – Backlog
 
 > Arbeitspakete pro Meilenstein mit den zugehörigen Anforderungs-IDs. Zusammengehörige kleine Pakete werden in einem Pull Request gebündelt (ADR 0008); die Bündel stehen unter jedem Meilenstein.
-> Stand: 11.12.2026
+> Stand: 16.12.2026
 
 Ein Paket ist fertig, wenn die Definition of Done aus TESTKONZEPT.md, Abschnitt 12, erfüllt ist.
 
@@ -135,6 +135,26 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen G
 **Stand Release (01.12.2026):** Name entschieden: **Zeltzeit** (M5-08; Repository `Schwanti/Zeltzeit`, App unter `schwanti.github.io/Zeltzeit`). Impressum und Datenschutzerklärung zu M6-08 verschoben. Version 0.9.0 als Release-Kandidat mit `CHANGELOG.md`. Offen bis 1.0.0: M5-06 (Rückmeldungen aus der Nutzung) und M5-07 (Prüfung auf iPhone und Android nach TESTKONZEPT.md, Abschnitt 7) durch den Repo-Inhaber; danach Version 1.0.0 und Tag `v1.0.0` (M5-09).
 
 **Stand Härtung:** M5-03 Content Security Policy im Build (nur App und eigene Supabase-Adresse), geprüft per Unit- und E2E-Test sowie gegen den echten Server; Fremdanfragen prüft E2E-18. M5-04: axe-Prüfung nach WCAG 2.2 AA auf allen Bildschirmen hell und dunkel ohne Befund (E2E-19); schmale Bildschirme bereits mit NFA-KOM-03 geprüft. M5-05: Budget nach Entscheidung vom 01.12.2026 auf 230 KB angehoben (NFA-PER-04), Prüfung `npm run size` in der CI; Stand 214 KB gzip (react-dom 68, React Router 32, Dexie 31, Zod 27, Supabase-Anmeldung 23, App und Core 39). Nachladen einzelner Seiten spart nur ~4 KB und wurde verworfen; `zod/mini` spart geschätzt 15–20 KB.
+
+## M7 – Team-Feste (nach 1.0)
+
+Spec: #58. Ergebnis: Ein Team, das in einen Geldbeutel arbeitet, teilt ein Fest. Die Kasse wird einmal eingetragen und zählt für alle, die an dem Tag da waren; Persönliches bleibt persönlich (ADR 0014, KONZEPT.md Regel 24, ANFORDERUNGEN.md 2.5c). Nicht blockiert durch M6-08, das aber nicht vergessen.
+
+| Nr.   | Paket                                                                                                                                                       | Anforderungen                              |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ |
+| M7-01 | Core: Domänenmodell (Mitglied, `scope`, `beneficiaryId`, `days`), Schema-Version mit Migration, Regel 24 mit Abnahmetests T13–T15, Hinweis Dublette (#59) | FA-TEAM-05, -06, -07, -09, -10, NFA-ERW-08 |
+| M7-02 | Datenbank: Migrationen `profiles`, `fest_members`, `fest_invites`, `fest_log`, neue Spalten, RLS über Mitgliedschaft, Funktionen `join_fest`, `leave_fest`, `remove_member`, `delete_shared_fest`; RLS-Tests (#60) | FA-KON-04, FA-TEAM-01, -03, -04, -08, -15 |
+| M7-03 | Abgleich und lokale Datenbank: Herunterladen nach Sichtbarkeit statt `ownerId`, Hochladen fremder Schichten, Zugriff verloren → Fest lokal entfernen; Abfragen über sichtbare Feste (#61) | FA-TEAM-16, FA-SYN-01, -02                 |
+| M7-04 | Teilen und Beitreten: Anzeigename, Einladungslink erzeugen und widerrufen, Beitritt, bestehendes Fest teilen (Vorschau), Beitritt mit eigenem Fest (Vorschau) (#62) | FA-TEAM-01, -02, -03, -12, -13             |
+| M7-05 | Eintragen im Team: für alle oder für ein Mitglied, Anwesenheit je Tag, Teambuchung über mehrere Tage, „eingetragen von“, Hinweis Dublette (#63) | FA-TEAM-05, -06, -07, -10, -16             |
+| M7-06 | Fest-Detail und Auswertung in der eigenen Sicht, Anwesende je Tag; gemeinsamer Status, persönlicher Merker „Nachzahlung offen“ (#64) | FA-TEAM-09, -11                            |
+| M7-07 | Mitglieder: Liste, austreten, entfernen, private Kopie; Fest für alle löschen (nur Ersteller) (#65) | FA-TEAM-04, -14                            |
+| M7-08 | Protokoll „Änderungen“ je Team-Fest in der App (#66) | FA-TEAM-15                                 |
+| M7-09 | E2E gegen lokale Supabase mit zwei Konten: teilen, beitreten, offline eintragen, Dublette, austreten (#67) | FA-TEAM-01, -02, -10, -14, -16             |
+
+Die Punkte K-04 bis K-06 sind entschieden (ANFORDERUNGEN.md Abschnitt 5).
+
+**Pull Requests:** Fundament (M7-01, M7-02, M7-03) · Teilen und Eintragen (M7-04, M7-05, M7-06) · Mitglieder und Protokoll (M7-07, M7-08, M7-09)
 
 ## Nach 1.0
 

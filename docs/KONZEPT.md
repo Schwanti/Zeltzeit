@@ -1,7 +1,7 @@
 # Zeltzeit – Konzept
 
 > Verdienst-Tracker für Festbedienungen. Name vorläufig (siehe Abschnitt 11).
-> Status: v1.0 – Planung abgeschlossen · Stand: 30.11.2026
+> Status: v1.0 – Planung abgeschlossen · Stand: 16.12.2026
 > Verwandte Dokumente: [ANFORDERUNGEN.md](ANFORDERUNGEN.md) · [TESTKONZEPT.md](TESTKONZEPT.md) · [adr/](adr/)
 
 ## 1. Vision
@@ -23,7 +23,7 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 
 ### Bewusst nicht im MVP
 
-- Offene Registrierung für andere Nutzer (zunächst nur freigegebene Google-Konten), Teilen von Daten zwischen Konten. Vorbereitet über Konten und Zugriffsschutz pro Nutzer (ADR 0009, ADR 0011).
+- Teilen von Festen im Team (Team-Feste, ADR 0014): kommt nach 1.0 in Meilenstein M7. Die Anmeldung mit Google steht jedem offen.
 - Erfassung von Umsatz und Provisionssatz. Erfasst werden **nur ausgezahlte Beträge**; das Datenmodell wird aber so angelegt, dass Umsatz später ergänzt werden kann.
 - Native App-Store-Apps
 - Steuerberatung (später höchstens Aufbereitung von Daten)
@@ -41,6 +41,11 @@ Handschriftliche bzw. Notiz-App-Rechnungen führen nachweislich zu Fehlern (sieh
 | **Ist**           | Tatsächlich ausgezahlter Betrag.                                                                                                     |
 | **Einbehalt**     | Teil der Provision, den der Veranstalter zurückhält; daraus zahlt er die Steuer, der Rest kommt als Nachzahlung. Wird nicht erfasst. |
 | **Info-Posten**   | Betrag, der angezeigt wird, aber in keine Summe einfließt (einbehaltene Steuer).                                                     |
+| **Team-Fest**     | Ein Fest, das mehrere Konten teilen, weil sie als Team in einen Geldbeutel arbeiten und die Kasse untereinander aufteilen (ADR 0014). |
+| **Mitglied**      | Konto, das ein Team-Fest sieht und bearbeitet. Alle Mitglieder sind gleichberechtigt; der Ersteller kann zusätzlich das Fest für alle löschen. |
+| **Teambuchung**   | Buchung in einem Team-Fest, die für jedes Mitglied gilt, das an dem Tag da war. Der Betrag ist der **Anteil pro Kopf**.            |
+| **Einzelbuchung** | Buchung in einem Team-Fest für genau ein Mitglied (z. B. Fahrtkosten, Nachzahlung). Sichtbar nur für dieses Mitglied und wer sie eingetragen hat. |
+| **Anwesenheit**   | Wer an einem Tag eines Team-Festes da war: die Mitglieder mit einer gearbeiteten Schicht an diesem Datum.                          |
 
 ## 4. Domänenmodell
 
@@ -98,6 +103,28 @@ LÄUFT ──„Fest beenden“──┬── Nachzahlung erwartet? ja ──�
 
 **Einbehalt, Steuer und Nachzahlung:** Der Veranstalter behält einen Teil der Provision ein. Davon zahlt er die Steuer, der Rest kommt als Nachzahlung. Vom Einbehalt selbst bekommt die Bedienung nichts mit. Erfasst wird daher immer nur, **was tatsächlich ausgezahlt wurde**: die Tagesbeträge und später die Nachzahlung. Die einbehaltene Steuer kann optional als **Info-Posten** erfasst werden, falls sie bekannt ist. Sie ist keine Ausgabe und fließt in keine Summe ein (Abschnitt 5, Regel 12).
 
+**Team-Feste (ADR 0014):** Ein Fest kann mit anderen Konten geteilt werden.
+
+```
+Fest (geteilt)
+ ├─ Mitglied[]: userId, Ersteller?, nachzahlungOffen (persönlich), ausgetretenAm?
+ ├─ Einladung[]: Link mit Ablauf (7 Tage), mehrfach nutzbar, widerrufbar
+ ├─ Schicht[]: je Mitglied und Datum (ownerId = das Mitglied) → Anwesenheit
+ ├─ Buchung[]
+ │    ├─ umfang: TEAM | PERSON
+ │    ├─ TEAM: tage[] (Datum; >1 = Sammelbuchung über Tage), Betrag = Anteil pro Kopf
+ │    └─ PERSON: beguenstigt (Mitglied), schichtIds[] wie bisher
+ └─ Protokoll: wer hat wann was geändert (nur anhängen, auf dem Server)
+```
+
+- **Vorgabe für den Umfang nach Kategorie**, beim Eintragen umschaltbar: Teambuchung für Tagesverdienst, Provision, Trinkgeld erhalten, Trinkgeld abgegeben, Besteckgeld, Strafe und Bonus; Einzelbuchung für Fahrtkosten, Unterkunft, Lohn, einbehaltene Steuer, Sonstiges. **Nachzahlung ist immer eine Einzelbuchung.**
+- **Anwesenheit:** Beim Eintragen einer Teambuchung sind alle Mitglieder als „da“ vorgewählt. Jedes Mitglied kann sich und andere an einem Tag aus- und eintragen.
+- **Status:** „Läuft“ und „abgeschlossen“ gelten für alle. „Nachzahlung offen“ ist ein persönlicher Merker je Mitglied; für dich ist das Fest abgeschlossen, wenn es beendet ist und deine Nachzahlung da ist oder du den Merker entfernst.
+- **Ein bestehendes Fest teilen:** Bisherige Buchungen werden nach der Vorgabe oben zu Team- oder Einzelbuchungen; anwesend ist zunächst nur, wer teilt. Vorschau vor dem Teilen.
+- **Beitreten mit eigenem Fest:** Wer dasselbe Fest schon angelegt hat, wählt es beim Beitritt aus. Seine Einzelbuchungen werden übernommen, seine Kassenbuchungen nicht (es gilt der Stand des Teams); sein Fest wird danach weich gelöscht. Vorschau vor dem Beitritt.
+- **Austreten oder entfernt werden:** Die Person bekommt eine private Kopie mit ihren Tagen, ihren Anteilen und ihren Einzelbuchungen bis dahin.
+- **Sichtbarkeit:** Jedes Mitglied sieht nur die eigenen Zahlen (Regel 24), die Teambuchungen und an jedem Tag, wer da war. Mitglieder sehen voneinander nur den Anzeigenamen.
+
 Vorbereitung auf später: `Schicht` bekommt optionale Felder `umsatzCent` und `provisionssatz`, die im MVP nicht in der Oberfläche auftauchen.
 
 ## 5. Rechenregeln (verbindlich)
@@ -127,6 +154,7 @@ Alle Beträge werden als **ganze Cent (Integer)** gespeichert und gerechnet. Ger
 21. **Vorschlag „Fest beenden“:** Die letzte Aktivität eines Festes ist das Spätere von seinem letzten Tag und dem Arbeitstag (Ende um 06:00), an dem zuletzt eine Buchung angelegt wurde; ohne Buchungen zählt der Arbeitstag der Anlage. Liegt sie bei einem laufenden Fest mehr als 3 Tage vor dem heutigen Arbeitstag, schlägt die App „Fest beenden“ vor und nennt die Zahl der Tage. „Läuft noch“ blendet den Vorschlag aus, bis die letzte Aktivität später liegt als beim Ausblenden; gemerkt wird das auf dem Gerät.
 22. **Hinweis bei ungewöhnlichen Beträgen** (nie blockierend): Geprüft wird nur eine Buchung für genau einen Tag. (a) **Hoher Betrag:** Eine Einnahme, die mehr als das Dreifache des Ø Brutto/Tag (Regel 6) des Festes ist, wenn das Fest ohne diese Buchung mindestens 3 Arbeitstage hat. (b) **Doppelt:** Am selben Tag gibt es schon eine Buchung mit gleichem Betrag und gleicher Kategorie (Einnahme oder Ausgabe). Beim Bearbeiten zählt die Buchung selbst weder im Schnitt noch als Doppel.
 23. **Neues Fest nach Vorlage:** Übernommen werden Name, Art, Vergütung, Stundensatz, Ort und Veranstalter, nicht Notiz, Status, Tage und Buchungen. Steht im Namen eine Jahreszahl (19xx oder 20xx als eigenes Wort), wird sie durch das aktuelle Jahr ersetzt; sonst bleibt der Name gleich, damit der Vergleich nach Regel 18 greift.
+24. **Team-Fest: Sicht eines Mitglieds** (ADR 0014): Alle Zahlen eines Team-Festes werden je Mitglied aus seiner Sicht gerechnet; danach gelten die Regeln 1–23 unverändert, es gibt keine Team-Summe. Zur Sicht eines Mitglieds gehören (a) seine eigenen Schichten, (b) seine Einzelbuchungen, (c) von jeder Teambuchung der Anteil der Tage, an denen es anwesend war: Bei einem Tag der volle Betrag, sonst die Tagesanteile nach Regel 8 (über die Tage der Buchung verteilt, nicht über die Mitglieder), gezählt nur für die anwesenden Tage. In der Sicht ist dieser Anteil eine Buchung des Mitglieds auf seine Schichten dieser Tage. (d) Eine Teambuchung ohne Tag (Fest-Ebene) zählt voll für jedes Mitglied mit mindestens einem Arbeitstag im Fest. Der Betrag einer Teambuchung ist immer der Anteil pro Kopf und wird nie durch die Zahl der Mitglieder geteilt. **Hinweis Dublette** (nie blockierend, wie Regel 22 b): Gibt es für einen Tag schon eine Teambuchung derselben Kategorie, nennt die App beim Eintragen Betrag und wer sie eingetragen hat; entsteht eine solche Dublette trotzdem (offline), zeigt das Fest nach dem Abgleich einen Hinweis.
 
 ## 6. Anforderungen
 
@@ -238,9 +266,10 @@ Abhängigkeiten zeigen immer nach innen: Die Oberfläche kennt Use Cases, Use Ca
 | **M4 – Bestandsdaten**         | Eigene Feste 2025/2026 lokal als Backup-Datei aufbereiten, importieren und mit `npm run test:private` gegen die erwarteten Summen prüfen (nur lokal) |
 | **M6 – Server und Konten**     | Supabase (EU), Anmeldung mit Google, Sync mit Offline-Warteschlange, Übernahme der lokalen Daten (ADR 0011); vor Release 1.0                      |
 | **M5 – PWA & Release 1.0**     | Offline, installierbar, Hosting, Feinschliff                                                                                                         |
+| **M7 – Team-Feste**            | Feste im Team teilen: Einladungslink, Teambuchungen mit Anwesenheit, Einzelbuchungen, Protokoll (ADR 0014); nach 1.0                              |
 | später (1.x)                   | Alle Soll-Anforderungen, z. B. Soll/Ist, Vorjahresvergleich, Plausibilitätshinweise                                                                  |
 | Ideen                          | Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht                                                                       |
-| Ausbau (vorbereitet, ADR 0009) | Offene Registrierung, Konto löschen, Teilen zwischen Konten                                                                                          |
+| Ausbau (vorbereitet, ADR 0009) | Konto löschen (M6-08), dauerhafte Teams                                                                                                              |
 
 Die Umsetzung jedes Meilensteins wird als GitHub-Issues mit den zugehörigen Anforderungs-IDs geplant.
 
@@ -284,3 +313,6 @@ Im Repository stehen ausschließlich **erfundene Beispielfälle**. Sie decken di
 | T10 | Tag 300 €, Sammelbuchung 2 Tage 500 €, Nachzahlung 50 €, Unterkunft 80 €, Steuer 40 € | Tagesverdienst 800 €, Nachzahlung 50 €; Unterkunft 80 €; Steuer-Info 40 € | Kategorien im Jahr, Sammelbuchung einmal voll (Regel 20)       |
 | T11 | Tage 300 €, 320 €, 310 € (Ø 310 €/Tag); neue Einnahme 931 € bzw. 930 € | Hinweis „hoher Betrag“ bei 931 €, nicht bei 930 € | Mehr als das Dreifache, ab 3 Arbeitstagen (Regel 22) |
 | T12 | Letzter Tag Fr 03.07., letzte Buchung angelegt am 05.07.; heute 09.07. | Vorschlag „Fest beenden“, 4 Tage | Letzte Aktivität, mehr als 3 Tage (Regel 21) |
+| T13 | Team-Fest mit A, B, C. Teambuchung Sa 120 € (alle da), So 90 € (C nicht da); Einzelbuchung Fahrtkosten 15 € für A | A 195 €, B 210 €, C 120 €; Arbeitstage A 2, B 2, C 1 | Anteil pro Kopf, nur an anwesenden Tagen; Einzelbuchung nur für A (Regel 24) |
+| T14 | Team-Fest mit A, B. Teambuchung Sammelbuchung Fr+Sa 200,01 €; B nur Sa da | A 200,01 €, B 100,00 € | Verteilung über Tage nach Regel 8, Anteil nur für anwesende Tage (Regel 24) |
+| T15 | Team-Fest mit A, B, C. Teambuchung Bonus 30 € ohne Tag; C hat keinen Arbeitstag | A 30 €, B 30 €, C 0 € | Fest-Ebene zählt für Mitglieder mit Arbeitstag (Regel 24 d) |

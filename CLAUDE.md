@@ -22,12 +22,12 @@ Zeltzeit ist eine Progressive Web App, mit der eine Festbedienung (Bierzelt, Vol
 6. **Gestaltung ohne „AI-Look“** (ANFORDERUNGEN.md, Abschnitt 3.2): Zahlen im Vordergrund, Listen statt Kacheln, Graustufen plus eine Akzentfarbe (Ausnahme: Diagramme unterscheiden Feste farbig, NFA-DES-03), Systemschrift, keine Verläufe, keine Emojis, keine Marketing-Texte, Werte nur über Design-Tokens.
 7. **Oberfläche, Kommentare, Commits und Doku auf Deutsch**, Anrede „du“. Bezeichner im Code auf Englisch (Domänenbegriffe siehe `packages/core/src/domain/README.md`).
 8. **Netzwerk nur zur eigenen Supabase-Adresse und zur Google-Anmeldung**, keine Tracker, keine neuen Abhängigkeiten ohne Begründung. Geheime Schlüssel (Service-Key) nie in App oder Repository.
-8a. **Zugriffsschutz in der Datenbank:** Jede Tabelle hat Row Level Security (`owner_id = auth.uid()`), jede Datenbank-Änderung ist eine Migration in `supabase/migrations` mit Test.
+8a. **Zugriffsschutz in der Datenbank:** Jede Tabelle hat Row Level Security (`owner_id = auth.uid()`, bei Team-Festen zusätzlich über die Mitgliedschaft, ADR 0014), jede Datenbank-Änderung ist eine Migration in `supabase/migrations` mit Test.
 9. **Workflow:** Branch + Pull Request nach `main`, Merge nur bei grüner CI. Kleine, zusammenhängende Pakete in einem Pull Request bündeln (Bündel im Backlog). Siehe ADR 0008.
 
 ## Sprache der Domäne
 
-Fest · Schicht · Buchung (Einnahme, Ausgabe, Info-Posten) · Sammelbuchung · Nachzahlung · einbehaltene Steuer (nur Info, zählt nie) · Brutto (alles Erhaltene) · Netto (Brutto − eigene Ausgaben) · Arbeitstag (endet um 06:00).
+Fest · Team-Fest · Mitglied · Schicht · Buchung (Einnahme, Ausgabe, Info-Posten; im Team-Fest Teambuchung oder Einzelbuchung) · Anwesenheit · Sammelbuchung · Nachzahlung · einbehaltene Steuer (nur Info, zählt nie) · Brutto (alles Erhaltene) · Netto (Brutto − eigene Ausgaben) · Arbeitstag (endet um 06:00).
 
 ## Agent-Skills
 
