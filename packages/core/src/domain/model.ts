@@ -155,6 +155,14 @@ export interface ManualShare {
 export type Distribution =
   { readonly kind: 'even' } | { readonly kind: 'manual'; readonly shares: readonly ManualShare[] };
 
+/** Rechnung eines Lohns aus Stunden × Stundenlohn (Regel 17); der Betrag bleibt maßgeblich. */
+export interface HourlyPay {
+  /** Gearbeitete Zeit in ganzen Sekunden. */
+  readonly seconds: number;
+  /** Stundenlohn in Cent. */
+  readonly rate: Cent;
+}
+
 export interface Entry extends BaseRecord {
   readonly festId: Id;
   /** Leer = Fest-Ebene, eine = Tagesbuchung, mehrere = Sammelbuchung. */
@@ -165,6 +173,8 @@ export interface Entry extends BaseRecord {
   readonly certainty: Certainty;
   /** Nur bei Sammelbuchungen gesetzt. */
   readonly distribution: Distribution | null;
+  /** Nur bei Buchungen für genau einen Tag, wenn der Betrag aus Stunden × Lohn stammt. */
+  readonly hourly: HourlyPay | null;
   readonly note: string | null;
 }
 

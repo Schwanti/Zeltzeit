@@ -5,6 +5,7 @@
  */
 import { z } from 'zod';
 import { isValidManualDistribution } from './calc.ts';
+import { MAX_HOURS } from './hours.ts';
 import { MAX_INPUT_AMOUNT, type Cent } from './money.ts';
 import {
   CATEGORIES,
@@ -18,6 +19,7 @@ import {
   type Distribution,
   type Entry,
   type Fest,
+  type HourlyPay,
   type Id,
   type Shift,
 } from './model.ts';
@@ -117,6 +119,16 @@ const distributionSchema: z.ZodType<Distribution> = z.discriminatedUnion('kind',
   }),
 ]);
 
+/** Rechnung nach Regel 17: ganze Sekunden bis MAX_HOURS, Stundenlohn wie ein Betrag. */
+const hourlyPaySchema: z.ZodType<HourlyPay> = z.object({
+  seconds: z
+    .number()
+    .int()
+    .min(1)
+    .max(MAX_HOURS * 3600),
+  rate: amountSchema,
+});
+
 export const entrySchema: z.ZodType<Entry> = z
   .object({
     ...baseFields,
@@ -128,7 +140,13 @@ export const entrySchema: z.ZodType<Entry> = z
     amount: amountSchema,
     certainty: z.enum(CERTAINTIES),
     distribution: distributionSchema.nullable(),
+    // Fehlt bei Datensätzen von vor Regel 17 in dieser Form (ältere Geräte, Backups).
+    hourly: hourlyPaySchema.nullable().default(null),
     note: optionalText(1000),
+  })
+  .refine((entry) => entry.hourly === null || entry.shiftIds.length === 1, {
+    error: 'Stunden × Lohn gibt es nur bei Buchungen für genau einen Tag',
+    path: ['hourly'],
   })
   .refine((entry) => entry.shiftIds.length > 1 === (entry.distribution !== null), {
     error: 'Eine Verteilung gibt es genau bei Sammelbuchungen über mehrere Schichten',

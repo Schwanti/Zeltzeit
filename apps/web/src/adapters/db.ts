@@ -36,5 +36,18 @@ export class ZeltzeitDb extends Dexie {
   constructor(name: string = DB_NAME) {
     super(name);
     this.version(1).stores(SCHEMA_V1);
+    // Version 2: Buchungen tragen die Rechnung Stunden × Lohn (Regel 17), ältere `null`.
+    // Indizes bleiben gleich; Revision und Abgleich bleiben unberührt, der Server kennt
+    // fehlende Werte ebenfalls als leer.
+    this.version(2)
+      .stores(SCHEMA_V1)
+      .upgrade((tx) =>
+        tx
+          .table<Record<string, unknown>>('entries')
+          .toCollection()
+          .modify((entry) => {
+            entry['hourly'] ??= null;
+          }),
+      );
   }
 }

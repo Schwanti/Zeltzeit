@@ -325,8 +325,12 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
     await screen.findByTestId('gross');
 
     const [entry] = await entriesOf(app, fest.id);
-    expect(entry).toMatchObject({ category: 'wage', amount: euro(87.75) });
-    expect(entry?.note).toMatch(/^6,5 Std\. × 13,50\s€$/);
+    expect(entry).toMatchObject({
+      category: 'wage',
+      amount: euro(87.75),
+      hourly: { seconds: 23_400, rate: euro(13.5) },
+      note: null,
+    });
     expect((await app.useCases.getFestDetails(fest.id)).fest.hourlyRate).toBe(euro(13.5));
   });
 
@@ -347,8 +351,12 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
     await screen.findByTestId('gross');
 
     const [entry] = await entriesOf(app, fest.id);
-    expect(entry).toMatchObject({ category: 'wage', amount: euro(105) });
-    expect(entry?.note).toMatch(/^7,5 Std\. × 14,00\s€ · Glühweinstand$/);
+    expect(entry).toMatchObject({
+      category: 'wage',
+      amount: euro(105),
+      hourly: { seconds: 27_000, rate: euro(14) },
+      note: 'Glühweinstand',
+    });
   });
 
   it('erlaubt auch bei Stundenlohn den Gesamtbetrag ohne Stunden', async () => {
@@ -360,7 +368,7 @@ describe('[FA-BUC-10] Lohn als Stunden × Stundenlohn', () => {
     await user.click(screen.getByRole('button', { name: 'Speichern' }));
     await screen.findByTestId('gross');
     const [entry] = await entriesOf(app, fest.id);
-    expect(entry).toMatchObject({ category: 'wage', amount: euro(96), note: null });
+    expect(entry).toMatchObject({ category: 'wage', amount: euro(96), hourly: null, note: null });
     expect((await app.useCases.getFestDetails(fest.id)).fest.hourlyRate).toBeNull();
   });
 

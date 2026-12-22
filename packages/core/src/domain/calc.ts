@@ -101,6 +101,8 @@ export interface DayEntryShare {
   readonly amount: Cent;
   /** Teil einer Sammelbuchung über mehrere Schichten. */
   readonly isShared: boolean;
+  /** Rechnung Stunden × Lohn, nur zur Anzeige (Regel 17). */
+  readonly hourly: Entry['hourly'];
   readonly note: string | null;
 }
 
@@ -142,6 +144,7 @@ export function dailyFigures(
           certainty: entry.certainty,
           amount,
           isShared: entry.shiftIds.length > 1,
+          hourly: entry.hourly,
           note: entry.note,
         },
       })),
