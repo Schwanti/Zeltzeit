@@ -6,6 +6,7 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ### Neu
 
+- Impressum und Datenschutzerklärung als eigene Seiten, verlinkt auf der Anmeldeseite und in den Einstellungen (FA-APP-08)
 - Konto löschen in den Einstellungen: entfernt Konto, Feste, Buchungen und Sicherungen endgültig vom Server und von diesem Gerät (FA-KON-07)
 
 ## [1.0.0] – 2026-12-22

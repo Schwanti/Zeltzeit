@@ -52,6 +52,10 @@ Stand 01.12.2026: `20261130120000_grundschema.sql` ist im Projekt eingespielt (�
 
 Projekt-URL und öffentlicher Schlüssel stehen in `apps/web/.env.production` im Repository. Sie sind dafür gedacht, im Browser zu stehen. Wird der öffentliche Schlüssel neu erzeugt, muss diese Datei angepasst werden.
 
+## 6. Datenschutzerklärung aktuell halten
+
+`apps/web/datenschutz.html` beschreibt, welche Dienste Daten bekommen. Bei jeder Änderung anpassen, zusammen mit dem Stand in `apps/web/legalContact.ts`: eigener E-Mail-Dienst (SMTP) mit Anbieter und Land, andere Region, neuer Dienst, Team-Feste (andere Mitglieder sehen Einträge). Kontaktdaten stehen nur in `legalContact.ts`; `npm run legal --workspace @zeltzeit/web` prüft, dass keine Platzhalter übrig sind.
+
 ## Fehlersuche
 
 | Beobachtung | Ursache | Abhilfe |

@@ -401,6 +401,9 @@ export const de = {
     'Fast geschafft: Bestätige deine E-Mail-Adresse über den Link, den wir dir geschickt haben. Danach kannst du dich anmelden.',
   'auth.newPasswordTitle': 'Neues Passwort setzen',
   'auth.newPasswordSave': 'Passwort speichern',
+  'legal.imprint': 'Impressum',
+  'legal.privacy': 'Datenschutz',
+
   'auth.accountDeleted': 'Dein Konto und alle Daten darin sind gelöscht.',
   'auth.pending.one':
     '1 Änderung auf diesem Gerät ist noch nicht hochgeladen. Melde dich mit demselben Konto an, dann wird sie hochgeladen.',

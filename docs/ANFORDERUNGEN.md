@@ -205,6 +205,7 @@ ADR 0014, KONZEPT.md Abschnitt 4 und Regel 24. Ein Team arbeitet in einen Geldbe
 | FA-APP-05 | Kein Onboarding und keine Tour; der Startzustand erklärt sich selbst                                       |  M   | Leerer Zustand: ein Satz plus Button „Erstes Fest anlegen“ |
 | FA-APP-06 | App-Sperre per Geräte-PIN/Biometrie                                                                        |  K   | —                                                          |
 | FA-APP-07 | Im Browser schlägt die App vor, sie zu installieren: wo möglich mit einem Tipp (Installationsdialog), sonst mit kurzer Anleitung (iPhone: Teilen, Mac-Safari: Dock); wegklickbar, in den Einstellungen dauerhaft erreichbar | M | Nicht sichtbar in der installierten App; Wegklicken gilt pro Gerät |
+| FA-APP-08 | Impressum und Datenschutzerklärung als eigene Seiten, verlinkt auf der Anmeldeseite und in den Einstellungen |  M   | Ohne Anmeldung und offline lesbar; CI lässt keine Platzhalter bei den Kontaktdaten zu |
 
 ---
 
@@ -345,7 +346,7 @@ Ziel: mehrere Nutzer, Sync zwischen Geräten und ein Backend lassen sich später
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
 | ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: Es wird immer nur der ausgezahlte Betrag erfasst; Steuer ist ein Info-Posten. | —                     |
 | ~~K-02~~ | ~~Produktname~~ Entschieden am 01.12.2026: **Zeltzeit**. Eine Markenrecherche (DPMA, EUIPO) ist vor einer breiteren Veröffentlichung sinnvoll (keine Rechtsberatung). | Konzept, Abschnitt 11 |
-| K-03     | Klären, ob ein Impressum und eine Datenschutzerklärung nötig sind (keine Rechtsberatung). Die Google-Anmeldung ist schon offen, genutzt wird die App von Bekannten: nicht blockierend, aber nicht vergessen | M6-11                 |
+| K-03     | Impressum und Datenschutzerklärung: als Entwurf umgesetzt (FA-APP-08). Offen: Kontaktdaten eintragen, Texte prüfen lassen (keine Rechtsberatung) | M6-11                 |
 | ~~K-04~~ | ~~Team-Fest: Soll eine Teambuchung ohne Tag (Fest-Ebene) für jedes Mitglied mit Arbeitstag zählen? Vorläufig ja (Regel 24 d)~~ Entschieden am 22.12.2026: ja (Regel 24 d). | FA-TEAM-09, M7 |
 | ~~K-05~~ | ~~Team-Fest: Bekommen die anderen Mitglieder eine private Kopie, wenn der Ersteller das Fest für alle löscht? Vorläufig nein, Rückfrage mit Hinweis~~ Entschieden am 22.12.2026: keine Kopie, Rückfrage mit Hinweis. | FA-TEAM-04, M7 |
 | ~~K-06~~ | ~~Team-Fest in Backup, automatischer Sicherung und CSV-Export: vorläufig in der Sicht des Exportierenden (Regel 24); Wiederherstellen als privates Fest~~ Entschieden am 22.12.2026: Sicht des Exportierenden, Wiederherstellen als privates Fest. | FA-DAT-01, M7 |

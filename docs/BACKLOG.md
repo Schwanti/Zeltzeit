@@ -109,9 +109,9 @@ Ergebnis: Anmeldung mit Google, Daten auf dem Server (Supabase, EU), auf allen G
 | M6-09 | Automatische Sicherungen im Konto: Tabelle `backups` mit RLS, täglich nach dem Abgleich, Liste und Wiederherstellen in den Einstellungen (ADR 0013) | FA-DAT-06 |
 | M6-10 | Offline öffnen mit abgelaufener Sitzung: letztes Konto merken, nicht auf die Bibliothek warten, Anmeldeseite mit wartenden Änderungen, Abmelden offline (E2E-25) | FA-KON-02, FA-KON-10, NFA-KOM-04 |
 | M6-08 | Konto löschen: Datenbankfunktion, Aufräumen auf dem Gerät, Einstellungen, E2E-26 | FA-KON-07 |
-| M6-11 | Impressum und Datenschutzerklärung, ohne Anmeldung erreichbar (bevor andere Nutzer zugelassen werden) | K-03 |
+| M6-11 | Impressum und Datenschutzerklärung als eigene Seiten, ohne Anmeldung erreichbar (bevor andere Nutzer zugelassen werden) | FA-APP-08, K-03 |
 
-**Stand:** M6-01 bis M6-06 umgesetzt; Schema am 30.11.2026 in Supabase eingespielt. M6-07: CI-Job „E2E Abgleich“ startet eine lokale Supabase mit den Migrationen und spielt den Ablauf mit zwei Geräten durch (`apps/web/e2e-sync`, E2E-23). Backup wiederherstellen mit Konto gelöst (ADR 0011). M6-10 umgesetzt: Die App öffnet offline auch mit abgelaufener Sitzung. M6-08 umgesetzt (23.12.2026); die Migration `20261223120000_konto_loeschen.sql` muss vor dem Ausliefern in Supabase eingespielt sein. M6-11 offen.
+**Stand:** M6-01 bis M6-06 umgesetzt; Schema am 30.11.2026 in Supabase eingespielt. M6-07: CI-Job „E2E Abgleich“ startet eine lokale Supabase mit den Migrationen und spielt den Ablauf mit zwei Geräten durch (`apps/web/e2e-sync`, E2E-23). Backup wiederherstellen mit Konto gelöst (ADR 0011). M6-10 umgesetzt: Die App öffnet offline auch mit abgelaufener Sitzung. M6-08 umgesetzt (23.12.2026); die Migration `20261223120000_konto_loeschen.sql` muss vor dem Ausliefern in Supabase eingespielt sein. M6-11: Seiten umgesetzt; vor dem Merge Kontaktdaten in `apps/web/legalContact.ts` eintragen.
 
 **Pull Requests:** Server-Fundament und Anmeldung (M6-01, M6-02, M6-04, M6-06; die Übernahme der lokalen Daten muss mit der Anmeldung kommen, sonst wären vorhandene Daten nach dem Anmelden nicht sichtbar) · Sync (M6-03, M6-05, M6-07) · Konto löschen (M6-08) · später: Öffnen für andere (M6-11)
 

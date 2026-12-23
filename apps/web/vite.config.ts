@@ -2,6 +2,7 @@ import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 import { readFileSync } from 'node:fs';
 import { VitePWA } from 'vite-plugin-pwa';
+import { insertContact } from './legalContact.ts';
 import { contentSecurityPolicy } from './src/csp.ts';
 
 /** Version aus package.json, angezeigt in den Einstellungen (FA-APP-04). */
@@ -18,6 +19,8 @@ export default defineConfig(({ mode }) => {
     base: env['VITE_BASE'] ?? '/',
     plugins: [
       react(),
+      // Kontaktdaten in Impressum und Datenschutzerklärung (FA-APP-08).
+      { name: 'zeltzeit-legal', transformIndexHtml: (html: string) => insertContact(html) },
       {
         name: 'zeltzeit-csp',
         apply: 'build',
@@ -73,6 +76,10 @@ export default defineConfig(({ mode }) => {
     build: {
       target: 'es2022',
       sourcemap: true,
+      rolldownOptions: {
+        // Impressum und Datenschutzerklärung sind eigene Seiten ohne JavaScript (FA-APP-08).
+        input: ['index.html', 'impressum.html', 'datenschutz.html'],
+      },
     },
   };
 });

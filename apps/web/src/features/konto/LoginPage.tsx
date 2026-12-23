@@ -5,6 +5,7 @@
 import { AuthError, type AuthPort } from '@zeltzeit/core';
 import { useEffect, useState } from 'react';
 import { plural, t } from '../../i18n/index.ts';
+import { LegalLinks } from '../../app/LegalLinks.tsx';
 import { InstallHint } from '../../app/InstallHint.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { TextField } from '../../ui/Field.tsx';
@@ -193,6 +194,9 @@ export function LoginPage({ auth, pendingChanges = 0, accountDeleted = false }: 
         )}
       </div>
       <InstallHint />
+      <footer className={styles['legal']}>
+        <LegalLinks className={styles['legalLink']} />
+      </footer>
     </main>
   );
 }

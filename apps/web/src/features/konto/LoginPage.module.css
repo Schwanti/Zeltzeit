@@ -62,3 +62,17 @@
   font-size: var(--font-size-sm);
   cursor: pointer;
 }
+
+.legal {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.legalLink {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-target);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
