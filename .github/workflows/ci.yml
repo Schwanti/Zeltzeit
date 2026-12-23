@@ -131,8 +131,10 @@ jobs:
         working-directory: apps/web
         # Der Ubuntu-Spiegel fällt gelegentlich aus. apt versucht einzelne Pakete mit kurzem
         # Timeout mehrfach, die ganze Installation wird bis zu dreimal wiederholt.
+        # Nach einem Abbruch lädt apt im Hintergrund weiter und hält seine Sperre: Der nächste
+        # Versuch wartet darauf (Lock::Timeout), statt sofort daran zu scheitern.
         run: |
-          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' \
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nDPkg::Lock::Timeout "420";\n' \
             | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null
           for attempt in 1 2 3; do
             timeout 480 npx playwright install --with-deps ${{ startsWith(matrix.project, 'mobile-webkit') && 'webkit' || 'chromium' }} && exit 0
@@ -196,8 +198,10 @@ jobs:
         working-directory: apps/web
         # Der Ubuntu-Spiegel fällt gelegentlich aus. apt versucht einzelne Pakete mit kurzem
         # Timeout mehrfach, die ganze Installation wird bis zu dreimal wiederholt.
+        # Nach einem Abbruch lädt apt im Hintergrund weiter und hält seine Sperre: Der nächste
+        # Versuch wartet darauf (Lock::Timeout), statt sofort daran zu scheitern.
         run: |
-          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\n' \
+          printf 'Acquire::Retries "5";\nAcquire::http::Timeout "20";\nAcquire::https::Timeout "20";\nDPkg::Lock::Timeout "420";\n' \
             | sudo tee /etc/apt/apt.conf.d/80-retries > /dev/null
           for attempt in 1 2 3; do
             timeout 480 npx playwright install --with-deps chromium && exit 0
