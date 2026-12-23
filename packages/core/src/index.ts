@@ -134,6 +134,12 @@ export {
   type SyncState,
 } from './application/sync.ts';
 
+export {
+  createDeleteAccount,
+  type DeleteAccount,
+  type DeleteAccountDependencies,
+} from './application/deleteAccount.ts';
+
 export { isNewerVersion, isSameVersion } from './domain/sync.ts';
 
 export {

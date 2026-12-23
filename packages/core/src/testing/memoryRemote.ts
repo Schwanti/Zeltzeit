@@ -123,4 +123,9 @@ export class InMemorySyncStateStore implements SyncStateStore {
     this.raw.set(ownerId, clone(state));
     return Promise.resolve();
   }
+
+  remove(ownerId: Id): Promise<void> {
+    this.raw.delete(ownerId);
+    return Promise.resolve();
+  }
 }

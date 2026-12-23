@@ -1,10 +1,12 @@
 /** Zugriff auf die Anmeldung für Oberflächenteile wie „Abmelden“ (ADR 0011). */
-import type { AuthPort, AuthUser } from '@zeltzeit/core';
+import type { AuthPort, AuthUser, DeleteAccount } from '@zeltzeit/core';
 import { createContext, useContext, type ReactNode } from 'react';
 
 export interface AuthContextValue {
   readonly auth: AuthPort;
   readonly user: AuthUser;
+  /** Konto löschen (FA-KON-07); `null` ohne Server. */
+  readonly deleteAccount: DeleteAccount | null;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);

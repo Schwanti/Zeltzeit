@@ -3,7 +3,16 @@
  * Mit Sitzung entstehen die Use Cases für genau dieses Konto (`CurrentUser`); vorher
  * wird einmal gefragt, ob Daten aus der Zeit vor den Konten übernommen werden sollen.
  */
-import type { AuthPort, AuthState, AuthUser, AutoBackup, Id, Sync, UseCases } from '@zeltzeit/core';
+import {
+  createDeleteAccount,
+  type AuthPort,
+  type AuthState,
+  type AuthUser,
+  type AutoBackup,
+  type Id,
+  type Sync,
+  type UseCases,
+} from '@zeltzeit/core';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { LoginPage, NewPasswordPage } from '../features/konto/LoginPage.tsx';
 import { plural, t } from '../i18n/index.ts';
@@ -60,7 +69,12 @@ export function AuthGate({
   if (state.passwordRecovery) return <NewPasswordPage auth={auth} />;
   if (state.user === null) {
     return (
-      <SignedOut auth={auth} previousUser={state.previousUser ?? null} createSync={createSync} />
+      <SignedOut
+        auth={auth}
+        previousUser={state.previousUser ?? null}
+        accountDeleted={state.accountDeleted ?? false}
+        createSync={createSync}
+      />
     );
   }
   return (
@@ -85,10 +99,12 @@ export function AuthGate({
 function SignedOut({
   auth,
   previousUser,
+  accountDeleted,
   createSync,
 }: {
   readonly auth: AuthPort;
   readonly previousUser: AuthUser | null;
+  readonly accountDeleted: boolean;
   readonly createSync?: ((user: AuthUser) => Sync) | undefined;
 }) {
   const [pending, setPending] = useState(0);
@@ -105,7 +121,7 @@ function SignedOut({
       active = false;
     };
   }, [previousUser, createSync]);
-  return <LoginPage auth={auth} pendingChanges={pending} />;
+  return <LoginPage auth={auth} pendingChanges={pending} accountDeleted={accountDeleted} />;
 }
 
 interface SignedInProps extends Omit<AuthGateProps, 'auth'> {
@@ -133,6 +149,10 @@ function SignedIn({
   const afterSync = useMemo(
     () => (autoBackup ? () => autoBackup.runIfDue() : undefined),
     [autoBackup],
+  );
+  const deleteAccount = useMemo(
+    () => (sync ? createDeleteAccount({ auth, useCases, sync }) : null),
+    [auth, useCases, sync],
   );
   const [adoption, setAdoption] = useState<Adoption>(legacyOwnerId ? 'checking' : 'none');
   const [busy, setBusy] = useState(false);
@@ -194,7 +214,7 @@ function SignedIn({
   }
 
   return (
-    <AuthProvider value={{ auth, user }}>
+    <AuthProvider value={{ auth, user, deleteAccount }}>
       <UseCasesProvider useCases={useCases}>
         <AutoBackupProvider autoBackup={autoBackup}>
           {sync ? (

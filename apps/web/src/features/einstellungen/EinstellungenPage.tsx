@@ -5,9 +5,11 @@
  *   letztes Backup (FA-APP-04); CSV-Export (FA-DAT-04)
  * - Daten importieren: fügt Feste aus einer einfachen Import-Datei hinzu (FA-DAT-09)
  * - Vorgaben und Darstellung (FA-APP-03), Speicherstatus (NFA-ZUV-03), Version (FA-APP-04)
+ * - Konto löschen, ebenfalls mit Eingabe „LÖSCHEN“ (FA-KON-07)
  * - Alle Daten löschen mit Eingabe „LÖSCHEN“ (FA-DAT-07)
  */
 import {
+  AuthError,
   BackupError,
   ImportError,
   THEMES,
@@ -324,6 +326,8 @@ export function EinstellungenPage() {
         </Button>
       </section>
 
+      <DeleteAccountSection />
+
       {confirmDelete ? (
         <ConfirmDialog
           title={t('settings.deleteTitle')}
@@ -587,6 +591,80 @@ function AccountSection() {
             setConfirmSignOut(false);
           }}
         />
+      ) : null}
+    </section>
+  );
+}
+
+/** Konto samt allen Daten löschen (FA-KON-07); nur mit Server. */
+function DeleteAccountSection() {
+  const session = useAuth();
+  const [asking, setAsking] = useState(false);
+  const [word, setWord] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<MessageKey>();
+  if (!session?.deleteAccount) return null;
+  const { deleteAccount, user } = session;
+
+  const close = () => {
+    setAsking(false);
+    setWord('');
+  };
+
+  async function run(work: () => Promise<void>) {
+    close();
+    setError(undefined);
+    setBusy(true);
+    try {
+      // Danach zeigt die App die Anmeldeseite, diese Seite gibt es dann nicht mehr.
+      await work();
+    } catch (caught) {
+      const offline = caught instanceof AuthError && caught.code === 'network';
+      setError(offline ? 'settings.deleteAccountOffline' : 'settings.deleteAccountFailed');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className={styles['section']} aria-labelledby="delete-account-title">
+      <h2 id="delete-account-title" className={styles['title']}>
+        {t('settings.deleteAccount')}
+      </h2>
+      <p className={styles['text']}>{t('settings.deleteAccountHint')}</p>
+      {error ? (
+        <p role="alert" className={styles['error']}>
+          {t(error)}
+        </p>
+      ) : null}
+      <Button
+        fullWidth
+        disabled={busy}
+        onClick={() => {
+          setAsking(true);
+        }}
+      >
+        {t(busy ? 'settings.deleteAccountBusy' : 'settings.deleteAccount')}
+      </Button>
+      {asking ? (
+        <ConfirmDialog
+          title={t('settings.deleteAccount')}
+          message={t('settings.deleteAccountQuestion', { email: user.email ?? '' })}
+          actions={[
+            {
+              label: t('settings.deleteAccountConfirm'),
+              disabled: word.trim() !== t('settings.deleteWord'),
+              onSelect: () => void run(deleteAccount),
+            },
+          ]}
+          onCancel={close}
+        >
+          <TextField
+            label={t('settings.deleteInput')}
+            value={word}
+            onChange={setWord}
+            maxLength={20}
+          />
+        </ConfirmDialog>
       ) : null}
     </section>
   );

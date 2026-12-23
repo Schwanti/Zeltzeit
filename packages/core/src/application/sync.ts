@@ -205,6 +205,26 @@ export function createSync(deps: SyncDependencies) {
       return running;
     },
 
+    /**
+     * Führt `work` aus, ohne dass gleichzeitig abgeglichen wird: Ein laufender Durchgang
+     * endet vorher, währenddessen angeforderte Durchgänge tun nichts (Konto löschen).
+     */
+    async pauseFor(work: () => Promise<void>): Promise<void> {
+      while (running) await running.catch(() => undefined);
+      const result = work();
+      running = result
+        .catch(() => undefined)
+        .then(() => ({ pushed: 0, pulled: 0, conflicts: 0 }))
+        .finally(() => {
+          running = null;
+        });
+      await running;
+      await result;
+    },
+
+    /** Entfernt den Stand des Abgleichs für dieses Konto von diesem Gerät (FA-KON-07). */
+    forget: (): Promise<void> => syncState.remove(owner()),
+
     /** Anzahl lokaler Änderungen, die noch nicht auf dem Server sind (FA-SYN-03). */
     async pendingCount(): Promise<number> {
       const state = await loadState();

@@ -46,6 +46,8 @@ Die Tabellen mit Zugriffsschutz stehen als Migration im Repository (`supabase/mi
 
 Stand 01.12.2026: `20261130120000_grundschema.sql` ist im Projekt eingespielt (über die Supabase-Werkzeuge, Migration `grundschema`). `20261201120000_automatische_backups.sql` (ADR 0013) muss noch eingespielt werden; bis dahin schlägt nur das automatische Sichern still fehl. Neue Migrationen spielt später ein GitHub-Workflow automatisch ein (Secret `SUPABASE_DB_PASSWORD`).
 
+`20261223120000_konto_loeschen.sql` (FA-KON-07) muss eingespielt sein, bevor die App-Version mit „Konto löschen“ ausgeliefert wird; ohne sie meldet die App, dass das Konto nicht gelöscht wurde. Der Supabase-Hinweis, dass angemeldete Nutzer eine `security definer`-Funktion aufrufen dürfen, ist hier beabsichtigt.
+
 ## 5. Öffentliche Werte für die App
 
 Projekt-URL und öffentlicher Schlüssel stehen in `apps/web/.env.production` im Repository. Sie sind dafür gedacht, im Browser zu stehen. Wird der öffentliche Schlüssel neu erzeugt, muss diese Datei angepasst werden.

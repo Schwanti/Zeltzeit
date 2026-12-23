@@ -17,9 +17,11 @@ interface LoginPageProps {
   readonly auth: AuthPort;
   /** Noch nicht hochgeladene Änderungen des zuletzt angemeldeten Kontos (FA-KON-10). */
   readonly pendingChanges?: number;
+  /** Das Konto wurde gerade gelöscht (FA-KON-07). */
+  readonly accountDeleted?: boolean;
 }
 
-export function LoginPage({ auth, pendingChanges = 0 }: LoginPageProps) {
+export function LoginPage({ auth, pendingChanges = 0, accountDeleted = false }: LoginPageProps) {
   const [mode, setMode] = useState<Mode>('signIn');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -87,6 +89,7 @@ export function LoginPage({ auth, pendingChanges = 0 }: LoginPageProps) {
     <main className={styles['page']}>
       <h1 className={styles['brand']}>{t('auth.title')}</h1>
       <p className={styles['muted']}>{t('auth.intro')}</p>
+      {accountDeleted ? <p role="status">{t('auth.accountDeleted')}</p> : null}
       {pendingChanges > 0 ? <p role="status">{plural('auth.pending', pendingChanges)}</p> : null}
 
       {mode === 'signIn' ? (

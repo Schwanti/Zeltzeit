@@ -299,6 +299,11 @@ export class InMemoryDeviceSettingsStore implements DeviceSettingsStore {
     this.raw.set(ownerId, clone(settings));
     return Promise.resolve();
   }
+
+  remove(ownerId: Id): Promise<void> {
+    this.raw.delete(ownerId);
+    return Promise.resolve();
+  }
 }
 
 export const IN_MEMORY_OWNER_ID = '01900000-0000-7000-8000-00000000beef' as Id;

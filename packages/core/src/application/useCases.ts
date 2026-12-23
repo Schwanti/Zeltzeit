@@ -1337,6 +1337,20 @@ export function createUseCases(deps: Dependencies) {
     },
 
     /**
+     * Entfernt alle Daten und Einstellungen dieses Kontos endgültig von diesem Gerät,
+     * nachdem das Konto auf dem Server gelöscht ist (FA-KON-07). Anders als
+     * `deleteAllData` bleibt nichts zurück, was der Abgleich weitergeben könnte.
+     */
+    async removeLocalData(): Promise<void> {
+      await transaction.run(async () => {
+        for (const repository of [entries, shifts, fests] as const) {
+          await repository.replaceAll(owner(), []);
+        }
+      });
+      await settings.remove(owner());
+    },
+
+    /**
      * Prüft eine Backup-Datei, ohne etwas zu ändern, und nennt, was sie enthält
      * (für die Rückfrage vor dem Wiederherstellen). Wirft `BackupError`.
      */

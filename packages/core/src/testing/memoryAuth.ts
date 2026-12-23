@@ -131,6 +131,15 @@ export class MemoryAuth implements AuthPort {
     return Promise.resolve();
   }
 
+  async deleteAccount(removeLocalData: () => Promise<void>): Promise<void> {
+    this.throwIfFailing();
+    const email = this.current.user?.email;
+    if (!email) throw new AuthError('unknown');
+    this.accounts.delete(email);
+    await removeLocalData();
+    this.emit({ user: null, passwordRecovery: false, previousUser: null, accountDeleted: true });
+  }
+
   /** Simuliert eine Sitzung, die der Server ablehnt, z. B. widerrufen (FA-KON-10). */
   endSession(): void {
     this.emit({ user: null, passwordRecovery: false, previousUser: this.current.user });

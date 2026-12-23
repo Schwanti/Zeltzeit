@@ -87,6 +87,8 @@ export interface KnownUser extends AuthUser {
 export interface KnownUserStore {
   load(): Promise<KnownUser | null>;
   save(user: KnownUser): Promise<void>;
+  /** Nach dem Löschen des Kontos (FA-KON-07). */
+  clear(): Promise<void>;
 }
 
 interface Environment {
@@ -194,7 +196,9 @@ export function createSupabaseAuth(
     if (loaded) void save(known);
     else early.push(change);
   };
+  let accountDeleted = false;
   const remember = (user: AuthUser) => {
+    accountDeleted = false;
     updateKnown(() => ({ ...user, offlineAccess: true }));
   };
   /** Ab jetzt nur noch mit gültiger Sitzung vom Server (FA-KON-10). */
@@ -208,6 +212,7 @@ export function createSupabaseAuth(
     user: null,
     passwordRecovery: false,
     previousUser: previousUser(),
+    ...(accountDeleted ? { accountDeleted } : {}),
   });
 
   client.onAuthStateChange((event, session) => {
@@ -316,6 +321,37 @@ export function createSupabaseAuth(
         if (isAuthRetryableFetchError(result.error)) return client.signOut({ scope: 'local' });
         return result;
       }),
+    async deleteAccount(removeLocalData) {
+      let response: Response;
+      try {
+        const { data, error } = await client.getSession();
+        if (!data.session) throw toAuthError(error);
+        response = await env.fetch(`${config.url}/rest/v1/rpc/delete_account`, {
+          method: 'POST',
+          headers: {
+            apikey: config.anonKey,
+            Authorization: `Bearer ${data.session.access_token}`,
+            'Content-Type': 'application/json',
+          },
+          body: '{}',
+        });
+      } catch (caught) {
+        throw caught instanceof AuthError ? caught : toAuthError(caught);
+      }
+      if (!response.ok) throw new AuthError('unknown');
+
+      // Ab hier gibt es das Konto nicht mehr: Aufräumen darf das Abmelden nicht verhindern.
+      await removeLocalData().catch((caught: unknown) => {
+        console.error('Lokale Daten nach dem Löschen des Kontos nicht entfernt', caught);
+      });
+      await knownLoaded;
+      known = null;
+      await knownUsers.clear().catch(() => undefined);
+      accountDeleted = true;
+      // `local` entfernt die Sitzung zuerst von diesem Gerät; dass der Server sie nicht mehr
+      // kennt, ist zu erwarten. Die Bibliothek meldet danach `SIGNED_OUT`.
+      await client.signOut({ scope: 'local' }).catch(() => undefined);
+    },
     redirectError: () => redirectError,
     async signupAllowed() {
       try {
@@ -348,6 +384,7 @@ export function createLocalAuth(userId: Id): AuthPort {
     requestPasswordReset: nothing,
     updatePassword: nothing,
     signOut: nothing,
+    deleteAccount: nothing,
     signupAllowed: () => Promise.resolve(false),
     redirectError: () => null,
   };

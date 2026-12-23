@@ -80,6 +80,8 @@ export interface EntryRepository extends Repository<Entry> {
 export interface DeviceSettingsStore {
   load(ownerId: Id): Promise<unknown>;
   save(ownerId: Id, settings: DeviceSettings): Promise<void>;
+  /** Entfernt den Eintrag dieses Besitzers (Konto gelöscht). */
+  remove(ownerId: Id): Promise<void>;
 }
 
 export type StorageStatus = 'persisted' | 'not_persisted' | 'unsupported';
@@ -111,6 +113,8 @@ export interface AuthState {
    * Seine noch nicht hochgeladenen Änderungen zeigt die Anmeldeseite an.
    */
   readonly previousUser?: AuthUser | null;
+  /** Abgemeldet, weil das Konto gerade gelöscht wurde (FA-KON-07). */
+  readonly accountDeleted?: boolean;
 }
 
 export type AuthErrorCode =
@@ -148,6 +152,13 @@ export interface AuthPort {
   requestPasswordReset(email: string): Promise<void>;
   updatePassword(password: string): Promise<void>;
   signOut(): Promise<void>;
+  /**
+   * Löscht das angemeldete Konto endgültig auf dem Server (FA-KON-07), ruft danach
+   * `removeLocalData` auf, beendet die Sitzung und vergisst das Konto auf diesem Gerät.
+   * Wirft nur, wenn der Server das Löschen nicht bestätigt; dann bleibt lokal alles
+   * unverändert.
+   */
+  deleteAccount(removeLocalData: () => Promise<void>): Promise<void>;
   /** Ob neue Konten gerade erlaubt sind (FA-KON-05). */
   signupAllowed(): Promise<boolean>;
   /**
@@ -194,6 +205,8 @@ export interface RemoteStore {
 export interface SyncStateStore {
   load(ownerId: Id): Promise<unknown>;
   save(ownerId: Id, state: SyncState): Promise<void>;
+  /** Entfernt den Eintrag dieses Besitzers (Konto gelöscht). */
+  remove(ownerId: Id): Promise<void>;
 }
 
 // ---------------------------------------------------------------------------

@@ -62,6 +62,9 @@ describe('[FA-APP-03] createDexieSettingsStore', () => {
 
     await db.meta.put({ key: `settings:${owner}`, value: '{kaputt' });
     expect(await store.load(owner)).toBeUndefined();
+
+    await store.remove(owner);
+    expect(await db.meta.get(`settings:${owner}`)).toBeUndefined();
     await db.delete();
   });
 });
@@ -85,5 +88,8 @@ describe('[FA-KON-02] createDexieKnownUserStore', () => {
     expect(await store.load()).toBeNull();
     await db.meta.put({ key: 'auth:knownUser', value: JSON.stringify({ id: 1 }) });
     expect(await store.load()).toBeNull();
+
+    await store.clear();
+    expect(await db.meta.get('auth:knownUser')).toBeUndefined();
   });
 });
