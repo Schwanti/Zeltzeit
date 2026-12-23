@@ -11,7 +11,7 @@
  * Verliert eine noch nicht hochgeladene lokale Änderung gegen eine neuere vom Server,
  * wird das protokolliert (FA-SYN-04), nicht still verworfen.
  */
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import type { BaseRecord } from '../domain/model.ts';
 import { entrySchema, festSchema, shiftSchema } from '../domain/schemas.ts';
 import { isNewerVersion, isSameVersion } from '../domain/sync.ts';
@@ -61,13 +61,16 @@ export const SYNC_PAGE_SIZE = 500;
 /** So weit wird der Stand des Herunterladens zurückgespult. */
 export const SYNC_REWIND_MS = 60_000;
 
-const cursorSchema = z.object({ at: z.string().min(1), id: z.string().min(1) });
+const cursorSchema = z.object({
+  at: z.string().check(z.minLength(1)),
+  id: z.string().check(z.minLength(1)),
+});
 const stateSchema = z.object({
-  pushed: z.record(z.string(), z.number().int().min(0)),
+  pushed: z.record(z.string(), z.int().check(z.minimum(0))),
   cursors: z.object({
-    fests: cursorSchema.optional(),
-    shifts: cursorSchema.optional(),
-    entries: cursorSchema.optional(),
+    fests: z.optional(cursorSchema),
+    shifts: z.optional(cursorSchema),
+    entries: z.optional(cursorSchema),
   }),
 });
 
@@ -100,12 +103,14 @@ export function createSync(deps: SyncDependencies) {
   const { transaction, remote, syncState, currentUser, logger } = deps;
   const owner = () => currentUser.id();
 
-  const tables: Record<SyncTable, { repo: Repository<BaseRecord>; schema: z.ZodType<BaseRecord> }> =
-    {
-      fests: { repo: deps.fests, schema: festSchema },
-      shifts: { repo: deps.shifts, schema: shiftSchema },
-      entries: { repo: deps.entries, schema: entrySchema },
-    };
+  const tables: Record<
+    SyncTable,
+    { repo: Repository<BaseRecord>; schema: z.ZodMiniType<BaseRecord> }
+  > = {
+    fests: { repo: deps.fests, schema: festSchema },
+    shifts: { repo: deps.shifts, schema: shiftSchema },
+    entries: { repo: deps.entries, schema: entrySchema },
+  };
 
   const loadState = async () => parseSyncState(await syncState.load(owner()));
 

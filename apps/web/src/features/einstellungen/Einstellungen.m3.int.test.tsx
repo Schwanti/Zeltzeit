@@ -123,7 +123,9 @@ describe('[FA-DAT-07] Alle Daten löschen', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Alle Daten löschen' }));
     const dialog = within(screen.getByRole('dialog'));
-    const confirm = dialog.getByRole('button', { name: 'Endgültig löschen' });
+    // Der Server behält die Einträge als gelöscht markiert: nichts Endgültiges versprechen.
+    expect(dialog.queryByText(/endgültig/i)).not.toBeInTheDocument();
+    const confirm = dialog.getByRole('button', { name: 'Alle Daten löschen' });
     expect(confirm).toBeDisabled();
     await user.type(dialog.getByLabelText('Bestätigung'), 'löschen');
     expect(confirm).toBeDisabled();

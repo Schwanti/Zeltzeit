@@ -5,7 +5,7 @@
  * Format wie die Datenbank. Sie ist versioniert; ältere Versionen werden beim Einlesen
  * migriert, neuere abgelehnt. Später ist der erste Upload zu einem Server derselbe Vorgang.
  */
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import type { Entry, Fest, Id, Shift } from './model.ts';
 import {
   SCHEMA_VERSION,

@@ -5,7 +5,7 @@
  * Anders als ein Backup (backup.ts) wird ein Import zu den vorhandenen Daten hinzugefügt.
  * Spezifikation mit Beispiel: docs/IMPORTFORMAT.md.
  */
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import {
   CATEGORIES,
   CERTAINTIES,
@@ -19,7 +19,7 @@ import {
   type PayModel,
 } from './model.ts';
 import { MAX_INPUT_AMOUNT, cent, parseAmount, type Cent } from './money.ts';
-import { isoDateSchema } from './schemas.ts';
+import { isoDateSchema, textSchema } from './schemas.ts';
 import type { IsoDate } from './time.ts';
 
 /** Deutsche Fehlermeldungen von Zod, nur für diese Prüfung (keine globale Einstellung). */
@@ -29,78 +29,87 @@ export const IMPORT_FORMAT = 'zeltzeit-import';
 export const IMPORT_VERSION = 1;
 
 /** Betrag als Zahl in Euro (`37.5`) oder als Text wie in der App (`"37,50"`). */
-const amountInput = z.union([z.number(), z.string()]).transform((value, context): Cent => {
-  if (typeof value === 'string') {
-    const parsed = parseAmount(value);
-    if (parsed.ok) return parsed.value;
-    context.addIssue({ code: 'custom', message: `Ungültiger Betrag „${value}“ (${parsed.error})` });
-    return z.NEVER;
-  }
-  const cents = Math.round(value * 100);
-  const valid =
-    Number.isFinite(value) &&
-    Math.abs(cents - value * 100) < 1e-6 &&
-    cents > 0 &&
-    cents <= MAX_INPUT_AMOUNT;
-  if (!valid) {
-    context.addIssue({
-      code: 'custom',
-      message: `Ungültiger Betrag ${String(value)}: positiv, höchstens 2 Nachkommastellen, bis 99999.99`,
-    });
-    return z.NEVER;
-  }
-  return cent(cents);
-});
+const amountInput = z.pipe(
+  z.union([z.number(), z.string()]),
+  z.transform((value, context): Cent => {
+    if (typeof value === 'string') {
+      const parsed = parseAmount(value);
+      if (parsed.ok) return parsed.value;
+      context.issues.push({
+        code: 'custom',
+        input: value,
+        message: `Ungültiger Betrag „${value}“ (${parsed.error})`,
+      });
+      return z.NEVER;
+    }
+    const cents = Math.round(value * 100);
+    const valid =
+      Number.isFinite(value) &&
+      Math.abs(cents - value * 100) < 1e-6 &&
+      cents > 0 &&
+      cents <= MAX_INPUT_AMOUNT;
+    if (!valid) {
+      context.issues.push({
+        code: 'custom',
+        input: value,
+        message: `Ungültiger Betrag ${String(value)}: positiv, höchstens 2 Nachkommastellen, bis 99999.99`,
+      });
+      return z.NEVER;
+    }
+    return cent(cents);
+  }),
+);
 
 const category = z.enum(CATEGORIES as [Category, ...Category[]]);
 const certainty = z.enum(CERTAINTIES);
-const text = (max: number) => z.string().trim().min(1).max(max);
 
 const dayInput = z.strictObject({
   date: isoDateSchema,
   amount: amountInput,
-  category: category.optional(),
-  certainty: certainty.optional(),
-  note: text(1000).optional(),
+  category: z.optional(category),
+  certainty: z.optional(certainty),
+  note: z.optional(textSchema(1000)),
 });
 
 const multiDayInput = z
   .strictObject({
-    dates: z.array(isoDateSchema).min(2),
+    dates: z.array(isoDateSchema).check(z.minLength(2)),
     amount: amountInput,
-    category: category.optional(),
-    certainty: certainty.optional(),
-    note: text(1000).optional(),
+    category: z.optional(category),
+    certainty: z.optional(certainty),
+    note: z.optional(textSchema(1000)),
   })
-  .refine((entry) => new Set(entry.dates).size === entry.dates.length, {
-    error: 'Jedes Datum darf nur einmal vorkommen',
-    path: ['dates'],
-  });
+  .check(
+    z.refine((entry) => new Set(entry.dates).size === entry.dates.length, {
+      error: 'Jedes Datum darf nur einmal vorkommen',
+      path: ['dates'],
+    }),
+  );
 
 const postInput = z.strictObject({
   category,
   amount: amountInput,
-  certainty: certainty.optional(),
-  note: text(1000).optional(),
+  certainty: z.optional(certainty),
+  note: z.optional(textSchema(1000)),
 });
 
 const festInput = z.strictObject({
-  name: text(100),
-  kind: z.enum(FEST_KINDS).default('folk_festival'),
-  payModel: z.enum(SELECTABLE_PAY_MODELS).default('commission'),
-  status: z.enum(FEST_STATUSES).default('closed'),
-  location: text(100).optional(),
-  organizer: text(100).optional(),
-  note: text(1000).optional(),
-  days: z.array(dayInput).default([]),
-  multiDays: z.array(multiDayInput).default([]),
-  posts: z.array(postInput).default([]),
+  name: textSchema(100),
+  kind: z._default(z.enum(FEST_KINDS), 'folk_festival'),
+  payModel: z._default(z.enum(SELECTABLE_PAY_MODELS), 'commission'),
+  status: z._default(z.enum(FEST_STATUSES), 'closed'),
+  location: z.optional(textSchema(100)),
+  organizer: z.optional(textSchema(100)),
+  note: z.optional(textSchema(1000)),
+  days: z._default(z.array(dayInput), []),
+  multiDays: z._default(z.array(multiDayInput), []),
+  posts: z._default(z.array(postInput), []),
 });
 
 const importSchema = z.strictObject({
   format: z.literal(IMPORT_FORMAT),
   version: z.literal(IMPORT_VERSION),
-  fests: z.array(festInput).min(1),
+  fests: z.array(festInput).check(z.minLength(1)),
 });
 
 /** Geprüfte Buchung aus einem Import; Kategorie fehlt = Standard des Festes. */
