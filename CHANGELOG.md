@@ -4,6 +4,10 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ## [Unveröffentlicht]
 
+### Neu
+
+- Konto löschen in den Einstellungen: entfernt Konto, Feste, Buchungen und Sicherungen endgültig vom Server und von diesem Gerät (FA-KON-07)
+
 ## [1.0.0] – 2026-12-22
 
 Erste stabile Version, geprüft auf echten Geräten (TESTKONZEPT.md, Abschnitt 7). Aufgeführt sind die Änderungen seit 0.9.0.

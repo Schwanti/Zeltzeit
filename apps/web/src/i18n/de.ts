@@ -401,6 +401,7 @@ export const de = {
     'Fast geschafft: Bestätige deine E-Mail-Adresse über den Link, den wir dir geschickt haben. Danach kannst du dich anmelden.',
   'auth.newPasswordTitle': 'Neues Passwort setzen',
   'auth.newPasswordSave': 'Passwort speichern',
+  'auth.accountDeleted': 'Dein Konto und alle Daten darin sind gelöscht.',
   'auth.pending.one':
     '1 Änderung auf diesem Gerät ist noch nicht hochgeladen. Melde dich mit demselben Konto an, dann wird sie hochgeladen.',
   'auth.pending.other':
@@ -441,6 +442,16 @@ export const de = {
   'settings.signOutPending.other':
     '{count} Änderungen sind noch nicht hochgeladen. Meldest du dich jetzt ab, bleiben sie nur auf diesem Gerät, bis du dich hier wieder anmeldest.',
   'settings.signOutConfirm': 'Trotzdem abmelden',
+  'settings.deleteAccount': 'Konto löschen',
+  'settings.deleteAccountHint':
+    'Löscht dein Konto mit allen Festen, Tagen, Buchungen und Sicherungen vom Server und von diesem Gerät. Das lässt sich nicht rückgängig machen. Exportiere vorher ein Backup, wenn du die Daten behalten willst.',
+  'settings.deleteAccountQuestion':
+    'Das Konto {email} und alle Daten darin werden endgültig gelöscht. Auf anderen Geräten wirst du abgemeldet; dort gespeicherte Daten entfernst du über die Websitedaten im Browser. Gib zur Bestätigung LÖSCHEN ein.',
+  'settings.deleteAccountConfirm': 'Konto endgültig löschen',
+  'settings.deleteAccountBusy': 'Konto wird gelöscht …',
+  'settings.deleteAccountOffline':
+    'Keine Verbindung. Zum Löschen des Kontos braucht die App Internet.',
+  'settings.deleteAccountFailed': 'Das Konto wurde nicht gelöscht. Versuche es später noch einmal.',
 
   'sync.syncedAt': 'Abgeglichen um {time} Uhr',
   'sync.notYet': 'Noch nicht abgeglichen',

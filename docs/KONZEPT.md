@@ -269,7 +269,7 @@ Abhängigkeiten zeigen immer nach innen: Die Oberfläche kennt Use Cases, Use Ca
 | **M7 – Team-Feste**            | Feste im Team teilen: Einladungslink, Teambuchungen mit Anwesenheit, Einzelbuchungen, Protokoll (ADR 0014); nach 1.0                              |
 | später (1.x)                   | Alle Soll-Anforderungen, z. B. Soll/Ist, Vorjahresvergleich, Plausibilitätshinweise                                                                  |
 | Ideen                          | Vorlagen „wie letztes Jahr“, Diagramme, Umsatz/Provision, Steuer-Jahresbericht                                                                       |
-| Ausbau (vorbereitet, ADR 0009) | Konto löschen (M6-08), dauerhafte Teams                                                                                                              |
+| Ausbau (vorbereitet, ADR 0009) | Dauerhafte Teams                                                                                                              |
 
 Die Umsetzung jedes Meilensteins wird als GitHub-Issues mit den zugehörigen Anforderungs-IDs geplant.
 

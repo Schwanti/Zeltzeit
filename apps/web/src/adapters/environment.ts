@@ -93,6 +93,9 @@ export function createDexieKnownUserStore(db: ZeltzeitDb): KnownUserStore {
         value: JSON.stringify({ id, email, offlineAccess }),
       });
     },
+    async clear() {
+      await db.meta.delete(KNOWN_USER_KEY);
+    },
   };
 }
 
@@ -110,6 +113,9 @@ function createDexieJsonStore(db: ZeltzeitDb, prefix: string) {
     },
     async save(ownerId: Id, value: unknown): Promise<void> {
       await db.meta.put({ key: key(ownerId), value: JSON.stringify(value) });
+    },
+    async remove(ownerId: Id): Promise<void> {
+      await db.meta.delete(key(ownerId));
     },
   };
 }

@@ -60,6 +60,10 @@ function memoryKnownUsers(initial: KnownUser | null = null) {
       stored = user;
       return Promise.resolve();
     },
+    clear: () => {
+      stored = null;
+      return Promise.resolve();
+    },
   };
   return { store, stored: () => stored };
 }
@@ -463,5 +467,78 @@ describe('browserEnvironment', () => {
     await browserEnvironment().fetch('https://beispiel.supabase.co/auth/v1/settings');
     expect(spy).toHaveBeenCalledWith('https://beispiel.supabase.co/auth/v1/settings');
     spy.mockRestore();
+  });
+});
+
+describe('[FA-KON-07] Konto löschen', () => {
+  const active = { ...session(), access_token: 'jwt' };
+
+  it('löscht erst auf dem Server, dann auf dem Gerät, und vergisst das Konto', async () => {
+    const steps: string[] = [];
+    const fetchMock = vi.fn<typeof fetch>(() => {
+      steps.push('server');
+      return Promise.resolve(new Response(null, { status: 204 }));
+    });
+    const { auth, client, fire, known } = setup(active, fetchMock);
+    await auth.state();
+    expect(known.stored()).not.toBeNull();
+    client.signOut.mockImplementationOnce(() => {
+      steps.push('abmelden');
+      fire('SIGNED_OUT', null);
+      return Promise.resolve({ data: {}, error: null });
+    });
+    const states: unknown[] = [];
+    auth.onChange((state) => states.push(state));
+
+    await auth.deleteAccount(() => {
+      steps.push('gerät');
+      return Promise.resolve();
+    });
+
+    expect(steps).toEqual(['server', 'gerät', 'abmelden']);
+    const [url, init] = fetchMock.mock.calls[0] ?? [];
+    expect(url).toBe('https://beispiel.supabase.co/rest/v1/rpc/delete_account');
+    expect(init).toMatchObject({ method: 'POST', headers: { Authorization: 'Bearer jwt' } });
+    expect(client.signOut).toHaveBeenCalledWith({ scope: 'local' });
+    expect(known.stored()).toBeNull();
+    expect(states).toEqual([
+      { user: null, passwordRecovery: false, previousUser: null, accountDeleted: true },
+    ]);
+
+    // Eine neue Anmeldung setzt den Hinweis zurück.
+    fire('SIGNED_IN', session());
+    fire('SIGNED_OUT', null);
+    expect(states.at(-1)).not.toHaveProperty('accountDeleted');
+  });
+
+  it('meldet auch ab, wenn das Aufräumen auf dem Gerät scheitert', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const { auth, client } = setup(active, () =>
+      Promise.resolve(new Response(null, { status: 204 })),
+    );
+    await auth.deleteAccount(() => Promise.reject(new Error('kaputt')));
+    expect(client.signOut).toHaveBeenCalled();
+    expect(log).toHaveBeenCalled();
+    log.mockRestore();
+  });
+
+  it.each([
+    ['Server lehnt ab', () => Promise.resolve(new Response('', { status: 500 })), 'unknown'],
+    ['kein Netz', () => Promise.reject(new TypeError('Failed to fetch')), 'network'],
+  ])('ändert nichts, wenn das Löschen scheitert: %s', async (_name, fetchImpl, code) => {
+    const { auth, client, known } = setup(active, fetchImpl);
+    await auth.state();
+    const removeLocalData = vi.fn(() => Promise.resolve());
+    await expect(auth.deleteAccount(removeLocalData)).rejects.toMatchObject({ code });
+    expect(removeLocalData).not.toHaveBeenCalled();
+    expect(client.signOut).not.toHaveBeenCalled();
+    expect(known.stored()).not.toBeNull();
+  });
+
+  it('geht ohne erneuerbare Sitzung nicht (offline)', async () => {
+    const { auth } = setup(offline(), undefined, null, memoryKnownUsers(KNOWN));
+    await expect(auth.deleteAccount(() => Promise.resolve())).rejects.toMatchObject({
+      code: 'network',
+    });
   });
 });

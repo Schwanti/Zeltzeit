@@ -141,12 +141,13 @@ Ein neuer Adapter gilt erst als fertig, wenn er alle Contract-Tests besteht.
 | --------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------- |
 | IT-SRV-01 | Row Level Security gegen eine lokale Supabase (CLI in Docker): Nutzer B kann Zeilen von A weder lesen, anlegen, ändern noch löschen | FA-KON-04            |
 | IT-SRV-02 | Migrationen laufen auf leerer Datenbank fehlerfrei durch; `server_updated_at` wird bei jedem Schreiben gesetzt                   | NFA-SRV-03           |
+| IT-SRV-03 | Konto löschen: eigenes Konto samt allen Zeilen weg, fremde unberührt, altes Token kann nichts mehr hochladen, ohne Anmeldung gesperrt | FA-KON-07 |
 | IT-SYN-01 | Sync-Dienst mit Fake-`RemoteStore`: Hochladen, Herunterladen, Löschungen über `deletedAt`                                         | FA-SYN-01, FA-SYN-02 |
 | IT-SYN-02 | Konfliktregel als Eigenschaftstest: beide Geräte enden mit demselben Stand, egal in welcher Reihenfolge abgeglichen wird       | FA-SYN-04            |
 | IT-SYN-03 | Netzfehler mitten im Hochladen: nichts geht verloren, nächster Versuch setzt fort                                              | FA-SYN-02            |
 | IT-SYN-04 | Übernahme lokaler Daten: `ownerId` umgeschrieben, `rev` erhöht, alles hochgeladen                                              | FA-KON-06            |
 
-Der Ablauf mit zwei Geräten (E2E-23) und das Neuladen ohne Netz (E2E-25) laufen im CI-Job „E2E Abgleich“ gegen eine lokale Supabase (`supabase start`, Konfiguration `supabase/config.toml`, Test `apps/web/e2e-sync`, `playwright.sync.config.ts`). Der Supabase-Adapter für `RemoteStore` besteht denselben Contract-Test-Satz wie der Fake-Server. Migrationen und Row Level Security werden gegen einen echten Postgres getestet, in dem der benötigte Teil von Supabase nachgebildet ist (Schema `auth`, `auth.uid()`, Rollen `anon` und `authenticated`; `supabase/tests/auth-stub.sql`). Lokal: `npm run test:db` mit `DATABASE_URL`; in der CI ein eigener Job mit Postgres-Dienst. Google-Anmeldung lässt sich nicht automatisieren; Tests melden sich gegen die lokale Supabase mit Test-Nutzern per E-Mail und Passwort an. Diese Anmeldeart ist nur lokal aktiv.
+Der Ablauf mit zwei Geräten (E2E-23), das Neuladen ohne Netz (E2E-25) und Konto löschen (E2E-26) laufen im CI-Job „E2E Abgleich“ gegen eine lokale Supabase (`supabase start`, Konfiguration `supabase/config.toml`, Test `apps/web/e2e-sync`, `playwright.sync.config.ts`). Der Supabase-Adapter für `RemoteStore` besteht denselben Contract-Test-Satz wie der Fake-Server. Migrationen und Row Level Security werden gegen einen echten Postgres getestet, in dem der benötigte Teil von Supabase nachgebildet ist (Schema `auth`, `auth.uid()`, Rollen `anon` und `authenticated`; `supabase/tests/auth-stub.sql`). Lokal: `npm run test:db` mit `DATABASE_URL`; in der CI ein eigener Job mit Postgres-Dienst. Google-Anmeldung lässt sich nicht automatisieren; Tests melden sich gegen die lokale Supabase mit Test-Nutzern per E-Mail und Passwort an. Diese Anmeldeart ist nur lokal aktiv.
 
 ## 6. End-to-End-Tests
 
@@ -191,6 +192,7 @@ Alle Projekte laufen mit `locale: 'de-DE'`, `timezoneId: 'Europe/Berlin'` und fe
 | E2E-23 | **Zwei Geräte:** zwei Browser-Kontexte mit demselben Test-Nutzer; Gerät A offline eintragen → online → Gerät B zeigt den Eintrag | FA-SYN-01/02/05 |
 | E2E-24 | **Anmeldung:** ohne Sitzung nur Anmeldeseite; nach Anmeldung Übernahme lokaler Daten mit Rückfrage; Abmelden mit wartenden Änderungen fragt nach | FA-KON-01/03/06 |
 | E2E-25 | **Offline neu laden:** angemeldet eintragen → Sitzung abgelaufen → offline neu laden zeigt den letzten Stand, Eintragen geht → online wird hochgeladen, zweites Gerät sieht alles (gegen lokale Supabase) | FA-KON-02, NFA-KOM-04 |
+| E2E-26 | **Konto löschen:** eintragen und abgleichen → Konto löschen → abgemeldet, alte Zugangsdaten gelten nicht mehr → Neuanmeldung mit derselben Adresse beginnt leer (gegen lokale Supabase) | FA-KON-07 |
 
 ### 6.3 Regeln für E2E-Tests
 
