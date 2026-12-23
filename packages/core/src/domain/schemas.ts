@@ -3,7 +3,7 @@
  * die API (NFA-ERW-08). Die TypeScript-Typen stehen in model.ts; jedes Schema ist an
  * seinen Typ gebunden, damit beide nie auseinanderlaufen.
  */
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { isValidManualDistribution } from './calc.ts';
 import { MAX_HOURS } from './hours.ts';
 import { MAX_INPUT_AMOUNT, type Cent } from './money.ts';
@@ -59,100 +59,115 @@ export const centSchema = z.custom<Cent>(
   'Kein gültiger Cent-Betrag',
 );
 /** Positiver Betrag, wie er gebucht werden darf (FA-BUC-09). */
-export const amountSchema = centSchema.refine(
-  (value) => value > 0 && value <= MAX_INPUT_AMOUNT,
-  'Betrag muss zwischen 0,01 € und 99.999,99 € liegen',
+export const amountSchema = centSchema.check(
+  z.refine(
+    (value) => value > 0 && value <= MAX_INPUT_AMOUNT,
+    'Betrag muss zwischen 0,01 € und 99.999,99 € liegen',
+  ),
 );
 
-const text = (max: number) => z.string().trim().min(1).max(max);
-const optionalText = (max: number) => text(max).nullable();
+/** Text ohne Leerzeichen am Rand, nicht leer. */
+export const textSchema = (max: number) =>
+  z.string().check(z.trim(), z.minLength(1), z.maxLength(max));
+const optionalText = (max: number) => z.nullable(textSchema(max));
+/** Ganze Zahl von `min` bis `max`. */
+const integer = (min: number, max?: number) =>
+  max === undefined ? z.int().check(z.minimum(min)) : z.int().check(z.minimum(min), z.maximum(max));
 
 const baseFields = {
   id: idSchema,
   ownerId: ownerIdSchema,
   createdAt: timestampSchema,
   updatedAt: timestampSchema,
-  deletedAt: timestampSchema.nullable(),
-  rev: z.number().int().min(1),
+  deletedAt: z.nullable(timestampSchema),
+  rev: integer(1),
 };
 
-export const festSchema: z.ZodType<Fest> = z.object({
+export const festSchema: z.ZodMiniType<Fest> = z.object({
   ...baseFields,
-  name: text(100),
+  name: textSchema(100),
   kind: z.enum(FEST_KINDS),
   status: z.enum(FEST_STATUSES),
   payModel: z.enum(PAY_MODELS),
-  hourlyRate: amountSchema.nullable(),
+  hourlyRate: z.nullable(amountSchema),
   location: optionalText(100),
   organizer: optionalText(100),
   note: optionalText(1000),
 });
 
-export const shiftSchema: z.ZodType<Shift> = z
+export const shiftSchema: z.ZodMiniType<Shift> = z
   .object({
     ...baseFields,
     festId: idSchema,
     date: isoDateSchema,
-    start: localTimeSchema.nullable(),
-    end: localTimeSchema.nullable(),
-    role: z.enum(SHIFT_ROLES).nullable(),
+    start: z.nullable(localTimeSchema),
+    end: z.nullable(localTimeSchema),
+    role: z.nullable(z.enum(SHIFT_ROLES)),
     roleNote: optionalText(50),
     status: z.enum(SHIFT_STATUSES),
     note: optionalText(1000),
-    revenue: centSchema.refine((v) => v >= 0).nullable(),
-    commissionRateBp: z.number().int().min(0).max(10_000).nullable(),
+    revenue: z.nullable(centSchema.check(z.refine((v) => v >= 0))),
+    commissionRateBp: z.nullable(integer(0, 10_000)),
   })
-  .refine((shift) => (shift.start === null) === (shift.end === null), {
-    error: 'Beginn und Ende sind entweder beide gesetzt oder beide leer',
-    path: ['end'],
-  })
-  .refine((shift) => shift.start === null || shift.start !== shift.end, {
-    error: 'Beginn und Ende dürfen nicht gleich sein',
-    path: ['end'],
-  });
+  .check(
+    z.refine((shift) => (shift.start === null) === (shift.end === null), {
+      error: 'Beginn und Ende sind entweder beide gesetzt oder beide leer',
+      path: ['end'],
+    }),
+  )
+  .check(
+    z.refine((shift) => shift.start === null || shift.start !== shift.end, {
+      error: 'Beginn und Ende dürfen nicht gleich sein',
+      path: ['end'],
+    }),
+  );
 
-const distributionSchema: z.ZodType<Distribution> = z.discriminatedUnion('kind', [
+const distributionSchema: z.ZodMiniType<Distribution> = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('even') }),
   z.object({
     kind: z.literal('manual'),
-    shares: z.array(z.object({ shiftId: idSchema, amount: centSchema })).min(2),
+    shares: z.array(z.object({ shiftId: idSchema, amount: centSchema })).check(z.minLength(2)),
   }),
 ]);
 
 /** Rechnung nach Regel 17: ganze Sekunden bis MAX_HOURS, Stundenlohn wie ein Betrag. */
-const hourlyPaySchema: z.ZodType<HourlyPay> = z.object({
-  seconds: z
-    .number()
-    .int()
-    .min(1)
-    .max(MAX_HOURS * 3600),
+const hourlyPaySchema: z.ZodMiniType<HourlyPay> = z.object({
+  seconds: integer(1, MAX_HOURS * 3600),
   rate: amountSchema,
 });
 
-export const entrySchema: z.ZodType<Entry> = z
+export const entrySchema: z.ZodMiniType<Entry> = z
   .object({
     ...baseFields,
     festId: idSchema,
-    shiftIds: z.array(idSchema).refine((ids) => new Set(ids).size === ids.length, {
-      error: 'Eine Schicht darf nur einmal vorkommen',
-    }),
+    shiftIds: z.array(idSchema).check(
+      z.refine((ids) => new Set(ids).size === ids.length, {
+        error: 'Eine Schicht darf nur einmal vorkommen',
+      }),
+    ),
     category: z.enum(CATEGORIES as [Category, ...Category[]]),
     amount: amountSchema,
     certainty: z.enum(CERTAINTIES),
-    distribution: distributionSchema.nullable(),
+    distribution: z.nullable(distributionSchema),
     // Fehlt bei Datensätzen von vor Regel 17 in dieser Form (ältere Geräte, Backups).
-    hourly: hourlyPaySchema.nullable().default(null),
+    hourly: z._default(z.nullable(hourlyPaySchema), null),
     note: optionalText(1000),
   })
-  .refine((entry) => entry.hourly === null || entry.shiftIds.length === 1, {
-    error: 'Stunden × Lohn gibt es nur bei Buchungen für genau einen Tag',
-    path: ['hourly'],
-  })
-  .refine((entry) => entry.shiftIds.length > 1 === (entry.distribution !== null), {
-    error: 'Eine Verteilung gibt es genau bei Sammelbuchungen über mehrere Schichten',
-    path: ['distribution'],
-  })
-  .refine((entry) => entry.distribution?.kind !== 'manual' || isValidManualDistribution(entry), {
-    error: 'Manuelle Anteile müssen genau die Schichten abdecken und den Betrag ergeben',
-    path: ['distribution'],
-  });
+  .check(
+    z.refine((entry) => entry.hourly === null || entry.shiftIds.length === 1, {
+      error: 'Stunden × Lohn gibt es nur bei Buchungen für genau einen Tag',
+      path: ['hourly'],
+    }),
+  )
+  .check(
+    z.refine((entry) => entry.shiftIds.length > 1 === (entry.distribution !== null), {
+      error: 'Eine Verteilung gibt es genau bei Sammelbuchungen über mehrere Schichten',
+      path: ['distribution'],
+    }),
+  )
+  .check(
+    z.refine((entry) => entry.distribution?.kind !== 'manual' || isValidManualDistribution(entry), {
+      error: 'Manuelle Anteile müssen genau die Schichten abdecken und den Betrag ergeben',
+      path: ['distribution'],
+    }),
+  );

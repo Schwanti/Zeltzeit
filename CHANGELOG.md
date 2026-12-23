@@ -4,6 +4,11 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ## [Unveröffentlicht]
 
+### Geändert
+
+- „Alle Daten löschen“ sagt jetzt genau, was geschieht: Die Einträge verschwinden auf allen Geräten, Konto und Sicherungen bleiben (FA-DAT-07)
+- App beim Start rund 16 KB kleiner (NFA-PER-04)
+
 ### Neu
 
 - Impressum und Datenschutzerklärung als eigene Seiten, verlinkt auf der Anmeldeseite und in den Einstellungen (FA-APP-08)

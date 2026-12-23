@@ -2,7 +2,7 @@
  * Einstellungen dieses Geräts (FA-APP-03, FA-APP-04). Siehe ADR 0010.
  * Die frühere Backup-Erinnerung ist durch automatische Sicherungen ersetzt (ADR 0013).
  */
-import { z } from 'zod';
+import * as z from 'zod/mini';
 import { PAY_MODELS, type Id, type PayModel } from './model.ts';
 import { isIsoDate, isTimestamp, type IsoDate, type Timestamp } from './time.ts';
 
@@ -36,7 +36,7 @@ export const DEFAULT_SETTINGS: DeviceSettings = {
   endSuggestionDismissed: {},
 };
 
-const timestamp = z.custom<Timestamp>(isTimestamp).nullable();
+const timestamp = z.nullable(z.custom<Timestamp>(isTimestamp));
 
 /**
  * Gespeicherte Einstellungen tolerant lesen: Unbekanntes oder Kaputtes fällt auf den
@@ -44,7 +44,7 @@ const timestamp = z.custom<Timestamp>(isTimestamp).nullable();
  */
 export function parseSettings(raw: unknown): DeviceSettings {
   const source = typeof raw === 'object' && raw !== null ? (raw as Record<string, unknown>) : {};
-  const field = <T>(schema: z.ZodType<T>, key: keyof DeviceSettings, fallback: T): T => {
+  const field = <T>(schema: z.ZodMiniType<T>, key: keyof DeviceSettings, fallback: T): T => {
     const result = schema.safeParse(source[key]);
     return result.success ? result.data : fallback;
   };
@@ -52,9 +52,13 @@ export function parseSettings(raw: unknown): DeviceSettings {
     defaultPayModel: field(z.enum(PAY_MODELS), 'defaultPayModel', DEFAULT_SETTINGS.defaultPayModel),
     theme: field(z.enum(THEMES), 'theme', DEFAULT_SETTINGS.theme),
     lastBackupAt: field(timestamp, 'lastBackupAt', null),
-    localDataAdoption: field(z.enum(['adopted', 'declined']).nullable(), 'localDataAdoption', null),
+    localDataAdoption: field(
+      z.nullable(z.enum(['adopted', 'declined'])),
+      'localDataAdoption',
+      null,
+    ),
     endSuggestionDismissed: field(
-      z.record(z.string(), z.custom<IsoDate>(isIsoDate)) as z.ZodType<Record<Id, IsoDate>>,
+      z.record(z.string(), z.custom<IsoDate>(isIsoDate)) as z.ZodMiniType<Record<Id, IsoDate>>,
       'endSuggestionDismissed',
       {},
     ),
