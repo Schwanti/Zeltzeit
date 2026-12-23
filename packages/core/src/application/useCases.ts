@@ -5,7 +5,7 @@
  * setzen die Basisfelder (IDs, Besitzer, Zeitstempel, Revision), validieren gegen die
  * Schemas und speichern atomar über die Ports.
  */
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 import {
   calculateFest,
   dailyFigures,
@@ -376,7 +376,7 @@ const optional = (value: string | null | undefined): string | null => {
   return trimmed === '' ? null : trimmed;
 };
 
-function validate<T>(schema: z.ZodType<T>, value: T): T {
+function validate<T>(schema: z.ZodMiniType<T>, value: T): T {
   const result = schema.safeParse(value);
   if (!result.success) {
     throw new ValidationError(

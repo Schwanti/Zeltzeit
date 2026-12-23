@@ -498,13 +498,13 @@ export const de = {
   'settings.version': 'Version {version}',
   'settings.deleteTitle': 'Alle Daten löschen',
   'settings.deleteHint':
-    'Löscht alle Feste, Tage und Buchungen auf diesem Gerät. Exportiere vorher ein Backup.',
+    'Löscht alle Feste, Tage und Buchungen, auch auf deinen anderen Geräten. Dein Konto und die Sicherungen darin bleiben. Willst du alles endgültig entfernen, lösche dein Konto.',
   'settings.deleteButton': 'Alle Daten löschen',
   'settings.deleteQuestion':
-    'Alle Feste, Tage und Buchungen werden endgültig gelöscht. Gib zur Bestätigung LÖSCHEN ein.',
+    'Alle Feste, Tage und Buchungen verschwinden aus der App, auf allen deinen Geräten. Zurückholen kannst du sie nur aus einer Sicherung oder einem Backup. Gib zur Bestätigung LÖSCHEN ein.',
   'settings.deleteWord': 'LÖSCHEN',
   'settings.deleteInput': 'Bestätigung',
-  'settings.deleteConfirm': 'Endgültig löschen',
+  'settings.deleteConfirm': 'Alle Daten löschen',
   'settings.deleted': 'Alle Daten gelöscht',
 
   'update.available': 'Neue Version verfügbar.',
