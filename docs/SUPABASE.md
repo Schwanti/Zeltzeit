@@ -20,7 +20,7 @@ Einmalige Einrichtung durch den Repo-Inhaber für Meilenstein M6 (ADR 0011). Anm
 
 1. [console.cloud.google.com](https://console.cloud.google.com) öffnen und ein Projekt `Zeltzeit` anlegen.
 2. **Google Auth Platform → Branding:** App-Name „Zeltzeit“, deine E-Mail als Support- und Kontaktadresse.
-3. **Zielgruppe (Audience):** „Extern“ und **im Testmodus lassen**. Unter **Testnutzer** dein Google-Konto eintragen. Nur eingetragene Konten können sich anmelden (FA-KON-05).
+3. **Zielgruppe (Audience):** „Extern“ und **im Testmodus lassen**. Unter **Testnutzer** dein Google-Konto eintragen. Nur eingetragene Konten können sich anmelden. (Stand der Einrichtung; seit dem 16.12.2026 ist die App dort für alle veröffentlicht.)
 4. **Datenzugriff:** nur `openid`, `email`, `profile` (Standard). Keine weiteren Bereiche.
 5. **Clients → Client erstellen → Webanwendung**:
    - Autorisierte JavaScript-Quellen: `https://schwanti.github.io` und `http://localhost:5173`
@@ -66,12 +66,13 @@ Erst Abschnitt 6 erledigen (Kontaktdaten eintragen, Seiten veröffentlichen), da
 
 Braucht keinen E-Mail-Dienst und keine Domain.
 
-1. Google Cloud → **Zielgruppe → Testnutzer:** Google-Adressen der Tester eintragen.
-2. Supabase → **Authentication → Sign In / Providers → User Signups:** „Allow new users to sign up“ einschalten.
-3. Die Tester melden sich mit „Mit Google anmelden“ an.
-4. Sind alle dabei: „Allow new users to sign up“ wieder ausschalten.
+1. Supabase → **Authentication → Sign In / Providers → User Signups:** „Allow new users to sign up“ einschalten.
+2. Die Tester melden sich mit „Mit Google anmelden“ an; das Konto entsteht dabei.
+3. Sind alle dabei: „Allow new users to sign up“ wieder ausschalten. Bestehende Konten funktionieren weiter.
 
-Solange es eingeschaltet ist, bietet die App auch „Konto anlegen“ mit E-Mail an. Das funktioniert auf diesem Weg nicht; den Testern vorher sagen.
+**Das ist die einzige Sperre:** Die Google-Anmeldung ist seit dem 16.12.2026 für jeden freigegeben (ADR 0011). Solange die Registrierung offen ist, kann sich jeder mit einem Google-Konto anmelden, der die Adresse der App kennt.
+
+„Neues Konto anlegen“ mit E-Mail blendet die App aus, solange in `apps/web/.env.production` `VITE_EMAIL_SIGNUP=off` steht. „Passwort vergessen“ bleibt für bestehende Konten mit Passwort sichtbar.
 
 ### Weg B: für alle, mit eigenem E-Mail-Dienst
 
@@ -97,9 +98,8 @@ Vorschlag ist Brevo: laut Anbieter Server in der EU, der Vertrag zur Auftragsver
 
 7. Supabase → **Authentication → Emails → Templates:** die Texte unten eintragen.
 8. `apps/web/datenschutz.html` um Brevo ergänzen (Abschnitt 6) und veröffentlichen.
-9. „Allow new users to sign up“ einschalten.
+9. In `apps/web/.env.production` `VITE_EMAIL_SIGNUP=on` setzen, in der Datenschutzerklärung den Satz „Neue Konten gibt es zurzeit nur über Google“ streichen, veröffentlichen und in Supabase „Allow new users to sign up“ einschalten.
 10. **Prüfen** mit einer Adresse, die nicht zum Supabase-Team gehört: Konto anlegen, Bestätigung kommt an (auch im Spam-Ordner nachsehen), Link öffnet die App. Dann „Passwort vergessen“. Zum Schluss das Testkonto mit „Konto löschen“ entfernen.
-11. Soll auch die Google-Anmeldung für alle offen sein: Google Cloud → **Zielgruppe → App veröffentlichen**.
 
 Mit eigenem E-Mail-Dienst erlaubt Supabase zunächst 30 E-Mails pro Stunde, einstellbar unter **Authentication → Rate Limits**. Melden sich massenhaft fremde Adressen an, die Registrierung sofort wieder ausschalten.
 

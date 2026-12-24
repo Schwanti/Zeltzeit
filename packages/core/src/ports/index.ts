@@ -136,6 +136,9 @@ export class AuthError extends Error {
   }
 }
 
+/** Neue Konten: gar nicht, nur über Google oder auch mit E-Mail und Passwort. */
+export type SignupMode = 'closed' | 'google' | 'all';
+
 /**
  * Anmeldung und Konto (FA-KON-01 bis -09). Umsetzung mit Supabase Auth; für Tests und
  * den lokalen Modus ohne Server gibt es einfache Umsetzungen. Fehler als `AuthError`.
@@ -159,8 +162,8 @@ export interface AuthPort {
    * unverändert.
    */
   deleteAccount(removeLocalData: () => Promise<void>): Promise<void>;
-  /** Ob neue Konten gerade erlaubt sind (FA-KON-05). */
-  signupAllowed(): Promise<boolean>;
+  /** Auf welchem Weg neue Konten gerade möglich sind (FA-KON-05, FA-KON-09). */
+  signupMode(): Promise<SignupMode>;
   /**
    * Fehler, mit dem die App vom Anmeldedienst zurückkam (Google, Link aus einer E-Mail);
    * `null`, wenn keiner vorliegt oder der Nutzer selbst abgebrochen hat.

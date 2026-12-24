@@ -4,7 +4,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { createSupabaseBackups } from './supabaseBackups.ts';
 import { RemoteError } from './supabaseRemote.ts';
 
-const CONFIG = { url: 'https://beispiel.supabase.co', anonKey: 'oeffentlich' };
+const CONFIG = {
+  url: 'https://beispiel.supabase.co',
+  anonKey: 'oeffentlich',
+  emailSignup: true,
+};
 
 function setup(responses: { status?: number; body?: unknown }[], token: string | null = 'jwt') {
   const fetchMock = vi.fn<typeof fetch>(() => {

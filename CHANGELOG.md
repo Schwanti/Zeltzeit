@@ -11,6 +11,7 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 ### Neu
 
+- Anmeldeseite: Neue Konten entstehen vorerst nur über Google, „Neues Konto anlegen“ mit E-Mail ist ausgeblendet (FA-KON-09)
 - Impressum und Datenschutzerklärung als eigene Seiten, verlinkt auf der Anmeldeseite und in den Einstellungen (FA-APP-08)
 - Konto löschen in den Einstellungen: entfernt Konto, Feste, Buchungen und Sicherungen endgültig vom Server und von diesem Gerät (FA-KON-07)
 

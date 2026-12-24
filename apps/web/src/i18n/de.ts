@@ -381,6 +381,7 @@ export const de = {
   'auth.title': 'Zeltzeit',
   'auth.intro': 'Melde dich an, damit deine Feste auf allen Geräten gleich sind.',
   'auth.google': 'Mit Google anmelden',
+  'auth.signUpWithGoogle': 'Noch kein Konto? Es wird bei der ersten Anmeldung mit Google angelegt.',
   'auth.or': 'oder mit E-Mail',
   'auth.email': 'E-Mail',
   'auth.password': 'Passwort',

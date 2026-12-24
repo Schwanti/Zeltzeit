@@ -7,7 +7,11 @@ import { ZeltzeitDb } from './db.ts';
 import { createDexieSyncStateStore } from './environment.ts';
 import { RemoteError, createSupabaseRemote, fromRow, toRow } from './supabaseRemote.ts';
 
-const CONFIG = { url: 'https://beispiel.supabase.co', anonKey: 'oeffentlich' };
+const CONFIG = {
+  url: 'https://beispiel.supabase.co',
+  anonKey: 'oeffentlich',
+  emailSignup: true,
+};
 
 const built = aFest()
   .day('2026-09-11', 333, { start: '18:00', end: '01:30' })

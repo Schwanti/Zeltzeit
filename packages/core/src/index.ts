@@ -180,6 +180,7 @@ export {
   type ShiftRepository,
   type TransactionRunner,
   type Unsubscribe,
+  type SignupMode,
 } from './ports/index.ts';
 
 export {
