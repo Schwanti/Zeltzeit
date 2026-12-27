@@ -28,9 +28,10 @@ body {
   /* Ziffern gleicher Breite, damit Beträge sauber untereinander stehen (NFA-DES-01). */
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
-  /* Kein Warten auf einen möglichen Doppeltipp; Markierung beim Antippen dezent. */
+  /* Kein Warten auf einen möglichen Doppeltipp; statt der Markierung des Browsers gibt es
+     den gedrückten Zustand unten. */
   touch-action: manipulation;
-  -webkit-tap-highlight-color: var(--color-tap-highlight);
+  -webkit-tap-highlight-color: transparent;
 }
 
 h1,
@@ -49,6 +50,22 @@ h3 {
 button {
   font: inherit;
   color: inherit;
+}
+
+/* Gedrückter Zustand (NFA-BED-08): sofort da, blendet beim Loslassen weich aus. Zeilen in
+   Listen färben stattdessen ihren Hintergrund. */
+:where(a, button, summary, label) {
+  transition: opacity var(--motion-fast) ease-out;
+}
+
+:where(
+  a,
+  button:not(:disabled),
+  summary,
+  label:has(> input:is([type='radio'], [type='checkbox']))
+):active {
+  opacity: var(--pressed-opacity);
+  transition-duration: 0s;
 }
 
 :focus-visible {

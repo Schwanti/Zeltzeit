@@ -16,6 +16,9 @@ vi.mock('virtual:pwa-register/react', () => ({
   }),
 }));
 
+// jsdom scrollt nicht; die Scrollposition prüfen die E2E-Tests (E2E-28).
+if (typeof window !== 'undefined') window.scrollTo = () => undefined;
+
 // jsdom kennt showModal/close von <dialog> noch nicht; im Browser prüfen das die E2E-Tests.
 if (typeof HTMLDialogElement !== 'undefined' && !('showModal' in HTMLDialogElement.prototype)) {
   Object.assign(HTMLDialogElement.prototype, {

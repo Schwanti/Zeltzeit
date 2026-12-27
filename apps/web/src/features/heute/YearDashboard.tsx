@@ -19,7 +19,7 @@ import { seriesOf, type Series } from './festSeries.ts';
 import styles from './YearDashboard.module.css';
 
 export function YearDashboard() {
-  const query = useLiveQuery((uc) => uc.getDashboard());
+  const query = useLiveQuery((uc) => uc.getDashboard(), '', { cacheAs: 'dashboard' });
   // Das Dashboard ergänzt die Startseite; beim Laden oder bei Fehlern bleibt es leer.
   if (query.status !== 'ready' || query.data.total === null) return null;
   return <DashboardView dashboard={query.data} />;

@@ -7,7 +7,7 @@ import {
   Settings,
   type LucideIcon,
 } from 'lucide-react';
-import { Link, NavLink, Outlet, useMatches, useNavigate } from 'react-router';
+import { Link, NavLink, Outlet, ScrollRestoration, useMatches, useNavigate } from 'react-router';
 import { plural, t, type MessageKey } from '../i18n/index.ts';
 import styles from './AppShell.module.css';
 import type { RouteHandle } from './routes.tsx';
@@ -52,6 +52,8 @@ export function AppShell() {
 
   return (
     <div className={styles['shell']}>
+      {/* Zurück führt an die alte Stelle, alles andere beginnt oben (NFA-BED-07). */}
+      <ScrollRestoration />
       {/* Sprung an Kopfzeile und Zurück vorbei; Button statt Anker, weil der Router die
           Raute in der Adresse für die Seiten nutzt. */}
       <button
@@ -93,7 +95,10 @@ export function AppShell() {
           <NavLink
             key={to}
             to={to}
-            end
+            // „Heute“ liegt auf „/“ und wäre sonst überall aktiv; die anderen Bereiche
+            // bleiben auch auf ihren Unterseiten markiert.
+            end={to === '/'}
+            aria-current={handle?.back ? 'true' : 'page'}
             className={({ isActive }) =>
               isActive
                 ? `${String(styles['navLink'])} ${String(styles['active'])}`

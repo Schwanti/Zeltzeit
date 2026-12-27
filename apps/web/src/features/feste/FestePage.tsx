@@ -18,7 +18,7 @@ import styles from './FestePage.module.css';
 import { festStatusLabel } from './labels.ts';
 
 export function FestePage() {
-  const query = useLiveQuery((uc) => uc.getOverview());
+  const query = useLiveQuery((uc) => uc.getOverview(), '', { cacheAs: 'overview' });
   const [searchParams, setSearchParams] = useSearchParams();
   const searchRef = useRef<HTMLInputElement>(null);
   const onlyAwaiting = searchParams.get('filter') === 'offen';
@@ -31,7 +31,7 @@ export function FestePage() {
     if (next.onlyAwaiting ?? onlyAwaiting) params.set('filter', 'offen');
     const q = next.search ?? search;
     if (q !== '') params.set('q', q);
-    setSearchParams(params, { replace: true });
+    setSearchParams(params, { replace: true, preventScrollReset: true });
   };
 
   /** Leert die Suche; der Fokus bleibt im Feld, damit man gleich neu tippen kann. */

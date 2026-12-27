@@ -19,10 +19,19 @@ function token(name: string, block: ':root {' | ":root[data-theme='dark'] {"): s
 }
 
 describe('[NFA-BED-01] Bedienung am Handy', () => {
-  it('kein Zoom durch Doppeltipp, Tipp-Markierung bewusst gesetzt', () => {
+  it('kein Zoom durch Doppeltipp, eigener gedrückter Zustand statt Markierung des Browsers', () => {
     const global = css('ui/global.css');
     expect(global).toContain('touch-action: manipulation;');
-    expect(global).toContain('-webkit-tap-highlight-color: var(--color-tap-highlight);');
+    expect(global).toContain('-webkit-tap-highlight-color: transparent;');
+  });
+
+  it('[NFA-BED-08] alles Antippbare hat einen gedrückten Zustand', () => {
+    expect(css('ui/global.css')).toMatch(/:active[^{]*\{[^}]*opacity: var\(--pressed-opacity\);/);
+    for (const path of ['ui/List.module.css', 'features/feste/FestePage.module.css']) {
+      expect(css(path)).toMatch(
+        /\.row[^{]*:active \{[^}]*background: var\(--color-surface-hover\);/,
+      );
+    }
   });
 
   it.each(['ui/Sheet.module.css', 'ui/ConfirmDialog.module.css'])(

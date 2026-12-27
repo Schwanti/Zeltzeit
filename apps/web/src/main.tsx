@@ -139,6 +139,10 @@ async function bootstrap(rootElement: HTMLElement) {
   );
 }
 
+// Safari auf dem iPhone zeigt den gedrückten Zustand (`:active`) nur, wenn die Seite auf
+// Berührungen hört (NFA-BED-08).
+document.addEventListener('touchstart', () => undefined, { passive: true });
+
 const rootElement = document.getElementById('root');
 if (!rootElement) {
   throw new Error('Element #root fehlt in index.html');

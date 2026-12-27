@@ -46,6 +46,12 @@ button.row {
   cursor: pointer;
 }
 
+/* Gedrückt: ganze Zeile hinterlegen statt ausblenden (NFA-BED-08). */
+.row:is(a, button, summary):active {
+  background: var(--color-surface-hover);
+  opacity: 1;
+}
+
 .rowText {
   /* Grundbreite in em: wächst mit der Schrift, damit der Umbruch nur bei großer Schrift kommt. */
   flex: 1 1 6em;

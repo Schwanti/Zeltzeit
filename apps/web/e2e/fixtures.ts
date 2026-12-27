@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
 /**
  * Gemeinsame Test-Grundlage für alle E2E-Tests.
@@ -45,5 +45,15 @@ export const test = base.extend<{ guards: undefined; expectedConsoleErrors: RegE
     { auto: true },
   ],
 });
+
+/**
+ * Wartet, bis der Bildschirm ruht. Vor axe-Prüfungen nötig: Ein eben angetippter Knopf
+ * blendet noch zurück (NFA-BED-08) und hätte so lange weniger Kontrast.
+ */
+export async function settle(page: Page) {
+  await page.evaluate(async () => {
+    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  });
+}
 
 export { expect };

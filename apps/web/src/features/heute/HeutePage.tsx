@@ -24,7 +24,11 @@ const RECENT_DAYS = 3;
 export function HeutePage() {
   const [searchParams] = useSearchParams();
   const preferred = searchParams.get('fest') ?? undefined;
-  const query = useLiveQuery((uc) => uc.getToday(preferred as Id | undefined), preferred);
+  const query = useLiveQuery((uc) => uc.getToday(preferred as Id | undefined), preferred, {
+    cacheAs: `today:${preferred ?? ''}`,
+    // Nach dem Speichern geht es zu `?fest=<id>`: Für das gezeigte Fest ist das dieselbe Ansicht.
+    alsoAs: ({ current }) => (current ? `today:${current.fest.id}` : null),
+  });
 
   if (query.status !== 'ready') return <LoadState query={query} />;
   const { current, otherRunning, endSuggestion } = query.data;
@@ -57,7 +61,7 @@ export function HeutePage() {
 
 /** Schmale Karte statt eines großen Blocks: neues Fest anlegen, letztes Fest öffnen. */
 function NoRunningFest() {
-  const overview = useLiveQuery((uc) => uc.getOverview());
+  const overview = useLiveQuery((uc) => uc.getOverview(), '', { cacheAs: 'overview' });
   const last =
     overview.status === 'ready'
       ? overview.data.fests.find((item) => item.fest.status !== 'running')
