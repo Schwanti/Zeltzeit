@@ -28,6 +28,12 @@ describe('[FA-APP-08] Impressum und Datenschutz', () => {
     expect(html).not.toContain('<script');
   });
 
+  it('verlinkt eine E-Mail-Adresse, einen Platzhalter nicht', () => {
+    const html = insertContact(page('impressum.html'), { ...CONTACT, email: '[E-Mail-Adresse]' });
+    expect(html).toContain('[E-Mail-Adresse]');
+    expect(html).not.toContain('mailto:');
+  });
+
   it('unbekannte Angaben brechen ab, fehlende werden genannt', () => {
     expect(() => insertContact('{{telefon}}', CONTACT)).toThrow(/telefon/);
     expect(missingContact(CONTACT)).toEqual([]);

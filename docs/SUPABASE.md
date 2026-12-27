@@ -54,13 +54,13 @@ Projekt-URL und öffentlicher Schlüssel stehen in `apps/web/.env.production` im
 
 ## 6. Datenschutzerklärung aktuell halten
 
-`apps/web/datenschutz.html` beschreibt, welche Dienste Daten bekommen. Bei jeder Änderung anpassen, zusammen mit dem Stand in `apps/web/legalContact.ts`: eigener E-Mail-Dienst (SMTP) mit Anbieter und Land, andere Region, neuer Dienst, Team-Feste (andere Mitglieder sehen Einträge). Kontaktdaten stehen nur in `legalContact.ts`; `npm run legal --workspace @zeltzeit/web` prüft, dass keine Platzhalter übrig sind.
+`apps/web/datenschutz.html` beschreibt, welche Dienste Daten bekommen. Bei jeder Änderung anpassen, zusammen mit dem Stand in `apps/web/legalContact.ts`: eigener E-Mail-Dienst (SMTP) mit Anbieter und Land, andere Region, neuer Dienst, Team-Feste (andere Mitglieder sehen Einträge). Kontaktdaten stehen nur in `legalContact.ts`; `npm run legal --workspace @zeltzeit/web` warnt, solange Platzhalter übrig sind.
 
 ## 7. Andere zulassen: E-Mails und Anmeldung
 
 Der eingebaute E-Mail-Versand von Supabase ist nur zum Ausprobieren: Er stellt **nur an Mitglieder des Supabase-Teams** zu und nur wenige E-Mails pro Stunde. Bei allen anderen schlagen „Konto anlegen“ und „Passwort vergessen“ fehl ([Supabase: Custom SMTP](https://supabase.com/docs/guides/auth/auth-smtp)).
 
-Erst Abschnitt 6 erledigen (Kontaktdaten eintragen, Seiten veröffentlichen), dann einen der beiden Wege gehen.
+Für den Test im kleinen Kreis (Weg A) gehen Impressum und Datenschutzerklärung zunächst mit Platzhaltern online. Vor Weg B müssen die Kontaktdaten eingetragen sein (Abschnitt 6).
 
 ### Weg A: wenige Tester, nur mit Google
 
