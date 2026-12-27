@@ -95,8 +95,8 @@ export function EinstellungenPage() {
   const exports = useExports();
   const sync = useSync();
   const autoBackup = useAutoBackup();
-  const settings = useLiveQuery((uc) => uc.getSettings());
-  const storage = useLiveQuery((uc) => uc.ensurePersistentStorage());
+  const settings = useLiveQuery((uc) => uc.getSettings(), '', { cacheAs: 'settings' });
+  const storage = useLiveQuery((uc) => uc.ensurePersistentStorage(), '', { cacheAs: 'storage' });
 
   const describe = (caught: unknown): Problem => {
     if (caught instanceof ImportError) {

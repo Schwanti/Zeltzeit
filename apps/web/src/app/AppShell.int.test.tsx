@@ -27,6 +27,17 @@ describe('Grundlayout und Navigation', () => {
     expect(within(nav).getByRole('link', { name: 'Feste' })).not.toHaveAttribute('aria-current');
   });
 
+  it('[NFA-BED-07] markiert den Bereich auch auf seinen Unterseiten', () => {
+    renderApp('/feste/neu');
+    const nav = screen.getByRole('navigation', { name: 'Hauptnavigation' });
+    // „true“ statt „page“: Der Bereich ist aktiv, die Seite selbst ist eine andere.
+    expect(within(nav).getByRole('link', { name: 'Feste' })).toHaveAttribute(
+      'aria-current',
+      'true',
+    );
+    expect(within(nav).getByRole('link', { name: 'Heute' })).not.toHaveAttribute('aria-current');
+  });
+
   it.each([
     ['Feste', 'Noch keine Feste.'],
     ['Auswertung', 'Noch keine Daten.'],

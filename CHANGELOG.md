@@ -8,6 +8,10 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 
 - „Alle Daten löschen“ sagt jetzt genau, was geschieht: Die Einträge verschwinden auf allen Geräten, Konto und Sicherungen bleiben (FA-DAT-07)
 - App beim Start rund 16 KB kleiner (NFA-PER-04)
+- Zurück führt an die Stelle, an der du warst; andere Bereiche beginnen oben (NFA-BED-07)
+- Knöpfe, Links und Zeilen reagieren sichtbar, sobald du sie drückst (NFA-BED-08)
+- Schon besuchte Ansichten sind beim Öffnen sofort da, ohne leeren Moment (NFA-BED-09)
+- Die Navigation unten markiert den Bereich auch auf seinen Unterseiten (NFA-BED-07)
 
 ### Neu
 

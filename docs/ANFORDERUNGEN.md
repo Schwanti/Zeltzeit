@@ -220,6 +220,9 @@ ADR 0014, KONZEPT.md Abschnitt 4 und Regel 24. Ein Team arbeitet in einen Geldbe
 | NFA-BED-04 | Keine Datenverluste durch Abbrechen: ungespeicherte Eingabe wird beim Schließen nachgefragt                                    |  M   | —                                                           |
 | NFA-BED-05 | Fehlermeldungen sagen, was falsch ist und wie man es behebt                                                                    |  M   | Copy-Review                                                 |
 | NFA-BED-06 | Fachsprache der Bedienungen (Provision, Nachzahlung, Abräumer) statt Buchhaltungs- oder Technikbegriffen                       |  M   | Copy-Review                                                 |
+| NFA-BED-07 | Orientierung beim Wechseln: Zurück führt an die alte Scrollposition, andere Seiten beginnen oben, Filter und Suche lassen die Seite stehen; der Bereich bleibt auf seinen Unterseiten in der Navigation markiert | M | E2E-27 |
+| NFA-BED-08 | Alles Antippbare zeigt sofort einen gedrückten Zustand | M | E2E-27 |
+| NFA-BED-09 | Bereits besuchte Ansichten zeigen beim Öffnen sofort den letzten Stand und aktualisieren ihn dann; Formulare starten immer mit frischen Daten | M | Integrationstest |
 
 ### 3.2 Gestaltung (DES) – schlicht, kein „AI-Look“
 

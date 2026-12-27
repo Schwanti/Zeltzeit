@@ -65,6 +65,11 @@
   cursor: pointer;
 }
 
+.option:has(input):active {
+  background: var(--color-surface-hover);
+  opacity: 1;
+}
+
 .option + .option {
   border-top: 1px solid var(--color-line);
 }

@@ -282,6 +282,12 @@
   text-decoration: none;
 }
 
+/* Gedrückt: ganze Zeile hinterlegen statt ausblenden (NFA-BED-08). */
+.row:active {
+  background: var(--color-surface-hover);
+  opacity: 1;
+}
+
 .row[data-strongest='true'] .amount {
   color: var(--color-accent-text);
 }

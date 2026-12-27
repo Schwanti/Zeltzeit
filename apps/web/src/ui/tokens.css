@@ -43,7 +43,6 @@
   --color-scrim: rgb(0 0 0 / 35%);
   --color-focus: #1d5ba6;
   --color-surface-hover: #e9e9ee; /* Zeilen und Flächen unter dem Zeiger */
-  --color-tap-highlight: rgb(0 0 0 / 6%); /* kurze Markierung beim Antippen */
 
   /* Abstände: 4/8-px-Raster (NFA-DES-07) */
   --space-1: 4px;
@@ -100,6 +99,7 @@
 
   /* Bewegung: nur funktional, kurz (NFA-DES-09) */
   --motion-fast: 150ms;
+  --pressed-opacity: 0.6; /* Knöpfe und Links, solange sie gedrückt sind */
 
   /* Abhebung des gewählten Feldes im Umschalter, einziger Schatten der App */
   --shadow-raised: 0 1px 3px rgb(0 0 0 / 12%);
@@ -137,7 +137,6 @@
     --color-scrim: rgb(0 0 0 / 60%);
     --color-focus: #8db8f2;
     --color-surface-hover: #2c2c2e;
-    --color-tap-highlight: rgb(255 255 255 / 8%);
   }
 }
 
@@ -171,7 +170,6 @@
   --color-scrim: rgb(0 0 0 / 60%);
   --color-focus: #8db8f2;
   --color-surface-hover: #2c2c2e;
-  --color-tap-highlight: rgb(255 255 255 / 8%);
 }
 
 @media (prefers-reduced-motion: reduce) {

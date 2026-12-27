@@ -31,7 +31,7 @@ import styles from './AuswertungPage.module.css';
 type SortKey = 'tag' | 'netto' | 'stunde';
 
 export function AuswertungPage() {
-  const query = useLiveQuery((uc) => uc.getReport());
+  const query = useLiveQuery((uc) => uc.getReport(), '', { cacheAs: 'report' });
   const [params, setParams] = useSearchParams();
   if (query.status !== 'ready') return <LoadState query={query} />;
   const report = query.data;
@@ -49,7 +49,7 @@ export function AuswertungPage() {
     if (year !== null && year !== undefined) result.set('jahr', String(year));
     const sort = next.sort ?? sortParam;
     if (sort && sort !== 'tag') result.set('sort', sort);
-    setParams(result, { replace: true });
+    setParams(result, { replace: true, preventScrollReset: true });
   };
 
   return (

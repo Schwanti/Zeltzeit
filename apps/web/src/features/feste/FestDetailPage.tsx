@@ -48,7 +48,9 @@ function dayMeta(day: DayFigures): string {
 
 export function FestDetailPage() {
   const festId = (useParams()['festId'] ?? '') as Id;
-  const query = useLiveQuery((uc) => uc.getFestDetails(festId), festId);
+  const query = useLiveQuery((uc) => uc.getFestDetails(festId), festId, {
+    cacheAs: `fest:${festId}`,
+  });
 
   if (query.status === 'error' && query.error instanceof NotFoundError) {
     return <EmptyState title={t('festForm.notFound')} />;
