@@ -64,6 +64,9 @@ jobs:
       - name: Startgröße prüfen (NFA-PER-04)
         run: npm run size --workspace @zeltzeit/web
 
+      - name: Kontaktdaten in Impressum und Datenschutz prüfen (FA-APP-08)
+        run: npm run legal --workspace @zeltzeit/web
+
       - name: Sicherheitslücken in Abhängigkeiten prüfen
         run: npm audit --omit=dev --audit-level=high
 

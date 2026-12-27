@@ -1,5 +1,5 @@
 /**
- * E2E-27: Die App verhält sich beim Wechseln und Antippen wie eine App
+ * E2E-28: Die App verhält sich beim Wechseln und Antippen wie eine App
  * (NFA-BED-07 Scrollposition, NFA-BED-08 gedrückter Zustand).
  */
 import type { Page } from '@playwright/test';
@@ -30,7 +30,7 @@ async function scrollDown(page: Page): Promise<number> {
 }
 
 test.describe('App-Gefühl', () => {
-  test('[E2E-27][NFA-BED-07] Zurück führt an die alte Stelle, ein anderer Bereich beginnt oben', async ({
+  test('[E2E-28][NFA-BED-07] Zurück führt an die alte Stelle, ein anderer Bereich beginnt oben', async ({
     page,
   }) => {
     // Kleiner Bildschirm, damit auch „Einstellungen“ sicher länger als die Anzeige ist.
@@ -60,7 +60,7 @@ test.describe('App-Gefühl', () => {
     await expect.poll(() => scrollY(page)).toBe(0);
   });
 
-  test('[E2E-27][NFA-BED-07] Filtern lässt die Seite stehen', async ({ page }) => {
+  test('[E2E-28][NFA-BED-07] Filtern lässt die Seite stehen', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 600 });
     await createFests(page);
     await page.goto('./#/feste');
@@ -81,7 +81,7 @@ test.describe('App-Gefühl', () => {
     expect(await scrollY(page)).toBe(40);
   });
 
-  test('[E2E-27][NFA-BED-08] Knöpfe und Zeilen reagieren sichtbar auf Drücken', async ({
+  test('[E2E-28][NFA-BED-08] Knöpfe und Zeilen reagieren sichtbar auf Drücken', async ({
     page,
   }) => {
     await page.goto('./');

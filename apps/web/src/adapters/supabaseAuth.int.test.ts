@@ -14,7 +14,11 @@ import {
   type KnownUserStore,
 } from './supabaseAuth.ts';
 
-const CONFIG = { url: 'https://beispiel.supabase.co', anonKey: 'oeffentlich' };
+const CONFIG = {
+  url: 'https://beispiel.supabase.co',
+  anonKey: 'oeffentlich',
+  emailSignup: true,
+};
 const USER_ID = '5b3a1f0e-1c2d-4e5f-8a9b-0c1d2e3f4a5b';
 const session = (email = 'muster@example.com') => ({ user: { id: USER_ID, email } });
 
@@ -73,6 +77,7 @@ function setup(
   fetchImpl?: typeof fetch,
   redirect: string | null = null,
   known = memoryKnownUsers(),
+  config = CONFIG,
 ) {
   const fake = fakeClient(initial);
   const env = {
@@ -82,7 +87,7 @@ function setup(
     readRedirectError: vi.fn((): string | null => redirect),
     offlineOrSlow: vi.fn(() => new Promise<void>(() => undefined)),
   };
-  const auth = createSupabaseAuth(CONFIG, fake.client as unknown as AuthClient, known.store, env);
+  const auth = createSupabaseAuth(config, fake.client as unknown as AuthClient, known.store, env);
   return { ...fake, env, auth, known };
 }
 
@@ -376,10 +381,21 @@ describe('[FA-KON-05] Registrierung erlaubt?', () => {
   it('fragt die Einstellungen von Supabase ab', async () => {
     const fetchMock = vi.fn(() => response({ disable_signup: false }));
     const { auth } = setup(null, fetchMock);
-    expect(await auth.signupAllowed()).toBe(true);
+    expect(await auth.signupMode()).toBe('all');
     expect(fetchMock).toHaveBeenCalledWith('https://beispiel.supabase.co/auth/v1/settings', {
       headers: { apikey: 'oeffentlich' },
     });
+  });
+
+  it('ohne eigenen E-Mail-Dienst nur über Google', async () => {
+    const { auth } = setup(
+      null,
+      vi.fn(() => response({ disable_signup: false })),
+      null,
+      memoryKnownUsers(),
+      { ...CONFIG, emailSignup: false },
+    );
+    expect(await auth.signupMode()).toBe('google');
   });
 
   it.each([
@@ -388,7 +404,7 @@ describe('[FA-KON-05] Registrierung erlaubt?', () => {
     ['kein Netz', () => Promise.reject(new TypeError('offline'))],
   ])('%s: nicht erlaubt', async (_name, impl) => {
     const { auth } = setup(null, vi.fn(impl));
-    expect(await auth.signupAllowed()).toBe(false);
+    expect(await auth.signupMode()).toBe('closed');
   });
 });
 
@@ -411,7 +427,7 @@ describe('Lokaler Modus', () => {
     await auth.requestPasswordReset('a');
     await auth.updatePassword('a');
     await auth.signOut();
-    expect(await auth.signupAllowed()).toBe(false);
+    expect(await auth.signupMode()).toBe('closed');
   });
 });
 

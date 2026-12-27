@@ -143,7 +143,7 @@ ADR 0011. Umsetzung in Meilenstein M6, vor Release 1.0.
 | FA-KON-04  | Jeder sieht nur eigene Daten und die Team-Feste, in denen er Mitglied ist (ADR 0014)                          |  M   | Row-Level-Security-Tests: fremde Zeilen weder lesbar noch änderbar, außer über Mitgliedschaft |
 | FA-KON-05  | Neue Konten nur, solange die Registrierung in Supabase offen ist; die Google-Anmeldung ist für jeden offen (Stand 16.12.2026) |  M   | Bei geschlossener Registrierung kein „Registrieren“, neues Konto wird abgewiesen |
 | FA-KON-08  | Passwort vergessen: Link per E-Mail, neues Passwort setzen                                                     |  M   | Ablauf mit lokaler Supabase im E2E-Test                              |
-| FA-KON-09  | Registrieren mit E-Mail und Passwort, mit Bestätigung per E-Mail                                               |  S   | Nur sichtbar bei offener Registrierung                               |
+| FA-KON-09  | Registrieren mit E-Mail und Passwort, mit Bestätigung per E-Mail                                               |  S   | Nur sichtbar bei offener Registrierung und mit eigenem E-Mail-Dienst; sonst Hinweis auf Google |
 | FA-KON-10  | Lehnt der Server die Sitzung ab (widerrufen, abgemeldet), zeigt die App die Anmeldeseite und öffnet offline nicht mehr | M | Anmeldeseite nennt wartende Änderungen; hochgeladen nur nach Anmeldung mit demselben Konto |
 | FA-KON-06  | Daten dieses Geräts aus der Zeit vor den Konten bei der ersten Anmeldung ins Konto übernehmen                   |  M   | Rückfrage mit Anzahl Feste/Buchungen; danach auf dem Server          |
 | FA-KON-07  | Konto und alle Daten löschen                                                                                   |  M   | Eingabe von „LÖSCHEN“; danach nichts mehr auf Server und diesem Gerät, Anmeldung nicht mehr möglich; ohne Netz Hinweis statt Löschen. Pflicht, bevor andere Nutzer zugelassen werden |
@@ -205,6 +205,7 @@ ADR 0014, KONZEPT.md Abschnitt 4 und Regel 24. Ein Team arbeitet in einen Geldbe
 | FA-APP-05 | Kein Onboarding und keine Tour; der Startzustand erklärt sich selbst                                       |  M   | Leerer Zustand: ein Satz plus Button „Erstes Fest anlegen“ |
 | FA-APP-06 | App-Sperre per Geräte-PIN/Biometrie                                                                        |  K   | —                                                          |
 | FA-APP-07 | Im Browser schlägt die App vor, sie zu installieren: wo möglich mit einem Tipp (Installationsdialog), sonst mit kurzer Anleitung (iPhone: Teilen, Mac-Safari: Dock); wegklickbar, in den Einstellungen dauerhaft erreichbar | M | Nicht sichtbar in der installierten App; Wegklicken gilt pro Gerät |
+| FA-APP-08 | Impressum und Datenschutzerklärung als eigene Seiten, verlinkt auf der Anmeldeseite und in den Einstellungen |  M   | Ohne Anmeldung und offline lesbar; CI warnt bei Platzhaltern in den Kontaktdaten; erlaubt nur für den Test im kleinen Kreis |
 
 ---
 
@@ -220,8 +221,8 @@ ADR 0014, KONZEPT.md Abschnitt 4 und Regel 24. Ein Team arbeitet in einen Geldbe
 | NFA-BED-04 | Keine Datenverluste durch Abbrechen: ungespeicherte Eingabe wird beim Schließen nachgefragt                                    |  M   | —                                                           |
 | NFA-BED-05 | Fehlermeldungen sagen, was falsch ist und wie man es behebt                                                                    |  M   | Copy-Review                                                 |
 | NFA-BED-06 | Fachsprache der Bedienungen (Provision, Nachzahlung, Abräumer) statt Buchhaltungs- oder Technikbegriffen                       |  M   | Copy-Review                                                 |
-| NFA-BED-07 | Orientierung beim Wechseln: Zurück führt an die alte Scrollposition, andere Seiten beginnen oben, Filter und Suche lassen die Seite stehen; der Bereich bleibt auf seinen Unterseiten in der Navigation markiert | M | E2E-27 |
-| NFA-BED-08 | Alles Antippbare zeigt sofort einen gedrückten Zustand | M | E2E-27 |
+| NFA-BED-07 | Orientierung beim Wechseln: Zurück führt an die alte Scrollposition, andere Seiten beginnen oben, Filter und Suche lassen die Seite stehen; der Bereich bleibt auf seinen Unterseiten in der Navigation markiert | M | E2E-28 |
+| NFA-BED-08 | Alles Antippbare zeigt sofort einen gedrückten Zustand | M | E2E-28 |
 | NFA-BED-09 | Bereits besuchte Ansichten zeigen beim Öffnen sofort den letzten Stand und aktualisieren ihn dann; Formulare starten immer mit frischen Daten | M | Integrationstest |
 
 ### 3.2 Gestaltung (DES) – schlicht, kein „AI-Look“
@@ -348,7 +349,7 @@ Ziel: mehrere Nutzer, Sync zwischen Geräten und ein Backend lassen sich später
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
 | ~~K-01~~ | ~~Tagesbeträge vor oder nach dem Einbehalt?~~ Geklärt: Es wird immer nur der ausgezahlte Betrag erfasst; Steuer ist ein Info-Posten. | —                     |
 | ~~K-02~~ | ~~Produktname~~ Entschieden am 01.12.2026: **Zeltzeit**. Eine Markenrecherche (DPMA, EUIPO) ist vor einer breiteren Veröffentlichung sinnvoll (keine Rechtsberatung). | Konzept, Abschnitt 11 |
-| K-03     | Klären, ob ein Impressum und eine Datenschutzerklärung nötig sind (keine Rechtsberatung). Die Google-Anmeldung ist schon offen, genutzt wird die App von Bekannten: nicht blockierend, aber nicht vergessen | M6-11                 |
+| K-03     | Impressum und Datenschutzerklärung: als Entwurf umgesetzt (FA-APP-08). Online zunächst mit Platzhaltern (Test im kleinen Kreis, entschieden am 27.12.2026). Offen, bevor weitere Nutzer dazukommen: Kontaktdaten eintragen, Texte prüfen lassen (keine Rechtsberatung) | M6-11                 |
 | ~~K-04~~ | ~~Team-Fest: Soll eine Teambuchung ohne Tag (Fest-Ebene) für jedes Mitglied mit Arbeitstag zählen? Vorläufig ja (Regel 24 d)~~ Entschieden am 22.12.2026: ja (Regel 24 d). | FA-TEAM-09, M7 |
 | ~~K-05~~ | ~~Team-Fest: Bekommen die anderen Mitglieder eine private Kopie, wenn der Ersteller das Fest für alle löscht? Vorläufig nein, Rückfrage mit Hinweis~~ Entschieden am 22.12.2026: keine Kopie, Rückfrage mit Hinweis. | FA-TEAM-04, M7 |
 | ~~K-06~~ | ~~Team-Fest in Backup, automatischer Sicherung und CSV-Export: vorläufig in der Sicht des Exportierenden (Regel 24); Wiederherstellen als privates Fest~~ Entschieden am 22.12.2026: Sicht des Exportierenden, Wiederherstellen als privates Fest. | FA-DAT-01, M7 |

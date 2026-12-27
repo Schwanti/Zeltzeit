@@ -7,6 +7,11 @@ import type { Page } from '@playwright/test';
 import { expect, test } from './fixtures.ts';
 
 async function checkAccessibility(page: Page, name: string) {
+  // Geprüft wird der ruhende Bildschirm: Ein eben angetippter Link blendet noch zurück
+  // (NFA-BED-08) und hätte so lange weniger Kontrast.
+  await page.evaluate(async () => {
+    await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
+  });
   const results = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
     .analyze();

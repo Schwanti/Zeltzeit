@@ -65,7 +65,8 @@ function chooseAuth(
       backups: null,
     };
   }
-  const config = { url, anonKey };
+  const emailSignup = import.meta.env['VITE_EMAIL_SIGNUP'] !== 'off';
+  const config = { url, anonKey, emailSignup };
   const client = createAuthClient(config);
   const accessToken = async () => {
     const { data } = await client.getSession();
