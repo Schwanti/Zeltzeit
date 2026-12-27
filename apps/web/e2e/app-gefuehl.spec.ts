@@ -90,14 +90,14 @@ test.describe('App-Gefühl', () => {
     await row.hover();
     await page.mouse.down();
     await expect.poll(background).not.toBe('rgba(0, 0, 0, 0)');
-    // Nicht loslassen, sonst öffnet sich die Seite: erst daneben.
-    await page.mouse.move(0, 0);
+    // Direkt loslassen: Den Zeiger wegzubewegen würde in Safari den Link ziehen.
     await page.mouse.up();
+    await expect(page.getByLabel('Name')).toBeVisible();
     const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
     const tab = nav.getByRole('link', { name: 'Feste' });
     await tab.hover();
     const opacity = () => tab.evaluate((el) => Number(getComputedStyle(el).opacity));
-    expect(await opacity()).toBe(1);
+    await expect.poll(opacity).toBe(1);
     await page.mouse.down();
     await expect.poll(opacity).toBeLessThan(1);
     await page.mouse.up();
