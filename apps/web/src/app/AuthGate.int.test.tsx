@@ -101,10 +101,21 @@ describe('[FA-KON-01] Anmeldeseite', () => {
 describe('[FA-KON-05] [FA-KON-09] Registrieren', () => {
   it('ist nur sichtbar, solange neue Konten erlaubt sind', async () => {
     const { auth, view } = setup();
-    auth.allowSignup = false;
+    auth.signup = 'closed';
     view();
     await screen.findByRole('button', { name: 'Passwort vergessen?' });
     expect(screen.queryByRole('button', { name: 'Neues Konto anlegen' })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Noch kein Konto/)).not.toBeInTheDocument();
+  });
+
+  it('verweist ohne eigenen E-Mail-Dienst für neue Konten nur auf Google', async () => {
+    const { auth, view } = setup();
+    auth.signup = 'google';
+    view();
+    expect(await screen.findByText(/Noch kein Konto\? .* mit Google/)).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Neues Konto anlegen' })).not.toBeInTheDocument();
+    // Bestehende Konten mit Passwort melden sich weiter an.
+    expect(screen.getByRole('button', { name: 'Anmelden' })).toBeInTheDocument();
   });
 
   it('legt ein Konto an und bittet um Bestätigung der E-Mail', async () => {

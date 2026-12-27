@@ -22,6 +22,7 @@ import {
 } from '@zeltzeit/core';
 import type { StoredBackup } from '@zeltzeit/core';
 import { useEffect, useId, useState } from 'react';
+import { LegalLinks } from '../../app/LegalLinks.tsx';
 import { InstallSection } from '../../app/InstallHint.tsx';
 import { useAutoBackup } from '../../app/AutoBackupContext.tsx';
 import { useAuth } from '../../app/AuthContext.tsx';
@@ -309,6 +310,7 @@ export function EinstellungenPage() {
           {t('settings.aboutTitle')}
         </h2>
         <p className={styles['text']}>{t('settings.version', { version: __APP_VERSION__ })}</p>
+        <LegalLinks className={styles['link']} />
       </section>
 
       <section className={styles['section']} aria-labelledby="delete-title">

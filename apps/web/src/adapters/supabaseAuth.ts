@@ -23,6 +23,11 @@ import {
 export interface SupabaseConfig {
   readonly url: string;
   readonly anonKey: string;
+  /**
+   * Ob Konten mit E-Mail und Passwort angelegt werden können. Braucht einen eigenen
+   * E-Mail-Dienst in Supabase (docs/SUPABASE.md, Abschnitt 7).
+   */
+  readonly emailSignup: boolean;
 }
 
 /** Die Teile des Supabase-Clients, die die App braucht. */
@@ -353,16 +358,17 @@ export function createSupabaseAuth(
       await client.signOut({ scope: 'local' }).catch(() => undefined);
     },
     redirectError: () => redirectError,
-    async signupAllowed() {
+    async signupMode() {
       try {
         const response = await env.fetch(`${config.url}/auth/v1/settings`, {
           headers: { apikey: config.anonKey },
         });
-        if (!response.ok) return false;
+        if (!response.ok) return 'closed';
         const settings = (await response.json()) as { disable_signup?: boolean };
-        return settings.disable_signup !== true;
+        if (settings.disable_signup === true) return 'closed';
+        return config.emailSignup ? 'all' : 'google';
       } catch {
-        return false;
+        return 'closed';
       }
     },
   };
@@ -385,7 +391,7 @@ export function createLocalAuth(userId: Id): AuthPort {
     updatePassword: nothing,
     signOut: nothing,
     deleteAccount: nothing,
-    signupAllowed: () => Promise.resolve(false),
+    signupMode: () => Promise.resolve('closed'),
     redirectError: () => null,
   };
 }

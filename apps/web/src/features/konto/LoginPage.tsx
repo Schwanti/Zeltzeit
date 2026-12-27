@@ -2,9 +2,10 @@
  * Anmeldeseite (FA-KON-01, -05, -08, -09): Google oder E-Mail und Passwort,
  * Passwort vergessen und, solange erlaubt, ein neues Konto anlegen.
  */
-import { AuthError, type AuthPort } from '@zeltzeit/core';
+import { AuthError, type AuthPort, type SignupMode } from '@zeltzeit/core';
 import { useEffect, useState } from 'react';
 import { plural, t } from '../../i18n/index.ts';
+import { LegalLinks } from '../../app/LegalLinks.tsx';
 import { InstallHint } from '../../app/InstallHint.tsx';
 import { Button } from '../../ui/Button.tsx';
 import { TextField } from '../../ui/Field.tsx';
@@ -31,10 +32,10 @@ export function LoginPage({ auth, pendingChanges = 0, accountDeleted = false }: 
   });
   const [notice, setNotice] = useState<string>();
   const [busy, setBusy] = useState(false);
-  const [signupAllowed, setSignupAllowed] = useState(false);
+  const [signup, setSignup] = useState<SignupMode>('closed');
 
   useEffect(() => {
-    void auth.signupAllowed().then(setSignupAllowed);
+    void auth.signupMode().then(setSignup);
   }, [auth]);
 
   const switchTo = (next: Mode) => {
@@ -101,6 +102,9 @@ export function LoginPage({ auth, pendingChanges = 0, accountDeleted = false }: 
           >
             {t('auth.google')}
           </Button>
+          {signup === 'google' ? (
+            <p className={styles['muted']}>{t('auth.signUpWithGoogle')}</p>
+          ) : null}
           <p className={styles['divider']}>{t('auth.or')}</p>
         </>
       ) : (
@@ -168,7 +172,7 @@ export function LoginPage({ auth, pendingChanges = 0, accountDeleted = false }: 
             >
               {t('auth.forgot')}
             </button>
-            {signupAllowed ? (
+            {signup === 'all' ? (
               <button
                 type="button"
                 className={styles['link']}
@@ -193,6 +197,9 @@ export function LoginPage({ auth, pendingChanges = 0, accountDeleted = false }: 
         )}
       </div>
       <InstallHint />
+      <footer className={styles['legal']}>
+        <LegalLinks className={styles['legalLink']} />
+      </footer>
     </main>
   );
 }

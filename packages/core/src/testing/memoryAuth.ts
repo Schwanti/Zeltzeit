@@ -9,6 +9,7 @@ import {
   type AuthPort,
   type AuthState,
   type AuthUser,
+  type SignupMode,
 } from '../ports/index.ts';
 
 /** Wie ein echter Dienst: Fehler kommen als abgelehntes Promise, nie synchron. */
@@ -34,7 +35,7 @@ export class MemoryAuth implements AuthPort {
   private nextUserNumber = 1;
 
   /** Ob neue Konten erlaubt sind (FA-KON-05). */
-  allowSignup = true;
+  signup: SignupMode = 'all';
   /** Mit Bestätigung per E-Mail registrieren (Standard wie in Supabase). */
   confirmEmail = true;
   readonly googleSignIns: number[] = [];
@@ -94,7 +95,7 @@ export class MemoryAuth implements AuthPort {
   signUp(email: string, password: string): Promise<'confirm_email' | 'signed_in'> {
     return settle(() => {
       this.throwIfFailing();
-      if (!this.allowSignup) throw new AuthError('signup_disabled');
+      if (this.signup !== 'all') throw new AuthError('signup_disabled');
       if (this.accounts.has(email)) throw new AuthError('user_exists');
       if (password.length < 10) throw new AuthError('weak_password');
       const user = { id: this.newId(), email };
@@ -145,8 +146,8 @@ export class MemoryAuth implements AuthPort {
     this.emit({ user: null, passwordRecovery: false, previousUser: this.current.user });
   }
 
-  signupAllowed(): Promise<boolean> {
-    return Promise.resolve(this.allowSignup);
+  signupMode(): Promise<SignupMode> {
+    return Promise.resolve(this.signup);
   }
 
   redirectError(): AuthErrorCode | null {

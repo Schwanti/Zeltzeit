@@ -381,6 +381,7 @@ export const de = {
   'auth.title': 'Zeltzeit',
   'auth.intro': 'Melde dich an, damit deine Feste auf allen Geräten gleich sind.',
   'auth.google': 'Mit Google anmelden',
+  'auth.signUpWithGoogle': 'Noch kein Konto? Es wird bei der ersten Anmeldung mit Google angelegt.',
   'auth.or': 'oder mit E-Mail',
   'auth.email': 'E-Mail',
   'auth.password': 'Passwort',
@@ -401,6 +402,9 @@ export const de = {
     'Fast geschafft: Bestätige deine E-Mail-Adresse über den Link, den wir dir geschickt haben. Danach kannst du dich anmelden.',
   'auth.newPasswordTitle': 'Neues Passwort setzen',
   'auth.newPasswordSave': 'Passwort speichern',
+  'legal.imprint': 'Impressum',
+  'legal.privacy': 'Datenschutz',
+
   'auth.accountDeleted': 'Dein Konto und alle Daten darin sind gelöscht.',
   'auth.pending.one':
     '1 Änderung auf diesem Gerät ist noch nicht hochgeladen. Melde dich mit demselben Konto an, dann wird sie hochgeladen.',

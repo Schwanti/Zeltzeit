@@ -193,6 +193,7 @@ Alle Projekte laufen mit `locale: 'de-DE'`, `timezoneId: 'Europe/Berlin'` und fe
 | E2E-24 | **Anmeldung:** ohne Sitzung nur Anmeldeseite; nach Anmeldung Übernahme lokaler Daten mit Rückfrage; Abmelden mit wartenden Änderungen fragt nach | FA-KON-01/03/06 |
 | E2E-25 | **Offline neu laden:** angemeldet eintragen → Sitzung abgelaufen → offline neu laden zeigt den letzten Stand, Eintragen geht → online wird hochgeladen, zweites Gerät sieht alles (gegen lokale Supabase) | FA-KON-02, NFA-KOM-04 |
 | E2E-26 | **Konto löschen:** eintragen und abgleichen → Konto löschen → abgemeldet, alte Zugangsdaten gelten nicht mehr → Neuanmeldung mit derselben Adresse beginnt leer (gegen lokale Supabase) | FA-KON-07 |
+| E2E-27 | **Rechtliches:** Datenschutz und Impressum aus den Einstellungen öffnen, auch mit aktivem Service Worker; axe-Prüfung hell und dunkel, kein Querscrollen, zurück zur App | FA-APP-08 |
 
 ### 6.3 Regeln für E2E-Tests
 

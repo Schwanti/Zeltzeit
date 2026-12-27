@@ -33,6 +33,7 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_URL: supabaseUrl,
       VITE_SUPABASE_ANON_KEY: anonKey,
+      VITE_EMAIL_SIGNUP: 'on',
     },
   },
 });
