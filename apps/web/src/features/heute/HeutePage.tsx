@@ -17,6 +17,7 @@ import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx'
 import { LoadState } from '../../ui/LoadState.tsx';
 import { EndFestDialog } from '../feste/EndFestDialog.tsx';
 import styles from './HeutePage.module.css';
+import { useJustSaved } from './savedState.ts';
 import { YearDashboard } from './YearDashboard.tsx';
 
 const RECENT_DAYS = 3;
@@ -108,6 +109,7 @@ function CurrentFest({
 }) {
   const useCases = useUseCases();
   const { fest, figures, days } = details;
+  const saved = useJustSaved();
   const workday = useCases.currentWorkday();
   const firstDay = days[0];
   const recent = days.slice(-RECENT_DAYS).reverse();
@@ -135,7 +137,11 @@ function CurrentFest({
 
         <div className={styles['heroBlock']}>
           <p className={styles['label']}>{t('figures.grossSoFar')}</p>
-          <p className={styles['hero']} data-testid="gross">
+          <p
+            className={styles['hero']}
+            data-testid="gross"
+            data-changed={saved === 'income' ? 'true' : undefined}
+          >
             {formatMoney(figures.gross, figures.hasEstimates)}
           </p>
           {figures.hasEstimates ? (
@@ -156,7 +162,9 @@ function CurrentFest({
           </div>
           <div>
             <dt>{t('figures.net')}</dt>
-            <dd data-testid="today-net">{formatMoney(figures.net, figures.hasEstimates)}</dd>
+            <dd data-testid="today-net" data-changed={saved === 'expense' ? 'true' : undefined}>
+              {formatMoney(figures.net, figures.hasEstimates)}
+            </dd>
           </div>
         </dl>
       </section>

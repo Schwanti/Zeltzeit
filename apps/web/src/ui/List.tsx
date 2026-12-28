@@ -51,7 +51,7 @@ export function EntryActionBar({ festId }: { readonly festId: string }) {
   return (
     <>
       <div className={styles['barSpacer']} aria-hidden="true" />
-      <div className={styles['actionBar']}>
+      <div className={styles['actionBar']} data-fixed="true">
         <Link
           to={base}
           className={`${String(styles['barButton'])} ${String(styles['barPrimary'])}`}

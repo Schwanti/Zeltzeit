@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { expect, test } from './fixtures.ts';
+import { expect, settle, test } from './fixtures.ts';
 
 async function createFest(page: Page, name: string) {
   await page.goto('./#/feste/neu');
@@ -66,6 +66,7 @@ test.describe('Eintragen', () => {
     await page.getByRole('link', { name: 'Details zu Kellerfest Beispielhausen' }).click();
     await page.getByRole('link', { name: 'Posten hinzufügen' }).click();
     await page.getByRole('button', { name: /^Kategorie/ }).click();
+    await settle(page); // Das Blatt fährt von unten ein.
     // Die Wahl schließt das Blatt; deshalb klicken statt „check“.
     await page.getByRole('radio', { name: /Einbehaltene Steuer/ }).click({ force: true });
     await expect(page.getByTestId('category-value')).toHaveText('Einbehaltene Steuer');

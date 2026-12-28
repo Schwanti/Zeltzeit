@@ -2,10 +2,11 @@
  * Modale Rückfrage mit dem nativen <dialog> (ADR 0003): Fokus bleibt im Dialog,
  * Escape bricht ab. Für Entscheidungen wie „Fest beenden“ oder „Fest löschen“.
  */
-import { useEffect, useId, useRef, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { t } from '../i18n/index.ts';
 import { Button } from './Button.tsx';
 import styles from './ConfirmDialog.module.css';
+import { useModal } from './useModal.ts';
 
 export interface DialogAction {
   readonly label: string;
@@ -24,14 +25,8 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({ title, message, actions, onCancel, children }: ConfirmDialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
+  const { ref, close } = useModal(onCancel);
   const titleId = useId();
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (dialog && !dialog.open) dialog.showModal();
-    return () => dialog?.close();
-  }, []);
 
   return (
     <dialog
@@ -40,7 +35,7 @@ export function ConfirmDialog({ title, message, actions, onCancel, children }: C
       aria-labelledby={titleId}
       onCancel={(event) => {
         event.preventDefault();
-        onCancel();
+        close();
       }}
     >
       <h2 id={titleId} className={styles['title']}>
@@ -60,7 +55,7 @@ export function ConfirmDialog({ title, message, actions, onCancel, children }: C
             {action.label}
           </Button>
         ))}
-        <button type="button" className={styles['cancel']} onClick={onCancel}>
+        <button type="button" className={styles['cancel']} onClick={close}>
           {t('common.cancel')}
         </button>
       </div>

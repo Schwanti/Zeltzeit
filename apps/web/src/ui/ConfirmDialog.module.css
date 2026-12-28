@@ -9,8 +9,44 @@
   color: var(--color-text);
 }
 
+.dialog[open] {
+  animation: dialog-in var(--motion-fast) var(--motion-ease-out);
+}
+
+.dialog[data-closing='true'] {
+  /* Nicht mehr modal: Lage und Abdunkelung selbst nachbilden, Tippen geht hindurch. */
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 0 0 100vmax var(--color-scrim);
+  animation: dialog-out var(--motion-fast) ease-in forwards;
+}
+
+@keyframes dialog-in {
+  from {
+    transform: translateY(var(--motion-notice-shift));
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-out {
+  to {
+    box-shadow: 0 0 0 100vmax transparent;
+    transform: translateY(var(--motion-notice-shift));
+    opacity: 0;
+  }
+}
+
 .dialog::backdrop {
   background: var(--color-scrim);
+  animation: scrim-in var(--motion-fast) ease-out;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .title {
