@@ -143,10 +143,19 @@ const PAGE_MOTION_MS = 400;
  * „Zurück“ in der Kopfzeile von der Wischgeste des Geräts unterscheidet.
  */
 function usePageMotion(shellRef: RefObject<HTMLElement | null>, isSubPage: boolean): () => void {
-  const { pathname, state } = useLocation() as { pathname: string; state: unknown };
+  const { key, pathname, state } = useLocation() as {
+    key: string;
+    pathname: string;
+    state: unknown;
+  };
   const type = useNavigationType();
   const previous = useRef({ pathname, isSubPage });
   const backPressed = useRef(false);
+
+  // Je Eintrag im Verlauf, auch wenn sich nur Jahr oder Fest in der Adresse ändert.
+  useLayoutEffect(() => {
+    pageCommitted();
+  }, [key]);
 
   // Vor dem Zeichnen, damit die neue Seite nicht erst ruhig erscheint und dann springt.
   useLayoutEffect(() => {
@@ -162,7 +171,6 @@ function usePageMotion(shellRef: RefObject<HTMLElement | null>, isSubPage: boole
     });
     previous.current = { pathname, isSubPage };
     backPressed.current = false;
-    pageCommitted();
     if (!shell || !motion || isPageTransitionRunning()) return;
     shell.dataset['enter'] = motion;
     const timer = setTimeout(() => {
