@@ -56,4 +56,12 @@ export async function settle(page: Page) {
   });
 }
 
+/**
+ * Wartet, bis „Gespeichert“ verschwunden ist. Der Hinweis blendet nach 5 Sekunden aus; eine
+ * axe-Prüfung genau in diesem Moment misst zu wenig Kontrast, je nach Tempo des Rechners.
+ */
+export async function savedNoticeGone(page: Page) {
+  await expect(page.getByText('Gespeichert', { exact: true })).toBeHidden({ timeout: 10_000 });
+}
+
 export { expect };
