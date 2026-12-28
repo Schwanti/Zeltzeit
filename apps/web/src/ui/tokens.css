@@ -95,15 +95,24 @@
   --row-height: 50px;
   --header-height: 52px;
   --nav-height: 64px;
+  --nav-marker-width: 56px;
+  --nav-marker-height: 28px;
   --action-bar-height: 74px;
 
   /* Bewegung: nur funktional, kurz (NFA-DES-09) */
   --motion-fast: 150ms;
-  --motion-enter: 250ms; /* Seite, Blatt und Hinweis kommen */
+  --motion-enter: 250ms; /* Bereich, Umschalter und Hinweis */
+  --motion-page: 350ms; /* Seite und Blatt kommen */
   --motion-exit: 180ms; /* … und gehen schneller */
   --motion-focus: 800ms; /* geänderte Summe nach dem Speichern */
   --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --motion-page-shift: 24px; /* Weg der Seite beim Hineingehen und Zurück */
+  --motion-ease-page: cubic-bezier(0.32, 0.72, 0, 1); /* wie in iOS */
+  --motion-ease-page-reverse: cubic-bezier(1, 0, 0.68, 0.28); /* dieselbe, rückwärts abgespielt */
+  --motion-page-over: 100%; /* Weg der oberen Seite */
+  --motion-page-under: -30%; /* Weg der Seite dahinter */
+  --motion-page-opacity: 1; /* Deckkraft der oberen Seite zu Beginn */
+  --motion-page-shift: 40%; /* Weg, wenn der Browser keine Übergänge kann */
+  --motion-pressed-scale: 0.96; /* Gedrücktes gibt nach */
   --motion-notice-shift: -12px; /* Weg von Hinweis und Rückfrage */
   --motion-sheet-shift: 100%; /* Blatt fährt von unten ein */
   --motion-sheet-opacity: 1; /* Deckkraft des Blatts zu Beginn */
@@ -183,7 +192,11 @@
 @media (prefers-reduced-motion: reduce) {
   :root {
     /* Kein Verschieben, nur sanftes Ein- und Ausblenden: Die Rückmeldung bleibt. */
+    --motion-page-over: 0px;
+    --motion-page-under: 0px;
+    --motion-page-opacity: 0;
     --motion-page-shift: 0px;
+    --motion-pressed-scale: 1;
     --motion-notice-shift: 0px;
     --motion-sheet-shift: 0px;
     --motion-sheet-opacity: 0;

@@ -51,6 +51,7 @@ export const test = base.extend<{ guards: undefined; expectedConsoleErrors: RegE
  * blendet noch zurück (NFA-BED-08) und hätte so lange weniger Kontrast.
  */
 export async function settle(page: Page) {
+  await expect(page.locator(':root[data-page-motion]')).toHaveCount(0);
   await page.evaluate(async () => {
     await Promise.allSettled(document.getAnimations().map((animation) => animation.finished));
   });

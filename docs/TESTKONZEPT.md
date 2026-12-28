@@ -195,7 +195,7 @@ Alle Projekte laufen mit `locale: 'de-DE'`, `timezoneId: 'Europe/Berlin'` und fe
 | E2E-26 | **Konto löschen:** eintragen und abgleichen → Konto löschen → abgemeldet, alte Zugangsdaten gelten nicht mehr → Neuanmeldung mit derselben Adresse beginnt leer (gegen lokale Supabase) | FA-KON-07 |
 | E2E-27 | **Rechtliches:** Datenschutz und Impressum aus den Einstellungen öffnen, auch mit aktivem Service Worker; axe-Prüfung hell und dunkel, kein Querscrollen, zurück zur App | FA-APP-08 |
 | E2E-28 | **App-Gefühl:** Liste scrollen → Fest öffnen → Zurück an dieselbe Stelle; anderer Bereich beginnt oben; Filtern lässt die Seite stehen; gedrückter Zustand sichtbar | NFA-BED-07, NFA-BED-08 |
-| E2E-29 | **Bewegung:** Hineingehen und Zurück mit Richtung, Bereiche und Geste ohne; Leiste „Einnahme \| Ausgabe“ bleibt stehen; Blatt fährt ein und aus; geänderte Summe tritt nach dem Speichern hervor; „Bewegung reduzieren“ ohne Verschieben | NFA-DES-09 |
+| E2E-29 | **Bewegung:** Unterseiten schieben sich herein und zurück, Bereiche blenden über, die Markierung unten wandert mit, die Geste bleibt ohne; Tippen während des Wechsels geht nicht verloren; Leiste „Einnahme \| Ausgabe“ bleibt stehen; Blatt fährt ein und aus; geänderte Summe tritt nach dem Speichern hervor; „Bewegung reduzieren“ ohne Verschieben | NFA-DES-09 |
 
 ### 6.3 Regeln für E2E-Tests
 

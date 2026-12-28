@@ -50,6 +50,7 @@ button.row {
 .row:is(a, button, summary):active {
   background: var(--color-surface-hover);
   opacity: 1;
+  scale: 1;
 }
 
 .rowText {
