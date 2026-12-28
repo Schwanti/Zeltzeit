@@ -4,7 +4,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, settle, test } from './fixtures.ts';
+import { expect, savedNoticeGone, settle, test } from './fixtures.ts';
 
 async function checkAccessibility(page: Page, name: string) {
   await settle(page);
@@ -42,6 +42,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     await page.getByRole('button', { name: 'Speichern' }).click();
     await expect(page.getByTestId('gross')).toBeVisible();
     await checkAccessibility(page, 'Heute mit Fest und Dashboard');
+    await savedNoticeGone(page);
 
     await page.getByRole('link', { name: 'Details zu Volksfest Musterstadt' }).click();
     await expect(page.getByTestId('net')).toBeVisible();

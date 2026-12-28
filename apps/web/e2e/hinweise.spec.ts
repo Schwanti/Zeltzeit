@@ -4,7 +4,7 @@
  */
 import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
-import { expect, settle, test } from './fixtures.ts';
+import { expect, savedNoticeGone, settle, test } from './fixtures.ts';
 
 async function violations(page: Page) {
   await settle(page);
@@ -27,6 +27,7 @@ test('[FA-BUC-11] gleicher Betrag am selben Tag: Hinweis, dann „Trotzdem speic
     await page.getByRole('button', { name: 'Speichern' }).click();
     if (round === 2) {
       await expect(page.getByText(/schon eine Buchung mit diesem Betrag/)).toBeVisible();
+      await savedNoticeGone(page); // aus der ersten Runde
       expect(await violations(page)).toEqual([]);
       await page.getByRole('button', { name: 'Trotzdem speichern' }).click();
     }
