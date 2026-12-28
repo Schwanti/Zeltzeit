@@ -49,25 +49,30 @@
   overflow-x: clip;
 }
 
-/* Hineingehen kommt von rechts, Zurück von links (NFA-DES-09). Bewegt werden die Blöcke
-   einzeln: Eine Verschiebung von .main würde die feste Leiste „Einnahme | Ausgabe“ mitnehmen.
-   Der Inhalt bleibt dabei lesbar, es gibt keinen leeren Moment. */
-.main[data-enter] > :not([data-fixed], dialog) {
-  animation: page-in var(--motion-enter) var(--motion-ease-out);
+/* Bereiche blenden über. Hineingehen und Zurück macht der Browser als Übergang
+   (pageTransition.css); diese Regeln gelten, wo er das nicht kann. Bewegt werden die Blöcke
+   einzeln: Eine Verschiebung von .main würde die feste Leiste „Einnahme | Ausgabe“ mitnehmen. */
+.shell[data-enter] .title,
+.shell[data-enter] .main > :not([data-fixed], dialog) {
+  animation: page-in var(--motion-enter) ease-out;
 }
 
-.main[data-enter='forward'] {
+.shell:is([data-enter='forward'], [data-enter='back']) .main > :not([data-fixed], dialog) {
+  animation: page-in var(--motion-page) var(--motion-ease-page);
+}
+
+.shell[data-enter='forward'] .main {
   --page-from: var(--motion-page-shift);
 }
 
-.main[data-enter='back'] {
+.shell[data-enter='back'] .main {
   --page-from: calc(-1 * var(--motion-page-shift));
 }
 
 @keyframes page-in {
   from {
-    transform: translateX(var(--page-from));
-    opacity: 0.4;
+    transform: translateX(var(--page-from, 0));
+    opacity: 0;
   }
 }
 
@@ -82,9 +87,28 @@
   padding-bottom: var(--safe-bottom);
   background: var(--color-bar);
   border-top: 1px solid var(--color-line);
+  /* Bleibt stehen, während die Seiten darüber wechseln. */
+  view-transition-name: nav;
+  /* Bezug für den Weg der Markierung. */
+  container-type: inline-size;
+}
+
+/* Markierung hinter dem Symbol; wandert zum gewählten Bereich (NFA-DES-09). */
+.nav::before {
+  content: '';
+  position: absolute;
+  top: var(--space-1);
+  left: calc(12.5% - var(--nav-marker-width) / 2);
+  width: var(--nav-marker-width);
+  height: var(--nav-marker-height);
+  border-radius: var(--radius-lg);
+  background: var(--color-accent-soft);
+  transform: translateX(calc(var(--selected) * 25cqw));
+  transition: transform var(--motion-enter) var(--motion-ease-page);
 }
 
 .navLink {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -167,4 +191,10 @@
 
 .skip:focus-visible {
   transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav::before {
+    transition: none;
+  }
 }

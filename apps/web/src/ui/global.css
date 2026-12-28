@@ -1,5 +1,6 @@
 /* Grundstile für die ganze App. Werte nur aus tokens.css. */
 @import './tokens.css';
+@import '../app/pageTransition.css';
 
 *,
 *::before,
@@ -55,7 +56,9 @@ button {
 /* Gedrückter Zustand (NFA-BED-08): sofort da, blendet beim Loslassen weich aus. Zeilen in
    Listen färben stattdessen ihren Hintergrund. */
 :where(a, button, summary, label) {
-  transition: opacity var(--motion-fast) ease-out;
+  transition:
+    opacity var(--motion-enter) ease-out,
+    scale var(--motion-enter) var(--motion-ease-page);
 }
 
 :where(
@@ -66,6 +69,11 @@ button {
 ):active {
   opacity: var(--pressed-opacity);
   transition-duration: 0s;
+}
+
+/* Knöpfe geben zusätzlich nach. */
+:where(a, button:not(:disabled)):active {
+  scale: var(--motion-pressed-scale);
 }
 
 :focus-visible {

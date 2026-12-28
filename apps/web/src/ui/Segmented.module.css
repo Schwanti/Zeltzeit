@@ -23,7 +23,7 @@
   background: var(--color-surface);
   box-shadow: var(--shadow-raised);
   transform: translateX(calc(var(--selected) * (100% + 2px)));
-  transition: transform var(--motion-fast) var(--motion-ease-out);
+  transition: transform var(--motion-enter) var(--motion-ease-page);
 }
 
 .segmented[data-empty='true']::before {

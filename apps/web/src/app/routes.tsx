@@ -12,16 +12,8 @@ import { FestDetailPage } from '../features/feste/FestDetailPage.tsx';
 import { FestePage } from '../features/feste/FestePage.tsx';
 import { ShiftPage } from '../features/feste/ShiftPage.tsx';
 import { HeutePage } from '../features/heute/HeutePage.tsx';
-import type { MessageKey } from '../i18n/index.ts';
 import { AppShell } from './AppShell.tsx';
 import { ErrorPage } from './ErrorPage.tsx';
-
-/** Zusatzangaben je Route: Titel in der Kopfzeile. */
-export interface RouteHandle {
-  readonly titleKey: MessageKey;
-  /** Unterseite: Kopfzeile zeigt „Zurück“. */
-  readonly back?: boolean;
-}
 
 export const routes: RouteObject[] = [
   {

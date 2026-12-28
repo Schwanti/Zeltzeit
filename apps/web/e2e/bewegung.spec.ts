@@ -1,6 +1,6 @@
 /**
- * E2E-29: Bewegung erklärt, was passiert (NFA-DES-09): Richtung beim Seitenwechsel, Blatt von
- * unten, geänderte Summe nach dem Speichern; mit „Bewegung reduzieren“ ohne Verschieben.
+ * E2E-29: Bewegung erklärt, was passiert (NFA-DES-09): Seiten schieben sich, Bereiche blenden
+ * über, Blatt von unten, geänderte Summe; mit „Bewegung reduzieren“ ohne Verschieben.
  */
 import type { Page } from '@playwright/test';
 import { expect, settle, test } from './fixtures.ts';
@@ -10,18 +10,25 @@ async function createFest(page: Page) {
   await page.getByLabel('Name').fill('Volksfest Musterstadt');
   await page.getByRole('button', { name: 'Fest anlegen' }).click();
   await expect(page.getByTestId('gross')).toBeVisible();
+  await settle(page);
 }
 
-/** Schreibt ab jetzt mit, welche Animationen starten (Name ohne Zusatz des Builds). */
+/** Schreibt ab jetzt mit, welche Animationen laufen (Name ohne Zusatz des Builds). */
 async function recordAnimations(page: Page) {
   await page.evaluate(() => {
     const log: string[] = [];
     Object.assign(window, { animationLog: log });
-    document.addEventListener('animationstart', (event) => {
-      const name = event.animationName.replace(/^_|_[^_]*_\d+$/g, '');
-      const main = (event.target as HTMLElement).closest('main');
-      log.push(name === 'page-in' ? `${name} ${main?.dataset['enter'] ?? ''}` : name);
-    });
+    const sample = () => {
+      for (const animation of document.getAnimations()) {
+        if (!(animation instanceof CSSAnimation)) continue;
+        const name = animation.animationName.replace(/^_|_[^_]*_\d+$/g, '');
+        if (name.startsWith('-ua-')) continue;
+        const motion = document.documentElement.dataset['pageMotion'];
+        log.push(name.startsWith('page-') && motion ? `${name} ${motion}` : name);
+      }
+      requestAnimationFrame(sample);
+    };
+    sample();
   });
 }
 
@@ -29,14 +36,12 @@ async function takeAnimations(page: Page): Promise<string[]> {
   await settle(page);
   return page.evaluate(() => {
     const { animationLog } = window as unknown as { animationLog: string[] };
-    return [...new Set(animationLog.splice(0))];
+    return [...new Set(animationLog.splice(0))].sort();
   });
 }
 
 test.describe('[E2E-29][NFA-DES-09] Bewegung', () => {
-  test('Hineingehen und Zurück haben eine Richtung, Bereiche und die Geste nicht', async ({
-    page,
-  }) => {
+  test('Unterseiten schieben sich herein und zurück, Bereiche blenden über', async ({ page }) => {
     await createFest(page);
     await recordAnimations(page);
     const heading = (name: string) => page.getByRole('heading', { level: 1, name });
@@ -44,16 +49,16 @@ test.describe('[E2E-29][NFA-DES-09] Bewegung', () => {
 
     await nav.getByRole('link', { name: 'Feste' }).click();
     await expect(heading('Feste')).toBeVisible();
-    expect(await takeAnimations(page)).toEqual([]);
+    expect(await takeAnimations(page)).toEqual(['page-in']);
 
     const fest = page.getByRole('main').getByRole('link', { name: /Volksfest Musterstadt/ });
     await fest.click();
     await expect(page.getByTestId('net')).toBeVisible();
-    expect(await takeAnimations(page)).toEqual(['page-in forward']);
+    expect(await takeAnimations(page)).toEqual(['page-over forward', 'page-under forward']);
 
     await page.getByRole('button', { name: 'Zurück' }).click();
     await expect(fest).toBeVisible();
-    expect(await takeAnimations(page)).toEqual(['page-in back']);
+    expect(await takeAnimations(page)).toEqual(['page-over back', 'page-under back']);
 
     // Zurück über Geste oder Taste des Geräts: Die Bewegung macht das System.
     await fest.click();
@@ -90,6 +95,47 @@ test.describe('[E2E-29][NFA-DES-09] Bewegung', () => {
     expect(positions).toEqual([
       `${String(Math.round(before?.x ?? 0))}/${String(Math.round(before?.y ?? 0))}`,
     ]);
+  });
+
+  test('die Markierung unten wandert zum Bereich und bleibt auf Unterseiten', async ({ page }) => {
+    await createFest(page);
+    const nav = page.getByRole('navigation', { name: 'Hauptnavigation' });
+    const marker = async () => {
+      await settle(page);
+      return nav.evaluate((element) => {
+        const { transform } = getComputedStyle(element, '::before');
+        return Math.round(new DOMMatrix(transform).e / (element.clientWidth / 4));
+      });
+    };
+    expect(await marker()).toBe(0);
+    await nav.getByRole('link', { name: 'Auswertung' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Auswertung' })).toBeVisible();
+    expect(await marker()).toBe(2);
+    await nav.getByRole('link', { name: 'Feste' }).click();
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: /Volksfest Musterstadt/ })
+      .click();
+    await expect(page.getByTestId('net')).toBeVisible();
+    expect(await marker()).toBe(1);
+  });
+
+  test('wer während des Seitenwechsels weitertippt, verliert nichts', async ({ page }) => {
+    await createFest(page);
+    const box = await page.getByRole('link', { name: 'Ausgabe', exact: true }).boundingBox();
+    const settings = page.getByRole('navigation').getByRole('link', { name: 'Einstellungen' });
+    const target = await settings.boundingBox();
+    if (!box || !target) throw new Error('Knöpfe nicht gefunden');
+    const middle = (b: typeof box) => [b.x + b.width / 2, b.y + b.height / 2] as const;
+    await page.mouse.click(...middle(box));
+    // Die Seite schiebt sich gerade herein.
+    await page.waitForFunction(() =>
+      document
+        .getAnimations()
+        .some((a) => a instanceof CSSAnimation && a.animationName === 'page-over'),
+    );
+    await page.mouse.click(...middle(target));
+    await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();
   });
 
   test('das Blatt fährt ein und aus, die Auswahl gilt sofort', async ({ page }) => {
@@ -141,6 +187,11 @@ test.describe('[E2E-29][NFA-DES-09] Bewegung', () => {
     await page.getByTestId('category-value').click();
     const sheet = page.getByRole('dialog');
     await expect(sheet).toBeVisible();
+    const paths = await page.evaluate(() => {
+      const style = getComputedStyle(document.documentElement);
+      return ['over', 'under', 'shift'].map((n) => style.getPropertyValue(`--motion-page-${n}`));
+    });
+    expect(paths).toEqual(['0px', '0px', '0px']);
     const start = await sheet.evaluate((element) => {
       const [animation] = element.getAnimations();
       if (!animation) return null;

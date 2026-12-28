@@ -19,14 +19,15 @@ import {
 } from 'react-router';
 import { plural, t, type MessageKey } from '../i18n/index.ts';
 import styles from './AppShell.module.css';
-import type { RouteHandle } from './routes.tsx';
+import { isRouteHandle } from './routeHandle.ts';
 import { ToastProvider } from './Toast.tsx';
 import { UpdateNotice } from './UpdateNotice.tsx';
 import { InstallHint } from './InstallHint.tsx';
-import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, type CSSProperties, type RefObject } from 'react';
 import { applyTheme } from '../ui/theme.ts';
 import { useLiveQuery } from './useLiveQuery.ts';
-import { pageMotion } from './pageMotion.ts';
+import { AREA_STATE, isAreaState, pageMotion } from './pageMotion.ts';
+import { isPageTransitionRunning, pageCommitted } from './pageTransition.ts';
 import { useSync } from './SyncContext.tsx';
 
 interface NavItem {
@@ -43,10 +44,6 @@ const NAV_ITEMS: readonly NavItem[] = [
   { to: '/einstellungen', labelKey: 'nav.settings', icon: Settings },
 ];
 
-function isRouteHandle(handle: unknown): handle is RouteHandle {
-  return typeof handle === 'object' && handle !== null && 'titleKey' in handle;
-}
-
 /** Grundlayout: Kopfzeile, Inhalt, untere Navigation (NFA-BED-01: Hauptaktionen unten). */
 export function AppShell() {
   const matches = useMatches();
@@ -54,7 +51,14 @@ export function AppShell() {
   const titleKey = handle?.titleKey ?? 'app.name';
   const navigate = useNavigate();
   const mainRef = useRef<HTMLElement>(null);
-  const markBack = usePageMotion(mainRef, Boolean(handle?.back));
+  const shellRef = useRef<HTMLDivElement>(null);
+  const markBack = usePageMotion(shellRef, Boolean(handle?.back));
+  const { pathname } = useLocation();
+  // Unterseiten zählen zu ihrem Bereich; „Heute“ (Index 0) ist der Rest.
+  const selectedArea = Math.max(
+    0,
+    NAV_ITEMS.findIndex(({ to }) => to !== '/' && `${pathname}/`.startsWith(`${to}/`)),
+  );
   const settings = useLiveQuery((uc) => uc.getSettings());
   const theme = settings.status === 'ready' ? settings.data.theme : undefined;
   useEffect(() => {
@@ -62,7 +66,7 @@ export function AppShell() {
   }, [theme]);
 
   return (
-    <div className={styles['shell']}>
+    <div ref={shellRef} className={styles['shell']}>
       {/* Zurück führt an die alte Stelle, alles andere beginnt oben (NFA-BED-07). */}
       <ScrollRestoration />
       {/* Sprung an Kopfzeile und Zurück vorbei; Button statt Anker, weil der Router die
@@ -102,11 +106,16 @@ export function AppShell() {
         </main>
       </ToastProvider>
 
-      <nav className={styles['nav']} aria-label={t('nav.label')}>
+      <nav
+        className={styles['nav']}
+        aria-label={t('nav.label')}
+        style={{ '--selected': selectedArea } as CSSProperties}
+      >
         {NAV_ITEMS.map(({ to, labelKey, icon: Icon }) => (
           <NavLink
             key={to}
             to={to}
+            state={AREA_STATE}
             // „Heute“ liegt auf „/“ und wäre sonst überall aktiv; die anderen Bereiche
             // bleiben auch auf ihren Unterseiten markiert.
             end={to === '/'}
@@ -133,34 +142,37 @@ const PAGE_MOTION_MS = 400;
  * Gibt dem Inhalt beim Seitenwechsel eine Richtung (NFA-DES-09). Liefert eine Funktion, die
  * „Zurück“ in der Kopfzeile von der Wischgeste des Geräts unterscheidet.
  */
-function usePageMotion(mainRef: RefObject<HTMLElement | null>, isSubPage: boolean): () => void {
-  const { pathname } = useLocation();
+function usePageMotion(shellRef: RefObject<HTMLElement | null>, isSubPage: boolean): () => void {
+  const { pathname, state } = useLocation() as { pathname: string; state: unknown };
   const type = useNavigationType();
-  const previous = useRef(pathname);
+  const previous = useRef({ pathname, isSubPage });
   const backPressed = useRef(false);
 
   // Vor dem Zeichnen, damit die neue Seite nicht erst ruhig erscheint und dann springt.
   useLayoutEffect(() => {
-    const main = mainRef.current;
+    const shell = shellRef.current;
     const motion = pageMotion({
-      from: previous.current,
+      from: previous.current.pathname,
       to: pathname,
+      fromSubPage: previous.current.isSubPage,
       toSubPage: isSubPage,
       type,
       backPressed: backPressed.current,
+      areaPressed: isAreaState(state),
     });
-    previous.current = pathname;
+    previous.current = { pathname, isSubPage };
     backPressed.current = false;
-    if (!main || !motion) return;
-    main.dataset['enter'] = motion;
+    pageCommitted();
+    if (!shell || !motion || isPageTransitionRunning()) return;
+    shell.dataset['enter'] = motion;
     const timer = setTimeout(() => {
-      delete main.dataset['enter'];
+      delete shell.dataset['enter'];
     }, PAGE_MOTION_MS);
     return () => {
       clearTimeout(timer);
-      delete main.dataset['enter'];
+      delete shell.dataset['enter'];
     };
-  }, [mainRef, pathname, isSubPage, type]);
+  }, [shellRef, pathname, isSubPage, type, state]);
 
   return () => {
     backPressed.current = true;

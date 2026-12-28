@@ -1,0 +1,55 @@
+/* Seitenwechsel als Übergang des Browsers (pageTransition.ts, NFA-DES-09): Die neue Seite
+   schiebt sich über die ganze Breite herein, die alte weicht dahinter aus; zurück umgekehrt. */
+::view-transition {
+  background: var(--color-bg);
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: var(--motion-page) var(--motion-ease-page) both;
+}
+
+/* Die obere der beiden Seiten kommt und geht am rechten Rand. */
+:root[data-page-motion='forward']::view-transition-new(root) {
+  animation-name: page-over;
+}
+
+:root[data-page-motion='back']::view-transition-old(root) {
+  z-index: 1;
+  animation-name: page-over;
+  animation-direction: reverse;
+  animation-timing-function: var(--motion-ease-page-reverse);
+}
+
+/* Die untere weicht nur ein Stück aus und tritt zurück. */
+:root[data-page-motion='forward']::view-transition-old(root) {
+  animation-name: page-under;
+}
+
+:root[data-page-motion='back']::view-transition-new(root) {
+  animation-name: page-under;
+  animation-direction: reverse;
+  animation-timing-function: var(--motion-ease-page-reverse);
+}
+
+/* Die Navigation wechselt höchstens ihre Markierung. */
+::view-transition-group(nav),
+::view-transition-old(nav),
+::view-transition-new(nav) {
+  animation-duration: var(--motion-enter);
+}
+
+@keyframes page-over {
+  from {
+    transform: translateX(var(--motion-page-over));
+    opacity: var(--motion-page-opacity);
+  }
+}
+
+@keyframes page-under {
+  to {
+    transform: translateX(var(--motion-page-under));
+    opacity: 0.5;
+  }
+}

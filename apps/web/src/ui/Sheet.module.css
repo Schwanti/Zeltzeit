@@ -15,7 +15,7 @@
 
 .sheet::backdrop {
   background: var(--color-scrim);
-  animation: scrim-in var(--motion-enter) ease-out;
+  animation: scrim-in var(--motion-page) ease-out;
 }
 
 @keyframes scrim-in {
@@ -28,7 +28,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  animation: sheet-in var(--motion-enter) var(--motion-ease-out);
+  animation: sheet-in var(--motion-page) var(--motion-ease-page);
 }
 
 .sheet[data-closing='true'] {

@@ -12,7 +12,7 @@ Alle nennenswerten Änderungen an Zeltzeit. Versionen nach [SemVer](https://semv
 - Knöpfe, Links und Zeilen reagieren sichtbar, sobald du sie drückst (NFA-BED-08)
 - Schon besuchte Ansichten sind beim Öffnen sofort da, ohne leeren Moment (NFA-BED-09)
 - Die Navigation unten markiert den Bereich auch auf seinen Unterseiten (NFA-BED-07)
-- Bewegung, die zeigt, was passiert: Seiten kommen beim Hineingehen von rechts und beim Zurück von links, die Kategorie-Auswahl fährt von unten ein, Umschalter und Hinweise gleiten; mit „Bewegung reduzieren“ verschiebt sich nichts (NFA-DES-09)
+- Bewegung, die zeigt, was passiert: Unterseiten schieben sich über die ganze Breite herein und beim Zurück wieder hinaus, Bereiche blenden über, die Markierung unten wandert mit, Gedrücktes gibt nach, die Kategorie-Auswahl fährt von unten ein, Umschalter und Hinweise gleiten; mit „Bewegung reduzieren“ verschiebt sich nichts (NFA-DES-09)
 - Nach dem Speichern tritt die geänderte Summe kurz farbig hervor (NFA-DES-09)
 
 ### Neu
