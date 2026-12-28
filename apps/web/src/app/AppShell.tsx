@@ -7,16 +7,26 @@ import {
   Settings,
   type LucideIcon,
 } from 'lucide-react';
-import { Link, NavLink, Outlet, ScrollRestoration, useMatches, useNavigate } from 'react-router';
+import {
+  Link,
+  NavLink,
+  Outlet,
+  ScrollRestoration,
+  useLocation,
+  useMatches,
+  useNavigate,
+  useNavigationType,
+} from 'react-router';
 import { plural, t, type MessageKey } from '../i18n/index.ts';
 import styles from './AppShell.module.css';
 import type { RouteHandle } from './routes.tsx';
 import { ToastProvider } from './Toast.tsx';
 import { UpdateNotice } from './UpdateNotice.tsx';
 import { InstallHint } from './InstallHint.tsx';
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { applyTheme } from '../ui/theme.ts';
 import { useLiveQuery } from './useLiveQuery.ts';
+import { pageMotion } from './pageMotion.ts';
 import { useSync } from './SyncContext.tsx';
 
 interface NavItem {
@@ -44,6 +54,7 @@ export function AppShell() {
   const titleKey = handle?.titleKey ?? 'app.name';
   const navigate = useNavigate();
   const mainRef = useRef<HTMLElement>(null);
+  const markBack = usePageMotion(mainRef, Boolean(handle?.back));
   const settings = useLiveQuery((uc) => uc.getSettings());
   const theme = settings.status === 'ready' ? settings.data.theme : undefined;
   useEffect(() => {
@@ -72,6 +83,7 @@ export function AppShell() {
             className={styles['back']}
             aria-label={t('common.back')}
             onClick={() => {
+              markBack();
               void navigate(-1);
             }}
           >
@@ -112,6 +124,47 @@ export function AppShell() {
       </nav>
     </div>
   );
+}
+
+/** So lange darf neuer Inhalt noch mit Bewegung erscheinen; danach ist die Seite in Ruhe. */
+const PAGE_MOTION_MS = 400;
+
+/**
+ * Gibt dem Inhalt beim Seitenwechsel eine Richtung (NFA-DES-09). Liefert eine Funktion, die
+ * „Zurück“ in der Kopfzeile von der Wischgeste des Geräts unterscheidet.
+ */
+function usePageMotion(mainRef: RefObject<HTMLElement | null>, isSubPage: boolean): () => void {
+  const { pathname } = useLocation();
+  const type = useNavigationType();
+  const previous = useRef(pathname);
+  const backPressed = useRef(false);
+
+  // Vor dem Zeichnen, damit die neue Seite nicht erst ruhig erscheint und dann springt.
+  useLayoutEffect(() => {
+    const main = mainRef.current;
+    const motion = pageMotion({
+      from: previous.current,
+      to: pathname,
+      toSubPage: isSubPage,
+      type,
+      backPressed: backPressed.current,
+    });
+    previous.current = pathname;
+    backPressed.current = false;
+    if (!main || !motion) return;
+    main.dataset['enter'] = motion;
+    const timer = setTimeout(() => {
+      delete main.dataset['enter'];
+    }, PAGE_MOTION_MS);
+    return () => {
+      clearTimeout(timer);
+      delete main.dataset['enter'];
+    };
+  }, [mainRef, pathname, isSubPage, type]);
+
+  return () => {
+    backPressed.current = true;
+  };
 }
 
 /**

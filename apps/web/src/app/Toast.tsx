@@ -14,6 +14,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { afterAnimations } from '../ui/afterAnimations.ts';
 import styles from './Toast.module.css';
 
 export const TOAST_DURATION_MS = 5000;
@@ -34,10 +35,18 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
     setToast({ ...message, id: Date.now() });
   }, []);
 
+  const toastRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!toast || paused) return;
     const timer = setTimeout(() => {
-      setToast(null);
+      const element = toastRef.current;
+      if (!element) return;
+      element.dataset['closing'] = 'true';
+      afterAnimations(element, () => {
+        // Eine neue Meldung, die inzwischen erschienen ist, bleibt stehen.
+        setToast((current) => (current === toast ? null : current));
+      });
     }, TOAST_DURATION_MS);
     return () => {
       clearTimeout(timer);
@@ -46,7 +55,6 @@ export function ToastProvider({ children }: { readonly children: ReactNode }) {
 
   // Fokus und Zeiger halten die Zeit an. Native Ereignisse, weil die Meldung selbst
   // kein Bedienelement ist; bedienbar ist nur die Aktion darin.
-  const toastRef = useRef<HTMLDivElement>(null);
   const toastId = toast?.id;
   useEffect(() => {
     const element = toastRef.current;

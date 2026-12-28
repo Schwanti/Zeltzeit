@@ -56,6 +56,7 @@ import { useDiscardGuard } from '../../ui/useDiscardGuard.tsx';
 import { useFocusFirstError } from '../../ui/useFocusFirstError.ts';
 import sheetStyles from '../../ui/Sheet.module.css';
 import { categoryLabel } from '../feste/labels.ts';
+import type { SavedState } from '../heute/savedState.ts';
 import styles from './EntryPage.module.css';
 import {
   hourlyForEdit,
@@ -519,7 +520,8 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
         showToast({ text: t('toast.saved') });
       }
       guard.leave();
-      await navigate(`/?fest=${fest.id}`);
+      const saved: SavedState = { saved: directionOf(category) };
+      await navigate(`/?fest=${fest.id}`, { state: saved });
     } catch {
       guard.stay();
       setError(t('entry.saveError'));
@@ -1058,35 +1060,37 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
             setPickingCategory(false);
           }}
         >
-          <fieldset className={sheetStyles['options']}>
-            <legend className="visually-hidden">{t('entry.category')}</legend>
-            {categories.map((option) => (
-              <label key={option} className={sheetStyles['option']}>
-                <input
-                  type="radio"
-                  name="category"
-                  className="visually-hidden"
-                  checked={category === option}
-                  onChange={() => {
-                    setCategory(option);
-                    setPickingCategory(false);
-                  }}
-                />
-                <span className={sheetStyles['optionText']}>
-                  <span>{categoryLabel(option)}</span>
-                  {directionOf(option) === 'info' ? (
-                    <span className={sheetStyles['optionSub']}>{t('entry.infoOnly')}</span>
-                  ) : null}
-                </span>
-                <Check
-                  className={sheetStyles['check']}
-                  size={20}
-                  strokeWidth={2.4}
-                  aria-hidden="true"
-                />
-              </label>
-            ))}
-          </fieldset>
+          {(close) => (
+            <fieldset className={sheetStyles['options']}>
+              <legend className="visually-hidden">{t('entry.category')}</legend>
+              {categories.map((option) => (
+                <label key={option} className={sheetStyles['option']}>
+                  <input
+                    type="radio"
+                    name="category"
+                    className="visually-hidden"
+                    checked={category === option}
+                    onChange={() => {
+                      setCategory(option);
+                      close();
+                    }}
+                  />
+                  <span className={sheetStyles['optionText']}>
+                    <span>{categoryLabel(option)}</span>
+                    {directionOf(option) === 'info' ? (
+                      <span className={sheetStyles['optionSub']}>{t('entry.infoOnly')}</span>
+                    ) : null}
+                  </span>
+                  <Check
+                    className={sheetStyles['check']}
+                    size={20}
+                    strokeWidth={2.4}
+                    aria-hidden="true"
+                  />
+                </label>
+              ))}
+            </fieldset>
+          )}
         </Sheet>
       ) : null}
       {guard.dialog}

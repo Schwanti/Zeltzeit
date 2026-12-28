@@ -96,6 +96,19 @@
   white-space: nowrap;
 }
 
+/* Nach dem Speichern tritt die geänderte Summe kurz hervor (NFA-DES-09): Brutto nach einer
+   Einnahme, Netto nach einer Ausgabe. */
+[data-changed='true'] {
+  animation: changed var(--motion-focus) ease-in-out;
+}
+
+@keyframes changed {
+  0%,
+  50% {
+    color: var(--color-accent-text);
+  }
+}
+
 .newFest {
   color: var(--color-accent-text);
   font-weight: var(--font-weight-strong);

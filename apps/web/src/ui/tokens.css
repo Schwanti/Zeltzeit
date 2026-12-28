@@ -99,6 +99,14 @@
 
   /* Bewegung: nur funktional, kurz (NFA-DES-09) */
   --motion-fast: 150ms;
+  --motion-enter: 250ms; /* Seite, Blatt und Hinweis kommen */
+  --motion-exit: 180ms; /* … und gehen schneller */
+  --motion-focus: 800ms; /* geänderte Summe nach dem Speichern */
+  --motion-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --motion-page-shift: 24px; /* Weg der Seite beim Hineingehen und Zurück */
+  --motion-notice-shift: -12px; /* Weg von Hinweis und Rückfrage */
+  --motion-sheet-shift: 100%; /* Blatt fährt von unten ein */
+  --motion-sheet-opacity: 1; /* Deckkraft des Blatts zu Beginn */
   --pressed-opacity: 0.6; /* Knöpfe und Links, solange sie gedrückt sind */
 
   /* Abhebung des gewählten Feldes im Umschalter, einziger Schatten der App */
@@ -174,6 +182,10 @@
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-fast: 0ms;
+    /* Kein Verschieben, nur sanftes Ein- und Ausblenden: Die Rückmeldung bleibt. */
+    --motion-page-shift: 0px;
+    --motion-notice-shift: 0px;
+    --motion-sheet-shift: 0px;
+    --motion-sheet-opacity: 0;
   }
 }

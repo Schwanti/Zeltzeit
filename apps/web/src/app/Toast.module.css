@@ -20,6 +20,25 @@
   color: var(--color-bg);
   font-size: var(--font-size-sm);
   pointer-events: auto;
+  animation: toast-in var(--motion-enter) var(--motion-ease-out);
+}
+
+.toast[data-closing='true'] {
+  animation: toast-out var(--motion-exit) ease-in forwards;
+}
+
+@keyframes toast-in {
+  from {
+    transform: translateY(var(--motion-notice-shift));
+    opacity: 0;
+  }
+}
+
+@keyframes toast-out {
+  to {
+    transform: translateY(var(--motion-notice-shift));
+    opacity: 0;
+  }
 }
 
 .action {

@@ -4,6 +4,7 @@
   grid-auto-columns: minmax(0, 1fr);
   grid-auto-flow: column;
   gap: 2px;
+  position: relative;
   margin: 0;
   padding: 2px;
   border: 0;
@@ -11,7 +12,33 @@
   background: var(--color-fill);
 }
 
+/* Gewähltes Feld: ein Element hinter den Beschriftungen, das zur Auswahl gleitet. */
+.segmented::before {
+  content: '';
+  position: absolute;
+  inset: 2px auto 2px 2px;
+  /* Breite ohne Innenabstand (2 × 2px) und Lücken (2px zwischen den Feldern). */
+  width: calc((100% - 2px * (var(--count) + 1)) / var(--count));
+  border-radius: calc(var(--radius-md) - 2px);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-raised);
+  transform: translateX(calc(var(--selected) * (100% + 2px)));
+  transition: transform var(--motion-fast) var(--motion-ease-out);
+}
+
+.segmented[data-empty='true']::before {
+  content: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segmented::before {
+    transition: none;
+  }
+}
+
 .option {
+  /* Über dem gleitenden Feld. */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -24,11 +51,6 @@
   font-weight: var(--font-weight-strong);
   text-align: center;
   cursor: pointer;
-}
-
-.option:has(:checked) {
-  background: var(--color-surface);
-  box-shadow: var(--shadow-raised);
 }
 
 .option:has(:focus-visible) {

@@ -15,12 +15,45 @@
 
 .sheet::backdrop {
   background: var(--color-scrim);
+  animation: scrim-in var(--motion-enter) ease-out;
+}
+
+@keyframes scrim-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .sheet[open] {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
+  animation: sheet-in var(--motion-enter) var(--motion-ease-out);
+}
+
+.sheet[data-closing='true'] {
+  /* Nicht mehr modal: Lage und Abdunkelung selbst nachbilden, Tippen geht hindurch. */
+  position: fixed;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  box-shadow: 0 0 0 100vmax var(--color-scrim);
+  animation: sheet-out var(--motion-exit) ease-in forwards;
+}
+
+@keyframes sheet-in {
+  from {
+    transform: translateY(var(--motion-sheet-shift));
+    opacity: var(--motion-sheet-opacity);
+  }
+}
+
+@keyframes sheet-out {
+  to {
+    box-shadow: 0 0 0 100vmax transparent;
+    transform: translateY(var(--motion-sheet-shift));
+    opacity: var(--motion-sheet-opacity);
+  }
 }
 
 .head {

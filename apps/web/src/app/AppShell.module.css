@@ -45,6 +45,30 @@
   padding: var(--space-3) var(--space-4) 0;
   /* Platz für die feste Navigation unten. */
   padding-bottom: calc(var(--nav-height) + var(--safe-bottom) + var(--space-5));
+  /* Der Weg der Seite beim Wechseln darf nicht querscrollen. */
+  overflow-x: clip;
+}
+
+/* Hineingehen kommt von rechts, Zurück von links (NFA-DES-09). Bewegt werden die Blöcke
+   einzeln: Eine Verschiebung von .main würde die feste Leiste „Einnahme | Ausgabe“ mitnehmen.
+   Der Inhalt bleibt dabei lesbar, es gibt keinen leeren Moment. */
+.main[data-enter] > :not([data-fixed], dialog) {
+  animation: page-in var(--motion-enter) var(--motion-ease-out);
+}
+
+.main[data-enter='forward'] {
+  --page-from: var(--motion-page-shift);
+}
+
+.main[data-enter='back'] {
+  --page-from: calc(-1 * var(--motion-page-shift));
+}
+
+@keyframes page-in {
+  from {
+    transform: translateX(var(--page-from));
+    opacity: 0.4;
+  }
 }
 
 .nav {
