@@ -22,8 +22,8 @@ export function isAreaState(state: unknown): boolean {
 }
 
 /**
- * Zurück über die Wischgeste oder die Taste des Geräts bleibt ohne eigene Bewegung: iOS
- * bewegt die Seite dabei schon selbst.
+ * Zurück über die Taste oder Geste des Geräts bleibt ohne eigene Bewegung: Die Seite bewegt
+ * dann das System oder schon der Finger (swipeBack.ts).
  */
 export function pageMotion(change: PageChange): PageMotion {
   const { from, to, type } = change;

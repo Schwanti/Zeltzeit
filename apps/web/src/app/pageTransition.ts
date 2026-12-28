@@ -7,7 +7,7 @@ import { matchRoutes, resolvePath, type createHashRouter } from 'react-router';
 import { isAreaState, pageMotion } from './pageMotion.ts';
 import { isRouteHandle } from './routeHandle.ts';
 
-type Router = ReturnType<typeof createHashRouter>;
+export type Router = ReturnType<typeof createHashRouter>;
 
 /** Länger wartet der Übergang nicht auf die neue Seite; so lange steht das Bild still. */
 const COMMIT_TIMEOUT_MS = 500;
@@ -29,7 +29,7 @@ export function isPageTransitionRunning(): boolean {
 }
 
 /** Wartet auf die neue Seite; `false`, wenn eine Rückfrage den Wechsel anhält. */
-function nextPage(router: Router): Promise<boolean> {
+export function nextPage(router: Router): Promise<boolean> {
   return new Promise((resolve) => {
     const finish = (arrived: boolean) => {
       clearTimeout(timer);

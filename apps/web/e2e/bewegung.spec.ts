@@ -40,6 +40,50 @@ async function takeAnimations(page: Page): Promise<string[]> {
   });
 }
 
+/** Finger als Ereignis: Playwright kann nur tippen, nicht ziehen. `share` = Anteil der Breite. */
+async function touch(page: Page, type: 'touchstart' | 'touchmove' | 'touchend', share: number) {
+  return page.evaluate(
+    ({ type, share }) => {
+      const { touchTarget } = window as unknown as { touchTarget: Element };
+      const event = new Event(type, { bubbles: true, cancelable: true });
+      const finger = { clientX: share * window.innerWidth, clientY: 300 };
+      Object.defineProperty(event, 'touches', { value: type === 'touchend' ? [] : [finger] });
+      touchTarget.dispatchEvent(event);
+      return event.defaultPrevented;
+    },
+    { type, share },
+  );
+}
+
+async function startSwipe(page: Page) {
+  await page.evaluate(() => {
+    Object.assign(window, { touchTarget: document.querySelector('main') });
+  });
+  // Nur so bleibt die Geste von iOS aus.
+  expect(await touch(page, 'touchstart', 0)).toBe(true);
+}
+
+/** Zieht und liefert, wie weit die obere Seite dann verschoben ist (Anteil der Breite). */
+async function dragTo(page: Page, share: number): Promise<number> {
+  await touch(page, 'touchmove', share);
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .some((a) => a instanceof CSSAnimation && a.animationName === 'page-over'),
+  );
+  return page.evaluate(async () => {
+    await new Promise(requestAnimationFrame);
+    const { transform } = getComputedStyle(document.documentElement, '::view-transition-old(root)');
+    return new DOMMatrix(transform).e / window.innerWidth;
+  });
+}
+
+/** Lässt los, nachdem der Finger kurz stand: Dann zählt nur der Weg, nicht das Tempo. */
+async function endSwipe(page: Page) {
+  await page.waitForTimeout(150);
+  await touch(page, 'touchend', 0);
+}
+
 test.describe('[E2E-29][NFA-DES-09] Bewegung', () => {
   test('Unterseiten schieben sich herein und zurück, Bereiche blenden über', async ({ page }) => {
     await createFest(page);
@@ -136,6 +180,76 @@ test.describe('[E2E-29][NFA-DES-09] Bewegung', () => {
     );
     await page.mouse.click(...middle(target));
     await expect(page.getByRole('heading', { level: 1, name: 'Einstellungen' })).toBeVisible();
+  });
+
+  test('beim Wischen vom Rand folgt die Seite dem Finger, Loslassen führt zurück', async ({
+    page,
+  }) => {
+    await createFest(page);
+    await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
+    await expect(page.getByLabel('Betrag', { exact: true })).toBeVisible();
+    await settle(page);
+
+    // Kurz angezogen und zurückgelegt: Die Seite bleibt.
+    await startSwipe(page);
+    expect(await dragTo(page, 0.25)).toBeCloseTo(0.25, 1);
+    await endSwipe(page);
+    await settle(page);
+    await expect(page.getByLabel('Betrag', { exact: true })).toBeVisible();
+
+    // Weit gezogen: Darunter liegt schon „Heute“.
+    await startSwipe(page);
+    expect(await dragTo(page, 0.3)).toBeCloseTo(0.3, 1);
+    expect(await dragTo(page, 0.7)).toBeCloseTo(0.7, 1);
+    await expect(page.getByTestId('gross')).toBeAttached();
+    await endSwipe(page);
+    await settle(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'Heute' })).toBeVisible();
+  });
+
+  test('ein kurzer schneller Wisch vom Rand reicht', async ({ page }) => {
+    await createFest(page);
+    await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
+    await expect(page.getByLabel('Betrag', { exact: true })).toBeVisible();
+    await settle(page);
+    // Sehr schnell: Der Browser meldet dann nur eine einzige Bewegung.
+    await page.evaluate(() => {
+      const main = document.querySelector('main');
+      [0, 100, null].forEach((clientX, index) => {
+        const type = clientX === null ? 'touchend' : index === 0 ? 'touchstart' : 'touchmove';
+        const event = new Event(type, { bubbles: true, cancelable: true });
+        const touches = clientX === null ? [] : [{ clientX, clientY: 300 }];
+        Object.defineProperty(event, 'touches', { value: touches });
+        Object.defineProperty(event, 'timeStamp', { value: 1000 + index * 16 });
+        main?.dispatchEvent(event);
+      });
+    });
+    // Erst am Ende prüfen: Auch bei einem Abbruch liegt „Heute“ kurz darunter.
+    await settle(page);
+    await expect(page.getByRole('heading', { level: 1, name: 'Heute' })).toBeVisible();
+  });
+
+  test('Wischen vom Rand verliert keine Eingaben, Tippen am Rand geht weiter', async ({ page }) => {
+    await createFest(page);
+    await page.getByRole('link', { name: 'Einnahme', exact: true }).click();
+    await page.getByLabel('Betrag', { exact: true }).fill('333');
+    await settle(page);
+    await startSwipe(page);
+    await touch(page, 'touchmove', 0.5);
+    await touch(page, 'touchend', 0.5);
+    await expect(page.getByRole('dialog', { name: 'Eingaben verwerfen?' })).toBeVisible();
+    await page.getByRole('button', { name: 'Abbrechen' }).click();
+    await expect(page.getByLabel('Betrag', { exact: true })).toHaveValue('333');
+    await settle(page);
+
+    // „Zurück“ in der Kopfzeile liegt mit seinem linken Teil am Rand.
+    await page.evaluate(() => {
+      Object.assign(window, { touchTarget: document.querySelector('header button') });
+    });
+    await touch(page, 'touchstart', 0.01);
+    await touch(page, 'touchend', 0.01);
+    await page.getByRole('button', { name: 'Verwerfen' }).click();
+    await expect(page.getByRole('heading', { level: 1, name: 'Heute' })).toBeVisible();
   });
 
   test('das Blatt fährt ein und aus, die Auswahl gilt sofort', async ({ page }) => {
