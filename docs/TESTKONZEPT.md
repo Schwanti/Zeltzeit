@@ -110,6 +110,7 @@ Getestet wird aus Sicht des Nutzers: Elemente werden über Rolle und Beschriftun
 | IT-UI-08 | Ungespeicherte Eingabe: beim Schließen wird nachgefragt                                               | NFA-BED-04           |
 | IT-UI-09 | Fehlerseite bei unerwartetem Fehler bietet „Backup exportieren“                                       | NFA-ZUV-06           |
 | IT-UI-10 | Automatische Barrierefreiheitsprüfung (axe) für jede Bildschirm-Komponente                            | NFA-BAR-01           |
+| IT-UI-11 | Wischen in der Buchungsliste: Knopf „Löschen“, Rückfrage bei Sammelbuchung, kein Öffnen beim Scrollen, Hinweis bis zur ersten Benutzung | FA-BUC-14 |
 
 ### 5.3 Contract-Tests für Ports (ADR 0009)
 
@@ -196,6 +197,7 @@ Alle Projekte laufen mit `locale: 'de-DE'`, `timezoneId: 'Europe/Berlin'` und fe
 | E2E-27 | **Rechtliches:** Datenschutz und Impressum aus den Einstellungen öffnen, auch mit aktivem Service Worker; axe-Prüfung hell und dunkel, kein Querscrollen, zurück zur App | FA-APP-08 |
 | E2E-28 | **App-Gefühl:** Liste scrollen → Fest öffnen → Zurück an dieselbe Stelle; anderer Bereich beginnt oben; Filtern lässt die Seite stehen; gedrückter Zustand sichtbar | NFA-BED-07, NFA-BED-08 |
 | E2E-29 | **Bewegung:** Unterseiten schieben sich herein und zurück, Bereiche blenden über, die Markierung unten wandert mit, beim Wischen vom Rand folgt die Seite dem Finger, Abbrechen behält sie, Rückfrage hält an; Tippen während des Wechsels geht nicht verloren; Leiste „Einnahme \| Ausgabe“ bleibt stehen; Blatt fährt ein und aus; geänderte Summe tritt nach dem Speichern hervor; „Bewegung reduzieren“ ohne Verschieben | NFA-DES-09 |
+| E2E-30 | **Wischen zum Löschen:** Buchung im Fest-Detail nach links schieben → „Löschen“ → „Rückgängig“; axe-Prüfung mit offener Zeile | FA-BUC-14 |
 
 ### 6.3 Regeln für E2E-Tests
 
