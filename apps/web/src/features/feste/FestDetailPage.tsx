@@ -1,7 +1,8 @@
 /**
  * Fest-Detail (Konzept, Abschnitt 6a): Kennzahlen, Tage mit allen Buchungen, Fest-Posten
  * und Aktionen je Status (FA-AUS-01, FA-FEST-03 bis -08, FA-ABR-02, FA-ABR-04).
- * Jede Buchung führt zum Bearbeiten (FA-BUC-07).
+ * Jede Buchung führt zum Bearbeiten (FA-BUC-07); nach links gewischt lässt sie sich gleich
+ * hier löschen (FA-BUC-14).
  */
 import {
   NotFoundError,
@@ -19,6 +20,7 @@ import {
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
+import { useDeleteEntry } from '../../app/useDeleteEntry.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
 import { plural, t } from '../../i18n/index.ts';
@@ -29,6 +31,8 @@ import { EmptyState } from '../../ui/EmptyState.tsx';
 import { formatDateRange, formatDay, formatHourly, formatMoney } from '../../ui/format.ts';
 import { Chevron, EntryActionBar, Section, listStyles } from '../../ui/List.tsx';
 import { LoadState } from '../../ui/LoadState.tsx';
+import { useSwipeHint } from '../../ui/SwipeHint.tsx';
+import { SwipeRow } from '../../ui/SwipeRow.tsx';
 import styles from './FestDetailPage.module.css';
 import { categoryLabel, festKindLabel, festStatusLabel, shiftRoleLabel } from './labels.ts';
 
@@ -86,9 +90,20 @@ interface EntryRowProps {
   /** Herkunft und Notiz in der zweiten Zeile. */
   readonly meta?: string | undefined;
   readonly nested?: boolean;
+  readonly onDelete: () => void;
+  readonly onSwiped: () => void;
 }
 
-function EntryRow({ to, category, amount, certainty, meta, nested = false }: EntryRowProps) {
+function EntryRow({
+  to,
+  category,
+  amount,
+  certainty,
+  meta,
+  nested = false,
+  onDelete,
+  onSwiped,
+}: EntryRowProps) {
   const hypothetical = certainty === 'hypothetical';
   const info = directionOf(category) === 'info';
   const sub = [
@@ -100,23 +115,25 @@ function EntryRow({ to, category, amount, certainty, meta, nested = false }: Ent
     .join(' · ');
   return (
     <li>
-      <Link
-        to={to}
-        className={`${String(listStyles['row'])} ${nested ? String(styles['nested']) : ''}`}
-      >
-        <span className={listStyles['rowText']}>
-          <span>{categoryLabel(category)}</span>
-          {sub ? <span className={listStyles['sub']}>{sub}</span> : null}
-        </span>
-        <span
-          className={info || hypothetical ? listStyles['valueMuted'] : listStyles['value']}
-          data-hypothetical={hypothetical ? 'true' : undefined}
-          data-info={info ? 'true' : undefined}
+      <SwipeRow onDelete={onDelete} onOpened={onSwiped}>
+        <Link
+          to={to}
+          className={`${String(listStyles['row'])} ${nested ? String(styles['nested']) : ''}`}
         >
-          {signedAmount(category, amount, certainty)}
-        </span>
-        <Chevron />
-      </Link>
+          <span className={listStyles['rowText']}>
+            <span>{categoryLabel(category)}</span>
+            {sub ? <span className={listStyles['sub']}>{sub}</span> : null}
+          </span>
+          <span
+            className={info || hypothetical ? listStyles['valueMuted'] : listStyles['value']}
+            data-hypothetical={hypothetical ? 'true' : undefined}
+            data-info={info ? 'true' : undefined}
+          >
+            {signedAmount(category, amount, certainty)}
+          </span>
+          <Chevron />
+        </Link>
+      </SwipeRow>
     </li>
   );
 }
@@ -128,6 +145,10 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
   const navigate = useNavigate();
   const showToast = useToast();
   const [dialog, setDialog] = useState<Dialog>(null);
+  const deleteEntry = useDeleteEntry();
+  const { hint: swipeHint, markLearned } = useSwipeHint();
+  /** Sammelbuchung, die nach einer Rückfrage an allen ihren Tagen verschwindet. */
+  const [sharedToDelete, setSharedToDelete] = useState<{ id: Id; days: number } | null>(null);
   const { fest, figures, days, festEntries } = details;
   const base = `/feste/${fest.id}`;
   const hasBackPayment = festEntries.some((entry) => entry.category === 'back_payment');
@@ -135,6 +156,18 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
     ...days.flatMap((day) => day.entries.map((entry) => entry.entryId)),
     ...festEntries.map((entry) => entry.id),
   ]).size;
+
+  const requestDelete = (entryId: Id) => {
+    const count = days.filter((day) => day.entries.some((e) => e.entryId === entryId)).length;
+    if (count > 1) setSharedToDelete({ id: entryId, days: count });
+    else void deleteEntry(entryId);
+  };
+  const swipeProps = (entryId: Id) => ({
+    onDelete: () => {
+      requestDelete(entryId);
+    },
+    onSwiped: markLearned,
+  });
 
   const deductions = [
     ...days.flatMap((day) =>
@@ -260,20 +293,27 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
                   .join(' · ');
                 return (
                   <li key={day.shiftId}>
-                    <Link
-                      to={`${base}/buchungen/${sole.entryId}`}
-                      className={`${String(listStyles['row'])} ${String(styles['dayHead'])}`}
-                      data-cancelled={day.status === 'cancelled' ? 'true' : undefined}
+                    <SwipeRow
+                      onDelete={() => {
+                        requestDelete(sole.entryId);
+                      }}
+                      onOpened={markLearned}
                     >
-                      <span className={listStyles['rowText']}>
-                        <span>{formatDay(day.date)}</span>
-                        {soleMeta ? <span className={listStyles['sub']}>{soleMeta}</span> : null}
-                      </span>
-                      <span className={listStyles['value']}>
-                        {formatMoney(sole.amount, sole.certainty === 'estimated')}
-                      </span>
-                      <Chevron />
-                    </Link>
+                      <Link
+                        to={`${base}/buchungen/${sole.entryId}`}
+                        className={`${String(listStyles['row'])} ${String(styles['dayHead'])}`}
+                        data-cancelled={day.status === 'cancelled' ? 'true' : undefined}
+                      >
+                        <span className={listStyles['rowText']}>
+                          <span>{formatDay(day.date)}</span>
+                          {soleMeta ? <span className={listStyles['sub']}>{soleMeta}</span> : null}
+                        </span>
+                        <span className={listStyles['value']}>
+                          {formatMoney(sole.amount, sole.certainty === 'estimated')}
+                        </span>
+                        <Chevron />
+                      </Link>
+                    </SwipeRow>
                   </li>
                 );
               }
@@ -299,6 +339,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
                         <EntryRow
                           key={entry.entryId}
                           nested
+                          {...swipeProps(entry.entryId)}
                           to={`${base}/buchungen/${entry.entryId}`}
                           category={entry.category}
                           amount={entry.amount}
@@ -321,6 +362,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
             })}
           </ul>
         )}
+        {days.length > 0 ? swipeHint : null}
       </Section>
 
       <Section id="fest-deductions" title={t('festDetail.deductions')}>
@@ -331,6 +373,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
             {deductions.map((item) => (
               <EntryRow
                 key={item.key}
+                {...swipeProps(item.entryId)}
                 to={`${base}/buchungen/${item.entryId}`}
                 category={item.category}
                 amount={item.amount}
@@ -363,6 +406,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
           {otherFestEntries.map((entry) => (
             <EntryRow
               key={entry.id}
+              {...swipeProps(entry.id)}
               to={`${base}/buchungen/${entry.id}`}
               category={entry.category}
               amount={entry.amount}
@@ -457,6 +501,28 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
           fest={fest}
           onClose={() => {
             setDialog(null);
+          }}
+        />
+      ) : null}
+
+      {sharedToDelete ? (
+        <ConfirmDialog
+          title={t('festDetail.deleteShared')}
+          message={t('festDetail.deleteSharedQuestion', { days: sharedToDelete.days })}
+          actions={[
+            {
+              label: t('festDetail.deleteSharedConfirm'),
+              onSelect: () => {
+                setSharedToDelete(null);
+                void deleteEntry(
+                  sharedToDelete.id,
+                  t('toast.sharedEntryDeleted', { days: sharedToDelete.days }),
+                );
+              },
+            },
+          ]}
+          onCancel={() => {
+            setSharedToDelete(null);
           }}
         />
       ) : null}

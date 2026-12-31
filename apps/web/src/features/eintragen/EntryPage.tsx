@@ -40,6 +40,7 @@ import { Check, Clock, Pencil } from 'lucide-react';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
+import { useDeleteEntry } from '../../app/useDeleteEntry.ts';
 import { useLiveQuery } from '../../app/useLiveQuery.ts';
 import { useUseCases } from '../../app/UseCasesContext.tsx';
 import { t } from '../../i18n/index.ts';
@@ -186,6 +187,7 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
   const useCases = useUseCases();
   const navigate = useNavigate();
   const showToast = useToast();
+  const deleteEntry = useDeleteEntry();
   const original = edit?.entry;
   const allCategories = categoriesFor(level, fest, original?.category);
   const initialDirection = useInitialDirection();
@@ -1032,16 +1034,7 @@ export function EntryForm({ fest, level, edit, days }: EntryFormProps) {
           onClick={() => {
             void (async () => {
               setSaving(true);
-              await useCases.deleteEntry(original.id);
-              showToast({
-                text: t('toast.entryDeleted'),
-                action: {
-                  label: t('toast.undo'),
-                  onSelect: () => {
-                    void useCases.restoreEntry(original.id);
-                  },
-                },
-              });
+              await deleteEntry(original.id);
               guard.leave();
               await navigate(`/feste/${fest.id}`);
             })();

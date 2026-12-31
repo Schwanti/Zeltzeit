@@ -1,0 +1,58 @@
+.swipe {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Nur beim Wischen abschneiden, sonst fehlte der Fokusrahmen oben und unten. */
+.swipe:not([data-phase='closed']) {
+  overflow: hidden;
+}
+
+.track {
+  position: relative;
+  z-index: 1;
+  /* Senkrecht scrollt der Browser, waagerecht gehört der App. */
+  touch-action: pan-y pinch-zoom;
+  background: var(--color-surface);
+}
+
+.swipe:is([data-phase='open'], [data-phase='closing']) > .track {
+  transition: transform var(--motion-enter) var(--motion-ease-out);
+}
+
+/* Neutral statt Rot: Es gibt nur eine Akzentfarbe (NFA-DES-03). */
+.delete {
+  position: absolute;
+  inset: 0 0 0 auto;
+  min-width: var(--swipe-action-width);
+  padding: 0 var(--space-4);
+  border: 0;
+  background: var(--color-text);
+  color: var(--color-surface);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-strong);
+  cursor: pointer;
+}
+
+/* Der Hinweis hilft nur, wo es einen Touchscreen gibt. */
+.hint {
+  display: none;
+}
+
+/* Gelernt: Der Platz bleibt bis zum nächsten Besuch, damit unter dem Finger nichts rutscht. */
+.hint[data-learned='true'] {
+  visibility: hidden;
+}
+
+@media (any-pointer: coarse) {
+  .hint {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .swipe:is([data-phase='open'], [data-phase='closing']) > .track {
+    transition: none;
+  }
+}

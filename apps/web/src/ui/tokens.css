@@ -98,6 +98,7 @@
   --nav-marker-width: 56px;
   --nav-marker-height: 28px;
   --action-bar-height: 74px;
+  --swipe-action-width: 96px; /* „Löschen“ hinter einer aufgeschobenen Zeile */
 
   /* Bewegung: nur funktional, kurz (NFA-DES-09) */
   --motion-fast: 150ms;

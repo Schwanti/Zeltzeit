@@ -120,6 +120,7 @@ export const de = {
   'toast.undo': 'Rückgängig',
   'toast.saved': 'Gespeichert',
   'toast.entryDeleted': 'Buchung gelöscht',
+  'toast.sharedEntryDeleted': 'Sammelbuchung für {days} Tage gelöscht',
   'toast.backPaymentSaved': 'Nachzahlung gespeichert',
   'toast.closeFest': 'Fest abschließen',
   'toast.awaiting': 'Fest wartet auf die Nachzahlung',
@@ -127,6 +128,13 @@ export const de = {
   'toast.festReopened': 'Fest wieder geöffnet',
   'toast.festDeleted': 'Fest gelöscht',
   'toast.dayDeleted': 'Tag gelöscht',
+
+  'swipe.delete': 'Löschen',
+  'swipe.hint': 'Zum Löschen einer Buchung nach links wischen.',
+  'festDetail.deleteShared': 'Sammelbuchung löschen?',
+  'festDetail.deleteSharedQuestion':
+    'Diese Buchung gilt für {days} Tage. Wenn du sie löschst, verschwindet sie an allen {days} Tagen.',
+  'festDetail.deleteSharedConfirm': 'An allen Tagen löschen',
 
   'festDetail.title': 'Fest',
   'festDetail.days': 'Tage',
