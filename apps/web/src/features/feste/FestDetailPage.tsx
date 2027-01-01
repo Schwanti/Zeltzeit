@@ -17,7 +17,7 @@ import {
   type FestDetails,
   type Id,
 } from '@zeltzeit/core';
-import { useState } from 'react';
+import { useRef, useState, type ComponentProps } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { useToast } from '../../app/Toast.tsx';
 import { useDeleteEntry } from '../../app/useDeleteEntry.ts';
@@ -90,20 +90,10 @@ interface EntryRowProps {
   /** Herkunft und Notiz in der zweiten Zeile. */
   readonly meta?: string | undefined;
   readonly nested?: boolean;
-  readonly onDelete: () => void;
-  readonly onSwiped: () => void;
+  readonly swipe: Omit<ComponentProps<typeof SwipeRow>, 'children'>;
 }
 
-function EntryRow({
-  to,
-  category,
-  amount,
-  certainty,
-  meta,
-  nested = false,
-  onDelete,
-  onSwiped,
-}: EntryRowProps) {
+function EntryRow({ to, category, amount, certainty, meta, nested = false, swipe }: EntryRowProps) {
   const hypothetical = certainty === 'hypothetical';
   const info = directionOf(category) === 'info';
   const sub = [
@@ -115,7 +105,7 @@ function EntryRow({
     .join(' · ');
   return (
     <li>
-      <SwipeRow onDelete={onDelete} onOpened={onSwiped}>
+      <SwipeRow {...swipe}>
         <Link
           to={to}
           className={`${String(listStyles['row'])} ${nested ? String(styles['nested']) : ''}`}
@@ -149,24 +139,47 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
   const { hint: swipeHint, markLearned } = useSwipeHint();
   /** Sammelbuchung, die nach einer Rückfrage an allen ihren Tagen verschwindet. */
   const [sharedToDelete, setSharedToDelete] = useState<{ id: Id; days: number } | null>(null);
+  /** Buchung, deren Zeilen gerade hinausgleiten. */
+  const [removing, setRemoving] = useState<Id | null>(null);
+  const deletingRef = useRef<Id | null>(null);
   const { fest, figures, days, festEntries } = details;
   const base = `/feste/${fest.id}`;
   const hasBackPayment = festEntries.some((entry) => entry.category === 'back_payment');
-  const entryCount = new Set([
+  const entryIds = new Set([
     ...days.flatMap((day) => day.entries.map((entry) => entry.entryId)),
     ...festEntries.map((entry) => entry.id),
-  ]).size;
+  ]);
+  const dayCount = (entryId: Id) =>
+    days.filter((day) => day.entries.some((entry) => entry.entryId === entryId)).length;
+  // Gelöscht und aus der Liste verschwunden: „Rückgängig“ soll sie wieder normal zeigen.
+  if (removing !== null && !entryIds.has(removing)) setRemoving(null);
 
-  const requestDelete = (entryId: Id) => {
-    const count = days.filter((day) => day.entries.some((e) => e.entryId === entryId)).length;
-    if (count > 1) setSharedToDelete({ id: entryId, days: count });
-    else void deleteEntry(entryId);
+  /** Erst gleitet die Zeile hinaus, bei einer Sammelbuchung an jedem Tag, dann wird gelöscht. */
+  const remove = async (entryId: Id) => {
+    if (deletingRef.current === entryId) return;
+    deletingRef.current = entryId;
+    const count = dayCount(entryId);
+    try {
+      await deleteEntry(
+        entryId,
+        count > 1 ? t('toast.sharedEntryDeleted', { days: count }) : undefined,
+      );
+    } catch {
+      // Die Buchung ist noch da, also auch ihre Zeile.
+      setRemoving(null);
+    } finally {
+      deletingRef.current = null;
+    }
   };
   const swipeProps = (entryId: Id) => ({
     onDelete: () => {
-      requestDelete(entryId);
+      const count = dayCount(entryId);
+      if (count > 1) setSharedToDelete({ id: entryId, days: count });
+      else setRemoving(entryId);
     },
-    onSwiped: markLearned,
+    removing: removing === entryId,
+    onRemoved: () => void remove(entryId),
+    onOpened: markLearned,
   });
 
   const deductions = [
@@ -293,12 +306,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
                   .join(' · ');
                 return (
                   <li key={day.shiftId}>
-                    <SwipeRow
-                      onDelete={() => {
-                        requestDelete(sole.entryId);
-                      }}
-                      onOpened={markLearned}
-                    >
+                    <SwipeRow {...swipeProps(sole.entryId)}>
                       <Link
                         to={`${base}/buchungen/${sole.entryId}`}
                         className={`${String(listStyles['row'])} ${String(styles['dayHead'])}`}
@@ -339,7 +347,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
                         <EntryRow
                           key={entry.entryId}
                           nested
-                          {...swipeProps(entry.entryId)}
+                          swipe={swipeProps(entry.entryId)}
                           to={`${base}/buchungen/${entry.entryId}`}
                           category={entry.category}
                           amount={entry.amount}
@@ -373,7 +381,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
             {deductions.map((item) => (
               <EntryRow
                 key={item.key}
-                {...swipeProps(item.entryId)}
+                swipe={swipeProps(item.entryId)}
                 to={`${base}/buchungen/${item.entryId}`}
                 category={item.category}
                 amount={item.amount}
@@ -406,7 +414,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
           {otherFestEntries.map((entry) => (
             <EntryRow
               key={entry.id}
-              {...swipeProps(entry.id)}
+              swipe={swipeProps(entry.id)}
               to={`${base}/buchungen/${entry.id}`}
               category={entry.category}
               amount={entry.amount}
@@ -514,10 +522,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
               label: t('festDetail.deleteSharedConfirm'),
               onSelect: () => {
                 setSharedToDelete(null);
-                void deleteEntry(
-                  sharedToDelete.id,
-                  t('toast.sharedEntryDeleted', { days: sharedToDelete.days }),
-                );
+                setRemoving(sharedToDelete.id);
               },
             },
           ]}
@@ -533,7 +538,7 @@ function FestDetail({ details }: { readonly details: FestDetails }) {
           message={t('festDetail.deleteQuestion', {
             name: fest.name,
             days: plural('count.days', days.length),
-            entries: plural('count.entries', entryCount),
+            entries: plural('count.entries', entryIds.size),
           })}
           actions={[
             {

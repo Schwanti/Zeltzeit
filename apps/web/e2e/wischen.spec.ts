@@ -21,8 +21,8 @@ async function swipeLeft(row: Locator) {
       );
     fire('pointerdown', 0);
     fire('pointermove', 30);
-    fire('pointermove', 90);
-    fire('pointerup', 90);
+    fire('pointermove', 110);
+    fire('pointerup', 110);
   });
 }
 

@@ -33,7 +33,7 @@ interface SwipeOptions {
   readonly pointerType?: string;
 }
 
-function swipe(row: HTMLElement, { dx = -90, dy = 0, pointerType = 'touch' }: SwipeOptions = {}) {
+function swipe(row: HTMLElement, { dx = -100, dy = 0, pointerType = 'touch' }: SwipeOptions = {}) {
   const at = (share: number) => ({
     pointerId: 1,
     isPrimary: true,
@@ -53,7 +53,7 @@ describe('[FA-BUC-14] Buchung in der Liste nach links wischen', () => {
   beforeEach(() => {
     localStorage.clear();
     // jsdom kennt keine Maße; so breit ist der Knopf im Browser mindestens.
-    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(96);
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(80);
   });
   afterEach(() => {
     vi.restoreAllMocks();
@@ -140,6 +140,23 @@ describe('[FA-BUC-14] Buchung in der Liste nach links wischen', () => {
     expect(router.state.location.pathname).toBe(path);
     await user.click(row);
     expect(router.state.location.pathname).toContain('/buchungen/');
+  });
+
+  it('folgt dem Finger und federt nach, wenn der Knopf schon ganz zu sehen ist', async () => {
+    const { days } = await openFest();
+    const row = days.getByRole('link', { name: /^Fr\s11\.09\./ });
+    const finger = { pointerId: 1, isPrimary: true, pointerType: 'touch', clientY: 300 };
+    const shift = () => row.parentElement?.style.transform;
+    fireEvent.pointerDown(row, { ...finger, clientX: 300 });
+    fireEvent.pointerMove(row, { ...finger, clientX: 280 });
+    fireEvent.pointerMove(row, { ...finger, clientX: 250 });
+    // 10 px vergehen, bis klar ist, dass gewischt wird.
+    expect(shift()).toBe('translateX(-40px)');
+    fireEvent.pointerMove(row, { ...finger, clientX: 110 });
+    // 180 px Weg: 80 px Knopf, vom Rest kommen 55 % an.
+    expect(shift()).toBe('translateX(-135px)');
+    fireEvent.pointerUp(row, { ...finger, clientX: 110 });
+    expect(shift()).toBe('translateX(-80px)');
   });
 
   it('zeigt den Hinweis nur, bis auf diesem Gerät einmal gewischt wurde', async () => {

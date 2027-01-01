@@ -1,38 +1,82 @@
-.swipe {
-  position: relative;
-  isolation: isolate;
-}
-
-/* Nur beim Wischen abschneiden, sonst fehlte der Fokusrahmen oben und unten. */
-.swipe:not([data-phase='closed']) {
+/* Abgeschnitten wird nur beim Wischen, sonst fehlte der Fokusrahmen oben und unten. */
+.swipe:not([data-phase='closed']),
+.swipe[data-removing='true'] {
   overflow: hidden;
 }
 
 .track {
   position: relative;
-  z-index: 1;
   /* Senkrecht scrollt der Browser, waagerecht gehört der App. */
   touch-action: pan-y pinch-zoom;
-  background: var(--color-surface);
 }
 
 .swipe:is([data-phase='open'], [data-phase='closing']) > .track {
-  transition: transform var(--motion-enter) var(--motion-ease-out);
+  transition: transform var(--motion-page) var(--motion-ease-page);
 }
 
-/* Neutral statt Rot: Es gibt nur eine Akzentfarbe (NFA-DES-03). */
+/* Hängt rechts an der Zeile und fährt mit ihr herein. */
 .delete {
   position: absolute;
-  inset: 0 0 0 auto;
+  inset: 0 auto 0 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   min-width: var(--swipe-action-width);
-  padding: 0 var(--space-4);
+  padding: 0 var(--space-3);
   border: 0;
-  background: var(--color-text);
-  color: var(--color-surface);
+  background: var(--color-danger);
+  color: var(--color-on-danger);
   font: inherit;
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xxs);
   font-weight: var(--font-weight-strong);
+  line-height: var(--line-height);
   cursor: pointer;
+}
+
+/* Rot geht rechts weiter, wenn die Zeile nachfedert oder hinausgleitet. */
+.delete::after {
+  content: '';
+  position: absolute;
+  /* 1 px überlappt, sonst blitzt beim Ziehen eine Naht auf. */
+  inset: 0 auto 0 calc(100% - 1px);
+  width: 100vw;
+  background: inherit;
+}
+
+/* Die ganze Fläche bleibt beim Drücken deckend, nur die Beschriftung gibt nach. */
+.delete:active {
+  opacity: 1;
+  scale: 1;
+  background: var(--color-danger-pressed);
+}
+
+/* Gelöscht: Die Zeile gleitet hinaus, die Lücke schließt sich. */
+.swipe[data-removing='true'] {
+  pointer-events: none;
+  animation: swipe-collapse var(--motion-page) var(--motion-ease-page) forwards;
+}
+
+.swipe[data-removing='true'] > .track {
+  /* Vorrang vor der Verschiebung, die der Finger gesetzt hat. */
+  transform: translateX(-100%) !important;
+  transition: transform var(--motion-page) var(--motion-ease-page);
+}
+
+@keyframes swipe-collapse {
+  from {
+    height: var(--swipe-row-height);
+  }
+
+  to {
+    height: 0;
+  }
+}
+
+@keyframes swipe-fade {
+  to {
+    opacity: 0;
+  }
 }
 
 /* Der Hinweis hilft nur, wo es einen Touchscreen gibt. */
@@ -51,8 +95,18 @@
   }
 }
 
+/* Ohne Verschieben: Die gelöschte Zeile blendet nur aus. */
 @media (prefers-reduced-motion: reduce) {
   .swipe:is([data-phase='open'], [data-phase='closing']) > .track {
+    transition: none;
+  }
+
+  .swipe[data-removing='true'] {
+    animation: swipe-fade var(--motion-fast) ease-out forwards;
+  }
+
+  .swipe[data-removing='true'] > .track {
+    transform: none !important;
     transition: none;
   }
 }

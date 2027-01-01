@@ -27,6 +27,8 @@ test.describe('Eintragen', () => {
   });
 
   test('[E2E-03] ein Fest mit Tagen, Sammelbuchung, Abzug und Nachzahlung', async ({ page }) => {
+    // „Dein Jahr“ zeigt das laufende Jahr; die Tage unten liegen in 2026.
+    await page.clock.setFixedTime(new Date('2026-06-08T12:00:00'));
     await createFest(page, 'Kellerfest Beispielhausen');
 
     // Freitag als Tagesverdienst über „Anderes Datum“.

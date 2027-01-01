@@ -1,8 +1,10 @@
 /**
- * Zeile, die sich mit dem Finger nach links schieben lässt und dahinter „Löschen“ freigibt
- * (FA-BUC-14). Nur eine Abkürzung für Touch: Mit Maus, Tastatur und Vorlesefunktion führt der
+ * Zeile, die sich mit dem Finger nach links schieben lässt und rechts „Löschen“ freigibt
+ * (FA-BUC-14). Verhalten wie in Mail-Apps: Der Knopf fährt mit der Zeile herein, zu weites Ziehen
+ * federt nach, beim Löschen gleitet die Zeile hinaus und die Lücke schließt sich. Nur eine Abkürzung für Touch: Mit Maus, Tastatur und Vorlesefunktion führt der
  * Weg weiter über das Antippen der Zeile. Ganz durchziehen löscht nicht, erst der Knopf.
  */
+import { Trash2 } from 'lucide-react';
 import {
   useEffect,
   useLayoutEffect,
@@ -20,12 +22,15 @@ import styles from './SwipeRow.module.css';
 const DECIDE_PX = 10;
 /** Ab diesem Tempo (Pixel je Millisekunde) zählt die Richtung, nicht der Weg. */
 const FLING_SPEED = 0.25;
+/** So viel vom Weg kommt noch an, wenn der Knopf schon ganz zu sehen ist. */
+const ELASTIC_SHARE = 0.55;
 
 type Phase = 'closed' | 'dragging' | 'open' | 'closing';
 
 interface Drag {
   readonly pointerId: number;
-  readonly startX: number;
+  /** Hier wurde aus der Berührung ein Wischen; ab da hängt die Zeile am Finger. */
+  startX: number;
   readonly startY: number;
   /** Stand der Zeile zu Beginn: offen oder zu. */
   readonly wasOpen: boolean;
@@ -36,12 +41,16 @@ interface Drag {
 
 interface SwipeRowProps {
   readonly children: ReactNode;
+  /** Tipp auf „Löschen“; die Zeile verschwindet erst mit `removing`. */
   readonly onDelete: () => void;
+  /** Lässt die Zeile hinausgleiten und ruft danach `onRemoved` auf. */
+  readonly removing: boolean;
+  readonly onRemoved: () => void;
   /** Die Zeile wurde aufgeschoben, die Geste ist also bekannt. */
   readonly onOpened?: (() => void) | undefined;
 }
 
-export function SwipeRow({ children, onDelete, onOpened }: SwipeRowProps) {
+export function SwipeRow({ children, onDelete, removing, onRemoved, onOpened }: SwipeRowProps) {
   const [phase, setPhase] = useState<Phase>('closed');
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -63,6 +72,24 @@ export function SwipeRow({ children, onDelete, onOpened }: SwipeRowProps) {
     }
   }, [phase]);
 
+  const onRemovedRef = useRef(onRemoved);
+  useLayoutEffect(() => {
+    onRemovedRef.current = onRemoved;
+  });
+  useLayoutEffect(() => {
+    const root = rootRef.current;
+    if (!removing || !root) return;
+    root.style.setProperty('--swipe-row-height', `${String(root.offsetHeight)}px`);
+    root.dataset['removing'] = 'true';
+    // Endet auch, wenn die Seite vorher verlassen wird; das Löschen geht dann nicht verloren.
+    afterAnimations(root, () => {
+      onRemovedRef.current();
+    });
+    return () => {
+      delete root.dataset['removing'];
+    };
+  }, [removing]);
+
   // Eine Berührung woanders schließt die Zeile, auch wenn dort eine andere aufgeht.
   useEffect(() => {
     if (phase !== 'open') return;
@@ -76,9 +103,11 @@ export function SwipeRow({ children, onDelete, onOpened }: SwipeRowProps) {
     };
   }, [phase]);
 
-  /** Verschiebung bei dieser Fingerposition, nie weiter als der Knopf breit ist. */
-  const offsetAt = (drag: Drag, x: number, width: number) =>
-    Math.min(0, Math.max(-width, x - drag.startX - (drag.wasOpen ? width : 0)));
+  /** Verschiebung bei dieser Fingerposition; über die Breite des Knopfs hinaus federnd. */
+  const offsetAt = (drag: Drag, x: number, width: number) => {
+    const offset = Math.min(0, x - drag.startX - (drag.wasOpen ? width : 0));
+    return offset < -width ? -width + (offset + width) * ELASTIC_SHARE : offset;
+  };
 
   const onPointerDown = (event: PointerEvent) => {
     draggedRef.current = false;
@@ -107,6 +136,8 @@ export function SwipeRow({ children, onDelete, onOpened }: SwipeRowProps) {
         return;
       }
       drag.active = true;
+      // Ab hier folgen, sonst spränge die Zeile um den schon zurückgelegten Weg.
+      drag.startX += Math.sign(dx) * DECIDE_PX;
       draggedRef.current = true;
       setPhase('dragging');
     }
@@ -138,6 +169,8 @@ export function SwipeRow({ children, onDelete, onOpened }: SwipeRowProps) {
   /** Nach dem Ziehen und bei offener Zeile führt ein Tipp nicht weiter, sondern schließt nur. */
   const onClickCapture = (event: MouseEvent) => {
     if (!draggedRef.current && phase !== 'open') return;
+    const onButton = event.target instanceof Node && buttonRef.current?.contains(event.target);
+    if (!draggedRef.current && onButton) return;
     event.preventDefault();
     event.stopPropagation();
     if (!draggedRef.current) setPhase('closing');
@@ -156,22 +189,22 @@ export function SwipeRow({ children, onDelete, onOpened }: SwipeRowProps) {
         onClickCapture={onClickCapture}
       >
         {children}
+        {phase === 'closed' ? null : (
+          <button
+            ref={buttonRef}
+            type="button"
+            className={styles['delete']}
+            onClick={() => {
+              // Ein zweiter Tipp, während die Zeile schon zugeht, löscht nicht noch einmal.
+              if (phase !== 'open') return;
+              onDelete();
+            }}
+          >
+            <Trash2 size={18} strokeWidth={2} aria-hidden="true" />
+            {t('swipe.delete')}
+          </button>
+        )}
       </div>
-      {phase === 'closed' ? null : (
-        <button
-          ref={buttonRef}
-          type="button"
-          className={styles['delete']}
-          onClick={() => {
-            // Ein zweiter Tipp, während die Zeile schon zugeht, löscht nicht noch einmal.
-            if (phase !== 'open') return;
-            setPhase('closing');
-            onDelete();
-          }}
-        >
-          {t('swipe.delete')}
-        </button>
-      )}
     </div>
   );
 }

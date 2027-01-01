@@ -41,6 +41,10 @@
   --color-series-10: #915c08;
   --color-on-accent: #ffffff;
   --color-scrim: rgb(0 0 0 / 35%);
+  /* Löschen hinter einer aufgeschobenen Zeile, hell wie dunkel gleich (NFA-DES-03). */
+  --color-danger: #d70015;
+  --color-danger-pressed: #a80010;
+  --color-on-danger: #ffffff;
   --color-focus: #1d5ba6;
   --color-surface-hover: #e9e9ee; /* Zeilen und Flächen unter dem Zeiger */
 
@@ -98,7 +102,7 @@
   --nav-marker-width: 56px;
   --nav-marker-height: 28px;
   --action-bar-height: 74px;
-  --swipe-action-width: 96px; /* „Löschen“ hinter einer aufgeschobenen Zeile */
+  --swipe-action-width: 80px; /* „Löschen“ hinter einer aufgeschobenen Zeile */
 
   /* Bewegung: nur funktional, kurz (NFA-DES-09) */
   --motion-fast: 150ms;
